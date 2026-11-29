@@ -379,6 +379,27 @@ const next = dribbleAnim(hand, moving); // dribble / dribble_run / dribble_far /
 
 Every frame has a `ballDepth` value from +1 (near side, toward the camera) through 0 (centred in front) to -1 (far side). Draw the ball **behind** the player when it's below 0, and nudge it down the screen by about `ballDepth × 4` art pixels so it sits on the right side of the body. The previews do exactly this.
 
+## Dribble-button moves
+
+![dribble moves](previews/dribble_moves.png)
+
+Over-the-top dribble moves for a dribble button, made to read at a glance on a phone. The ball whips side to side in wide, low arcs and leaves a **yellow slash** behind it. On the take-off frames the player leaves fading **after-images**, **speed lines** stream behind him, and **dust** kicks up off his push foot.
+
+| Move | Animation (near hand / far hand) | What happens | Ends in |
+|---|---|---|---|
+| `cross` | `move_cross_up` / `move_cross_down` | yanks the ball back, whips it way out front, rips it across into the other hand, explodes forward | the other hand |
+| `double_cross` | `move_double_cross` / `_far` | across and straight back, then explodes forward | same hand |
+| `hesi` | `move_hesi_burst` / `_far` | stands up like a pull-up, freezes, drops the shoulder and explodes forward | same hand |
+| `stepback` | `move_stepback` / `_far` | hard jab forward, then a big hop backward to make space (the trail streams out in front) | same hand |
+
+```ts
+const anim = dribbleMoveAnim('cross', hand);   // which version to play for the ball hand
+// on events.burstStart, give the player a burst of speed along burstDirection(anim) (1 forward, -1 back)
+hand = handAfter(anim) ?? hand;                // then go back to dribbleAnim(hand, moving)
+```
+
+The effects are part of each frame (`FrameData.fx`: one piece behind the player, one over him), so `<PlayerSprite>` draws them with no extra code. They can reach up to 40 art px past the frame edge, so don't clip the sprite's container. The moves are in their own `dribble_moves` page group, so they cost nothing until one plays.
+
 ## Using it
 
 ```tsx

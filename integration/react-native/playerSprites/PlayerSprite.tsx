@@ -128,6 +128,7 @@ export const PlayerSprite = memo(function PlayerSprite({
         transform: flip ? [{ scaleX: -1 }] : undefined,
       }}
     >
+      {f.fx?.[0] && <Piece piece={f.fx[0]} scale={scale} />}
       {neon && <GlowPiece piece={f.jersey} scale={scale} tint={wear.shirt} />}
       {neon && f.wear && <GlowPiece piece={f.wear[sleeveShort]} scale={scale} tint={wear.shirt} />}
       {neon && f.wear && <GlowPiece piece={f.wear[sleeveLong]} scale={scale} tint={wear.shirt} />}
@@ -165,6 +166,7 @@ export const PlayerSprite = memo(function PlayerSprite({
       {hair && <Piece piece={hair[1]} scale={scale} />}
       {band && <Piece piece={band[0]} scale={scale} tint={wear.headwear!.color} />}
       {band && <Piece piece={band[1]} scale={scale} />}
+      {f.fx?.[1] && <Piece piece={f.fx[1]} scale={scale} />}
     </View>
   );
 });

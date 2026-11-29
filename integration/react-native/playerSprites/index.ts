@@ -7,8 +7,10 @@ export { Headshot } from './Headshot';
 export type { HeadshotProps } from './Headshot';
 export { PlayerSprite, frameAt, animDuration, scaleForHeight, frameToScreen } from './PlayerSprite';
 export type { PlayerSpriteProps } from './PlayerSprite';
-export { crossoverFor, handSwitch, handAfter, hesitationFor, dribbleAnim, shotFor } from './moves';
-export type { BallHand, HandSwitchMove } from './moves';
+export {
+  crossoverFor, handSwitch, handAfter, hesitationFor, dribbleAnim, shotFor, dribbleMoveAnim, burstDirection, DRIBBLE_BUTTON_MOVES,
+} from './moves';
+export type { BallHand, HandSwitchMove, DribbleButtonMove } from './moves';
 export { PlayerAnimator, DEFAULT_ANIMATOR_OPTIONS, POST_MOVES, opposite } from './animController';
 export type { Facing, AnimatorInput, AnimatorOutput, AnimatorOptions } from './animController';
 export { SPRITES } from './spriteData';

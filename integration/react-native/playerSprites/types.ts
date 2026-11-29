@@ -10,6 +10,8 @@ export type AnimName =
   | 'dribble' | 'dribble_run' | 'dribble_far' | 'dribble_run_far'
   | 'crossover_up' | 'crossover_down' | 'behind_back_up' | 'behind_back_down'
   | 'between_legs_up' | 'between_legs_down' | 'hesitation' | 'hesitation_far'
+  | 'move_cross_up' | 'move_cross_down' | 'move_double_cross' | 'move_double_cross_far'
+  | 'move_hesi_burst' | 'move_hesi_burst_far' | 'move_stepback' | 'move_stepback_far'
   | 'shoot' | 'shoot_pullup' | 'shoot_fade'
   | 'layup' | 'layup_finger_roll' | 'layup_euro'
   | 'dunk_basic' | 'dunk_athletic' | 'dunk_hang' | 'dunk_windmill' | 'dunk_tomahawk'
@@ -105,6 +107,12 @@ export type FrameData = {
   boots: [PlacedPiece | null, PlacedPiece | null, PlacedPiece | null, PlacedPiece | null] | null;
   /** two masks per uniform pattern (SpriteData.uniformPatterns order): accent, then accent2 */
   uniforms: (PlacedPiece | null)[] | null;
+  /**
+   * Dribble-button move effects: [behind the player (after-images, speed
+   * lines, dust), over the player (the yellow ball slash)]. They can reach
+   * past the frame edges, so don't clip the sprite.
+   */
+  fx: [PlacedPiece | null, PlacedPiece | null] | null;
   /** [overlay set, headX, headY]: hair / facial hair are placed at the head (see headOverlay) */
   head: [overlaySet: number, hx: number, hy: number];
   nearHand: [number, number];
@@ -131,6 +139,7 @@ export type CompactFrame = [
   legPrints: (PieceRef | null)[] | null,
   boots: [PieceRef | null, PieceRef | null, PieceRef | null, PieceRef | null] | null,
   uniforms: (PieceRef | null)[] | null,
+  fx: [PieceRef | null, PieceRef | null] | null,
 ];
 
 /** One body's own pieces and frames (bodies/<body>.json, loaded on first use). */

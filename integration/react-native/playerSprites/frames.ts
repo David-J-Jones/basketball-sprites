@@ -30,6 +30,7 @@ export function expandFrame(body: BodyData, r: CompactFrame): FrameData {
     prints: r[15] ? r[15].map(p) : null,
     legPrints: r[16] ? r[16].map(p) : null,
     uniforms: r[18] ? r[18].map(p) : null,
+    fx: r[19] ? [p(r[19][0]), p(r[19][1])] : null,
     boots: r[17] ? [p(r[17][0]), p(r[17][1]), p(r[17][2]), p(r[17][3])] : null,
   };
 }

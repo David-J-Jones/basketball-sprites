@@ -3435,6 +3435,210 @@ SIGNATURE_ANIMS += [
     ("dunk_cradle", dunk_cradle_frames, 11, False, {"gather": 0, "takeoff": 2, "dunk": 6}),
 ]
 
+# ---------------------------------------------------------------- dribble-button moves
+# Over-the-top dribble moves for the dribble button: wide, low ball whips the
+# camera can't miss, then an explosive take-off. A pose's "fx_burst" (+1 =
+# taking off forward, -1 = backward) turns on the take-off effects; the ball
+# slash is drawn wherever the ball whips between frames (see move_fx).
+
+def _run_far0():
+    return P(RUN_LEG[0], RUN_LEG[4], RUN_ARM[4], (32, 72), lean=16, ball=("far", 1.5, 4.5, -1))
+
+
+def _run_near0():
+    return P(RUN_LEG[0], RUN_LEG[4], (32, 72), RUN_ARM[4], lean=16, ball=("near", 1.5, 4.5, 1))
+
+
+def move_cross_up_frames():
+    """Big crossover, near hand to far hand: a wide, low whip across the front
+    and an explosive first step. Cuts up the screen like crossover_up."""
+    return [
+        P((26, -12, 0), (-16, -36, 12), (30, 70), (40, 90), lean=18, bob=1, ball=("near", 1.5, 4.5, 1)),
+        # wind up: ball yanked back by the near hip, long stance
+        P((42, -8, 0), (-26, -52, 20), (-34, 4), (40, 80), lean=22, bob=2, ball=("near", -0.5, 2.5, 1)),
+        # the whip: ball slung low across the front, way out past the toes
+        P((46, -6, 0), (-28, -56, 22), (66, 50), (52, 60), lean=30, bob=2, ball=("hip", 19, 9, 0.3)),
+        # it hits the floor way out front
+        P((46, -6, 0), (-28, -56, 22), (52, 30), (60, 50), lean=32, bob=2, ball=("ground", 18, 0, -0.3)),
+        # far hand snatches it and rips it back to his hip; near arm flies forward for balance
+        P((30, -14, 0), (-6, -40, 18), (54, 80), (-22, 8), lean=30, bob=2, ball=("far", -0.5, 3.0, -0.8)),
+        # BURST: near leg drives off the floor, far knee up, body flat out
+        P((-40, -62, 42), (72, -8, 0), (68, 104), (12, 40), lean=38, bob=1, dx=1,
+          ball=("far", 1.5, 5.0, -1), fx_burst=1),
+        # second stride, still exploding
+        P((64, -18, 0), (-34, -60, 38), (-32, 8), (30, 46), lean=32, dx=1,
+          ball=("hip", 14, 9, -1), fx_burst=1),
+        _run_far0(),
+    ]
+
+
+def move_cross_down_frames():
+    """Big crossover back from the far hand to the near hand (cuts down the screen)."""
+    return [swap_sides(p) for p in move_cross_up_frames()]
+
+
+def move_double_cross_frames():
+    """Double crossover: near to far and straight back to near (the defender
+    bites on the first one), then the take-off. Keeps the near hand."""
+    return [
+        P((26, -12, 0), (-16, -36, 12), (30, 70), (40, 90), lean=18, bob=1, ball=("near", 1.5, 4.5, 1)),
+        P((44, -6, 0), (-26, -54, 20), (66, 50), (52, 60), lean=28, bob=2, ball=("hip", 19, 9, 0.3)),
+        P((44, -6, 0), (-26, -54, 20), (52, 30), (56, 52), lean=30, bob=2, ball=("ground", 18, 0, -0.3)),
+        # far hand rips it back to his hip and sells the cut up the screen
+        P((20, -20, 0), (10, -34, 10), (50, 76), (-22, 8), lean=26, bob=2, ball=("far", -0.5, 3.0, -0.8)),
+        # ...and whips it straight back out across the front
+        P((44, -6, 0), (-26, -54, 20), (54, 56), (66, 50), lean=30, bob=2, ball=("hip", 19, 9, -0.2)),
+        P((44, -6, 0), (-26, -54, 20), (52, 30), (52, 30), lean=32, bob=2, ball=("ground", 18, 0, 0.3)),
+        P((6, -40, 18), (30, -14, 0), (-22, 8), (50, 76), lean=30, bob=2, ball=("near", -0.5, 3.0, 0.8)),
+        P((72, -8, 0), (-40, -62, 42), (12, 40), (68, 104), lean=38, bob=1, dx=1,
+          ball=("near", 1.5, 5.0, 1), fx_burst=1),
+        P((-34, -60, 38), (64, -18, 0), (30, 46), (-32, 8), lean=32, dx=1,
+          ball=("hip", 14, 9, 1), fx_burst=1),
+        _run_near0(),
+    ]
+
+
+def move_double_cross_far_frames():
+    return [swap_sides(p) for p in move_double_cross_frames()]
+
+
+def move_hesi_burst_frames():
+    """Hesitation and go: stand up tall like he's pulling up, freeze, then
+    drop the shoulder and explode past. Keeps the near hand."""
+    return [
+        P((26, -12, 0), (-16, -36, 12), (30, 70), (40, 90), lean=18, bob=1, ball=("near", 1.5, 4.5, 1)),
+        # rise up, ball held high on the hip, eyes up at the rim
+        P((10, -6, 0), (-8, -10, 4), (24, 96), (40, 110), lean=0, ball=("near", 1.0, 2.0, 1)),
+        P((10, -6, 0), (-8, -10, 4), (26, 100), (44, 116), lean=-2, ball=("near", 1.0, 2.0, 1)),
+        # drop the shoulder: ball pushed way out ahead
+        P((46, -8, 0), (-30, -58, 24), (64, 40), (20, 50), lean=32, bob=2, ball=("hip", 17, 9, 1)),
+        P((-40, -62, 42), (72, -8, 0), (60, 30), (60, 100), lean=38, bob=1, dx=1,
+          ball=("ground", 17, 0, 1), fx_burst=1),
+        P((64, -18, 0), (-34, -60, 38), (40, 50), (-30, 10), lean=32, dx=1,
+          ball=("hip", 15, 8, 1), fx_burst=1),
+        _run_near0(),
+    ]
+
+
+def move_hesi_burst_far_frames():
+    return [swap_sides(p) for p in move_hesi_burst_frames()]
+
+
+def move_stepback_frames():
+    """Jab forward, then a big hop backward to create space: the take-off
+    effects stream out in front, because he's flying back."""
+    return [
+        P((26, -12, 0), (-16, -36, 12), (30, 70), (40, 90), lean=18, bob=1, ball=("near", 1.5, 4.5, 1)),
+        # hard jab step forward, ball low
+        P((58, -12, 0), (-20, -40, 14), (40, 50), (40, 80), lean=28, bob=2, ball=("hip", 13, 9, 1)),
+        # push back off the jab foot, ball snatched into the hip
+        P((36, -30, 0), (-4, -22, 6), (10, 70), (30, 90), lean=-6, bob=-2, dx=-1,
+          ball=("near", 1.0, 3.0, 1), fx_burst=-1),
+        P((24, -24, 0), (6, -16, 4), (14, 80), (34, 96), lean=-4, bob=-1, dx=-2,
+          ball=("near", 1.0, 3.0, 1), fx_burst=-1),
+        # land wide and balanced, ball ready
+        P((22, -16, 0), (-14, -30, 10), (20, 90), (36, 104), lean=4, bob=1, dx=-2, ball=("near", 1.0, 2.5, 1)),
+        P((14, -8, 0), (-10, -16, 6), (22, 96), (38, 110), lean=2, dx=-2, ball=("near", 1.0, 2.0, 1)),
+    ]
+
+
+def move_stepback_far_frames():
+    return [swap_sides(p) for p in move_stepback_frames()]
+
+
+MOVE_ANIMS = ("move_cross_up", "move_cross_down", "move_double_cross", "move_double_cross_far",
+              "move_hesi_burst", "move_hesi_burst_far", "move_stepback", "move_stepback_far")
+FX_SPILL = 40                    # art px the take-off trail may reach past the frame edge
+SLASH = {"core": (255, 252, 214), "hot": (255, 226, 70), "mid": (255, 196, 30), "edge": (255, 132, 20)}
+
+
+def _ball_screen(info):
+    """Where the app draws the ball: nudged down the screen by its depth."""
+    b = info["ball"]
+    return None if not b else (b[0], b[1] + (info["ball_depth"] or 0) * 4)
+
+
+def move_fx(history):
+    """Effects for the latest frame of a dribble-button move. history is a
+    list of (grid, info, pose) for this move so far. Returns (back, front):
+    back is drawn behind the player (after-images, speed lines, dust), front
+    over him (the ball slash)."""
+    grid, info, pose = history[-1]
+    back, front = {}, {}
+    # ---- yellow slash along the ball's path over the last few frames
+    pts = [_ball_screen(h[1]) for h in history[-4:]]
+    pts = [p_ for p_ in pts if p_]
+    if len(pts) >= 2 and math.dist(pts[-2], pts[-1]) > 3:
+        # smooth the path (Catmull-Rom through the ball positions) and sample it
+        ctrl = [pts[0]] + pts + [pts[-1]]
+        path = []
+        for i in range(1, len(ctrl) - 2):
+            p0, p1, p2, p3 = ctrl[i - 1], ctrl[i], ctrl[i + 1], ctrl[i + 2]
+            for k in range(24):
+                u = k / 24
+                path.append(tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
+                                        + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)))
+        path.append(pts[-1])
+        c = pts[-1]
+        for k, (x, y) in enumerate(path):
+            t = k / (len(path) - 1)
+            r = 0.6 + 4.0 * t ** 1.5                           # thin tail, fat head
+            for yy in range(int(y - r) - 1, int(y + r) + 2):
+                for xx in range(int(x - r) - 1, int(x + r) + 2):
+                    d = math.hypot(xx + 0.5 - x, yy + 0.5 - y)
+                    if d > r:
+                        continue
+                    k_ = d / r
+                    col = SLASH["core"] if k_ < 0.35 else SLASH["hot"] if k_ < 0.6 else \
+                        SLASH["mid"] if k_ < 0.85 else SLASH["edge"]
+                    alpha = int(255 * min(1.0, 0.3 + 0.9 * t))
+                    old = front.get((xx, yy))
+                    if old is None or old[3] < alpha or (old[3] == alpha and k_ < 0.35):
+                        front[(xx, yy)] = col + (alpha,)
+        # sparks flying off the head of the slash
+        for j in range(5):
+            ang = j * 1.3 + c[0] * 0.7
+            for k in (3.5, 4.5):
+                p_ = (int(c[0] + math.cos(ang) * (k + j % 2)), int(c[1] + math.sin(ang) * (k + j % 2)))
+                front[p_] = SLASH["hot"] + (255,) if k < 4 else SLASH["core"] + (200,)
+    # ---- take-off: after-images, speed lines and a dust kick
+    d = pose.get("fx_burst")
+    if d:
+        sil = {p_ for p_, t_ in grid.items() if split_tag(t_)[0] != "smear"}
+        for n, (off, alpha) in enumerate(((5, 150), (10, 95), (15, 50))):
+            col = (255, 220, 60) if n == 0 else (255, 180, 40)
+            for (x, y) in sil:
+                q = (x - d * off, y)
+                if q not in sil and q not in back:
+                    back[q] = col + (alpha,)
+        rows = sorted({y for _, y in sil})
+        for y in rows[::2]:
+            xs = [x for x, yy in sil if yy == y]
+            if not xs or _h(y, 77) < 0.35:
+                continue
+            edge = min(xs) if d > 0 else max(xs)
+            length = 8 + int(_h(y, 13) * 14)
+            start = 2 + int(_h(y, 5) * 4)
+            for k in range(start, start + length):
+                q = (edge - d * k, y)
+                fade = 1 - (k - start) / length
+                back[q] = ((255, 255, 236) if k < start + 3 else (255, 224, 90)) + (int(60 + 170 * fade),)
+        # dust kicked up off the push foot
+        feet = [p_ for p_, t_ in grid.items() if split_tag(t_)[0] == "sole"]
+        if feet:
+            fx_ = min(x for x, _ in feet) if d > 0 else max(x for x, _ in feet)
+            fy = max(y for _, y in feet)
+            for j in range(4):
+                cx, cy, rr = fx_ - d * (2 + j * 2.2), fy - 0.5 - j * 0.9, 1.6 + j * 0.5
+                for yy in range(int(cy - rr) - 1, int(cy + rr) + 2):
+                    for xx in range(int(cx - rr) - 1, int(cx + rr) + 2):
+                        if math.hypot(xx + 0.5 - cx, yy + 0.5 - cy) <= rr and (xx, yy) not in sil:
+                            back[(xx, yy)] = (236, 226, 204, 210 - j * 40)
+    # effects may spill past the frame (the app doesn't clip the sprite)
+    keep = lambda m: {p_: c_ for p_, c_ in m.items() if -FX_SPILL <= p_[0] < FRAME_W + FX_SPILL and 0 <= p_[1] < FRAME_H}
+    return keep(back), keep(front)
+
+
 # Which atlas page group each animation lives in. The app only decodes the
 # pages of groups that are actually drawn, so rarely used animations don't
 # cost memory until they play.
@@ -3448,6 +3652,7 @@ for _n in ("crossover_up", "crossover_down", "behind_back_up", "behind_back_down
            "between_legs_down", "hesitation", "hesitation_far", "screen_set", "screen_hold",
            "screen_contact", "pass", "steal"):
     ANIM_GROUP[_n] = "moves"
+ANIM_GROUP.update({n: "dribble_moves" for n in MOVE_ANIMS})
 for _n in ("shoot", "shoot_pullup", "shoot_fade", "block", "rebound"):
     ANIM_GROUP[_n] = "finish"
 for _n in ("layup", "layup_finger_roll", "layup_euro", "layup_reverse", "layup_scoop", "layup_floater"):
@@ -3483,6 +3688,16 @@ ANIMS = [
     ("dribble_far", dribble_far_frames, round(6 / 0.35, 2), True, {"bounce": 3}),
     ("dribble_run_far", dribble_run_far_frames, round(RUN_FRAMES / 0.70, 2), True, {"bounce": 3, "bounce2": 9}),
     ("crossover_up", crossover_up_frames, 14, False, {"cross": 2, "catch": 3, "cutStart": 3}),
+    ("move_cross_up", move_cross_up_frames, 15, False, {"cross": 2, "catch": 4, "cutStart": 5, "burstStart": 5}),
+    ("move_cross_down", move_cross_down_frames, 15, False, {"cross": 2, "catch": 4, "cutStart": 5, "burstStart": 5}),
+    ("move_double_cross", move_double_cross_frames, 16, False,
+     {"cross": 1, "catch": 3, "cross2": 4, "catch2": 6, "cutStart": 7, "burstStart": 7}),
+    ("move_double_cross_far", move_double_cross_far_frames, 16, False,
+     {"cross": 1, "catch": 3, "cross2": 4, "catch2": 6, "cutStart": 7, "burstStart": 7}),
+    ("move_hesi_burst", move_hesi_burst_frames, 13, False, {"hesitate": 1, "cutStart": 4, "burstStart": 4}),
+    ("move_hesi_burst_far", move_hesi_burst_far_frames, 13, False, {"hesitate": 1, "cutStart": 4, "burstStart": 4}),
+    ("move_stepback", move_stepback_frames, 14, False, {"jab": 1, "burstStart": 2, "land": 4}),
+    ("move_stepback_far", move_stepback_far_frames, 14, False, {"jab": 1, "burstStart": 2, "land": 4}),
     ("crossover_down", crossover_down_frames, 14, False, {"cross": 2, "catch": 3, "cutStart": 3}),
     ("shoot", shoot_frames, 12, False, {"gather": 0, "rise": 2, "release": 4}),
     ("layup", layup_frames, 12, False, {"gather": 0, "takeoff": 2, "release": 4}),
@@ -3789,6 +4004,15 @@ def tinted(img, rgb):
     return solid
 
 
+def _composite(canvas, img, x, y):
+    """alpha_composite that allows the piece to hang off the canvas edges."""
+    x, y = round(x), round(y)
+    sx, sy = max(0, -x), max(0, -y)
+    if sx >= img.width or sy >= img.height or x >= canvas.width or y >= canvas.height:
+        return
+    canvas.alpha_composite(img.crop((sx, sy, img.width, img.height)), (x + sx, y + sy))
+
+
 class Compositor:
     def __init__(self, data, bodies, pages):
         self.data = data
@@ -3816,7 +4040,8 @@ class Compositor:
         shared = self.data["pieces"]
         out = dict(DEFAULT_OUTFIT, **(look.get("outfit") or {}))
         canvas = Image.new("RGBA", (self.data["frameWidth"], self.data["frameHeight"]), (0, 0, 0, 0))
-        layers = [(f["skin"], look["skin"])]
+        fx = f.get("fx") or [None, None]
+        layers = [(fx[0], None), (f["skin"], look["skin"])]
         worn = out.get("wear") or {}
         for ref, name in zip(f["wear"] or [], self.data["wearRegions"]):
             if name in worn:
@@ -3858,12 +4083,13 @@ class Compositor:
                     head_layers += [(m, tint), (d, None)]
         for ref, tint in layers:
             if ref:
-                canvas.alpha_composite(self.piece(own, ref[0], hex_rgb(tint) if tint else None),
-                                       (round(ref[1]), round(ref[2])))
+                _composite(canvas, self.piece(own, ref[0], hex_rgb(tint) if tint else None), ref[1], ref[2])
         for ref, tint in head_layers:
             if ref:
                 canvas.alpha_composite(self.piece(shared, ref[0], hex_rgb(tint) if tint else None),
                                        (round(ref[1] + hx), round(ref[2] + hy)))
+        if fx[1]:                       # the ball slash goes over the player
+            _composite(canvas, self.piece(own, fx[1][0], None), fx[1][1], fx[1][2])
         return canvas
 
 
@@ -3911,7 +4137,7 @@ def _pt(p):
 STAND_POSE = P((0, 0, 0), (0, 0, 0), (0, 0), (0, 0), lean=0)
 FRAME_FIELDS = ["skin", "jersey", "trim", "detail", "head", "nearHand", "farHand", "ball", "ballDepth", "lift",
                 "shorts", "sock", "shoe", "sole", "wear", "prints", "legPrints", "boots",
-                "uniforms"]
+                "uniforms", "fx"]
 
 
 def frame_obj(bodies, body, anim, i):
@@ -3941,9 +4167,14 @@ def build_body(body):
     for name, fn, _, _, _ in ANIMS:
         group = "%s/%s" % (body, anim_group(name))
         out = []
+        history = []
         for i, pose in enumerate(fn()):
             where = "%s/%s/%d" % (body, name, i)
             bald, info = render(pose, None, stand["hip"][1])
+            fx = None
+            if name in MOVE_ANIMS:
+                history.append((bald, info, pose))
+                fx = move_fx(history)
             if info["clipped"]:
                 print("WARNING: %s clipped" % where)
             masks, detail = body_layers(bald)
@@ -3970,6 +4201,7 @@ def build_body(body):
                 rec["legPrints"].append(ref(to_mask_res(pix, set() if pname in LEG_PRINTS_OVER else opaque), "mask",
                                             "%s/legprint_%s" % (body, pname)))
             rec["detail"] = ref(detail, "detail", group)
+            rec["fx"] = [ref(fx[0], "detail", group), ref(fx[1], "detail", group)] if fx else [None, None]
             rec["uniforms"] = []
             for pname, (a_, b_) in zip(UNIFORM_PATTERNS, uniform_layers(info, bald)):
                 for m_ in (a_, b_):
@@ -4051,7 +4283,8 @@ def build_all():
                             [conv(r) for r in rec["prints"]] if any(rec["prints"]) else None,
                             [conv(r) for r in rec["legPrints"]] if any(rec["legPrints"]) else None,
                             [conv(r) for r in rec["boots"]] if any(rec["boots"]) else None,
-                            [conv(r) for r in rec["uniforms"]] if any(rec["uniforms"]) else None])
+                            [conv(r) for r in rec["uniforms"]] if any(rec["uniforms"]) else None,
+                            [conv(r) for r in rec["fx"]] if any(rec["fx"]) else None])
             frames[body][name] = out
     pages, page_groups, page_scales, rects = atlas.pack()
 
@@ -4080,7 +4313,7 @@ def build_all():
                 rec = list(rec)
                 for k in (0, 1, 2, 3, 10, 11, 12, 13):
                     rec[k] = to_local(rec[k])
-                for k in (14, 15, 16, 17, 18):
+                for k in (14, 15, 16, 17, 18, 19):
                     if rec[k]:
                         rec[k] = [to_local(r) for r in rec[k]]
                 out[name].append(rec)
@@ -4501,6 +4734,59 @@ def write_outfit_preview(data, bodies, pages, palettes):
                 duration=83, loop=0)
 
 
+def write_moves_preview(comp, bodies):
+    """previews/dribble_moves.png and previews/dribble_moves.gif: the
+    dribble-button moves with their effects and the ball, on a wide canvas
+    (the effects reach past the frame)."""
+    look = {"skin": "#8d5a3b", "hair": "afro", "facial": None, "hairColor": "#1a1618"}
+    team = {"jersey": "#d62b2b", "trim": "#f2f2f4"}
+    k = 2
+    spill = FX_SPILL * SCALE
+    ball_img = Image.new("RGBA", (BALL_CELL, BALL_CELL), (0, 0, 0, 0))
+    _blit_rgba(ball_img, ball_layer((5.5, 5.5), 0))
+    ball_img = ball_img.resize((BALL_CELL * SCALE, BALL_CELL * SCALE), Image.NEAREST)
+    names = ["move_cross_up", "move_double_cross", "move_hesi_burst", "move_stepback"]
+    rows, gif = [], []
+    for name in names:
+        row = []
+        n = len(bodies[MID_BODY]["frames"][name])
+        for c in range(n):
+            rec = frame_obj(bodies, MID_BODY, name, c)
+            wide = Image.new("RGBA", (FRAME_W * SCALE + 2 * spill, FRAME_H * SCALE), (52, 60, 92, 255))
+            body = Image.new("RGBA", wide.size, (0, 0, 0, 0))
+            fx = rec.get("fx") or [None, None]
+            if fx[0]:
+                _composite(body, comp.piece(comp.bodies[MID_BODY]["pieces"], fx[0][0], None), fx[0][1] + spill, fx[0][2])
+            body.alpha_composite(comp.frame(MID_BODY, name, c, look, team), (spill, 0))
+            if fx[1]:
+                _composite(body, comp.piece(comp.bodies[MID_BODY]["pieces"], fx[1][0], None), fx[1][1] + spill, fx[1][2])
+            if rec["ball"]:
+                depth = rec["ballDepth"] or 0
+                bx = rec["ball"][0] + spill - BALL_CELL * SCALE / 2
+                by = rec["ball"][1] + depth * 4 * SCALE - BALL_CELL * SCALE / 2
+                ball = Image.new("RGBA", wide.size, (0, 0, 0, 0))
+                _composite(ball, ball_img, bx, by)
+                if depth < 0:
+                    ball.alpha_composite(body)
+                    body = ball
+                else:
+                    body.alpha_composite(ball)
+            wide.alpha_composite(body)
+            wide = wide.crop((spill // 2, int(FRAME_H * SCALE * 0.2), wide.width - spill // 2, FRAME_H * SCALE))
+            row.append(wide.resize((wide.width * k // SCALE, wide.height * k // SCALE), Image.NEAREST))
+            gif.append(row[-1].convert("RGB"))
+        rows.append(row)
+    cw, ch = rows[0][0].size
+    sheet = Image.new("RGBA", (cw * max(len(r) for r in rows), ch * len(rows)), (24, 24, 34, 255))
+    d = ImageDraw.Draw(sheet)
+    for r, row in enumerate(rows):
+        for c, cell in enumerate(row):
+            sheet.alpha_composite(cell, (c * cw, r * ch))
+        d.text((4, r * ch + 3), names[r], fill=(255, 255, 255))
+    sheet.save(os.path.join(PREVIEW_DIR, "dribble_moves.png"))
+    gif[0].save(os.path.join(PREVIEW_DIR, "dribble_moves.gif"), save_all=True, append_images=gif[1:], duration=80, loop=0)
+
+
 def write_boots_preview(comp):
     """previews/cowboy_boots.png: three colorways (foot, shaft, heel) standing, walking, running."""
     cells = []
@@ -4535,6 +4821,7 @@ def main():
     write_previews(data, bodies, pages, palettes)
     write_outfit_preview(data, bodies, pages, palettes)
     write_boots_preview(Compositor(data, bodies, pages))
+    write_moves_preview(Compositor(data, bodies, pages), bodies)
     per = {}
     for (w, h), g in zip(data["pages"], data["pageGroups"]):
         per[g] = per.get(g, 0) + w * h * 4 / 1e6
