@@ -1,5 +1,5 @@
 import { framesOf, SPRITE_DATA as SPRITES } from './frames';
-import { DRIBBLE_BUTTON_MOVES, burstDirection, dribbleMoveAnim, handAfter } from './moves';
+import { DRIBBLE_BUTTON_MOVES, burstDirection, defenderReaction, dribbleMoveAnim, handAfter } from './moves';
 import type { AnimName } from './types';
 
 describe('dribble-button moves', () => {
@@ -22,6 +22,31 @@ describe('dribble-button moves', () => {
     expect(burstDirection('move_hesi_burst_far')).toBe(1);
     expect(burstDirection('move_stepback')).toBe(-1);
     expect(burstDirection('crossover_up')).toBe(0);
+  });
+
+  it('gives the defender a reaction for every move and how badly he got beat', () => {
+    for (const m of DRIBBLE_BUTTON_MOVES) {
+      for (const lvl of ['slight', 'beaten', 'broken'] as const) {
+        expect(SPRITES.anims[defenderReaction(m, lvl)]).toBeTruthy();
+      }
+    }
+    expect(defenderReaction('cross', 'broken')).toBe('def_ankle_break');
+    expect(defenderReaction('hesi', 'slight')).toBe('def_freeze');
+    expect(SPRITES.anims.def_get_up).toBeTruthy();
+  });
+
+  it('dramatizes the reactions: shock, wobble, a floor impact and dizzy stars', () => {
+    const fall = framesOf('h4-average', 'def_ankle_break');
+    const ev = SPRITES.anims.def_ankle_break.events;
+    expect(fall[ev.beaten!].fx?.[1]).toBeTruthy();                 // the shock "!" over his head
+    expect(fall[ev.floor!].fx?.[0]).toBeTruthy();                  // impact star and dust behind him
+    expect(fall[ev.dazed!].fx).toBeTruthy();                       // stars going round his head
+    expect(fall[fall.length - 1].lift).toBeLessThanOrEqual(2 * SPRITES.scale);   // sitting on the floor, not floating
+    for (const a of ['def_bite', 'def_freeze', 'def_stumble'] as const) {
+      const fr = framesOf('h4-average', a);
+      expect(fr.some((f) => f.fx?.[0] || f.fx?.[1])).toBe(true);
+      expect(fr[fr.length - 1].fx).toBeNull();                     // back in his stance, effects done
+    }
   });
 
   it('draws a ball slash on the whips and a take-off trail from burstStart', () => {

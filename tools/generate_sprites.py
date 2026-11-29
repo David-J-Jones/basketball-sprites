@@ -2260,6 +2260,19 @@ RUN_ARM = [  # (upper, forearm) for the near arm
     (40, 135), (30, 120), (5, 85), (-25, 55),
 ]
 RUN_BOB = [0, 1, 0, -1, -1, 0, 0, -1]
+# The classic run and dribble_run: a step lands on keys 0 and 4 and pushes off
+# on 3 and 7, so the body sinks after each landing and is airborne (2 px up)
+# on every push-off. That flight phase is most of what makes a run read as
+# fast instead of a walk on the spot.
+RUN_BOB_LIVE = [0, 1, 0, -2, 0, 1, 0, -2]
+RUN_LEAN_LIVE = [14, 13, 15, 17, 14, 13, 15, 17]   # tips into each push-off
+
+
+def run_arm_live(k):
+    """RUN_ARM with a harder pump: the arm drives further each way and the
+    elbow closes as it comes forward."""
+    up, fo = RUN_ARM[k]
+    return (up * 1.3, fo + up * 0.35)
 
 
 def idle_frames():
@@ -2271,8 +2284,8 @@ RUN_FRAMES = 12   # locomotion cycles are 12 frames: 8 key poses + in-betweens
 
 
 def run_keys():
-    return [P(RUN_LEG[i], RUN_LEG[(i + 4) % 8], RUN_ARM[(i + 4) % 8], RUN_ARM[i],
-              lean=14, bob=RUN_BOB[i]) for i in range(8)]
+    return [P(RUN_LEG[i], RUN_LEG[(i + 4) % 8], run_arm_live((i + 4) % 8), run_arm_live(i),
+              lean=RUN_LEAN_LIVE[i], bob=RUN_BOB_LIVE[i]) for i in range(8)]
 
 
 def run_frames():
@@ -2293,8 +2306,8 @@ def dribble_run_frames():
     # two bounces per stride; the near hand keeps dribbling out in front
     arm = [(32, 72), (30, 45), (30, 38), (32, 60)] * 2
     ball = [("near", 1.5, 4.5, 1), ("hip", 13, 8, 1), ("ground", 13, 0, 1), ("hip", 13, 8, 1)] * 2
-    return resample([P(RUN_LEG[i], RUN_LEG[(i + 4) % 8], arm[i], RUN_ARM[i],
-                       lean=16, bob=RUN_BOB[i], ball=ball[i]) for i in range(8)], RUN_FRAMES)
+    return resample([P(RUN_LEG[i], RUN_LEG[(i + 4) % 8], arm[i], run_arm_live(i),
+                       lean=RUN_LEAN_LIVE[i] + 2, bob=RUN_BOB_LIVE[i], ball=ball[i]) for i in range(8)], RUN_FRAMES)
 
 
 def dribble_far_frames():
@@ -2307,8 +2320,8 @@ def dribble_run_far_frames():
     # mid-run; only the dribbling hand changes
     arm = [(32, 72), (30, 45), (30, 38), (32, 60)] * 2
     ball = [("far", 1.5, 4.5, -1), ("hip", 13, 8, -1), ("ground", 13, 0, -1), ("hip", 13, 8, -1)] * 2
-    return resample([P(RUN_LEG[i], RUN_LEG[(i + 4) % 8], RUN_ARM[(i + 4) % 8], arm[i],
-                       lean=16, bob=RUN_BOB[i], ball=ball[i]) for i in range(8)], RUN_FRAMES)
+    return resample([P(RUN_LEG[i], RUN_LEG[(i + 4) % 8], run_arm_live((i + 4) % 8), arm[i],
+                       lean=RUN_LEAN_LIVE[i] + 2, bob=RUN_BOB_LIVE[i], ball=ball[i]) for i in range(8)], RUN_FRAMES)
 
 
 IDLE_POSE = P((8, -4, 0), (-6, -2, 0), (22, 50), (-14, 20), lean=4)
@@ -2446,6 +2459,52 @@ def layup_frames():
         P((20, -6, 15), (4, -14, 20), (100, 100), (50, 80), lean=2, lift=4),
         # 7 land
         P((48, -16, 0), (40, -22, 0), (50, 80), (30, 60), lean=16),
+    ]
+
+
+def steal_success_frames():
+    """A steal that works: swipe, poke the ball loose, chase it down, scoop
+    it up, chin it to the chest and push out on the dribble. The lunge
+    drifts up to 4 art pixels forward and comes back by the last frame."""
+    windup = (228, 205)
+    return [
+        # 0-2 the same wind-up and swipe as `steal`
+        P((46, -8, 0), (-14, -40, 12), (45, 75), (35, 70), lean=26),
+        P((50, -6, 0), (-18, -44, 14), windup, (20, 55), lean=22, arms_behind_head=True),
+        P((60, 10, -4), (-30, -56, 22), (100, 96), (5, 40), lean=32, dx=2, smear=[windup, (150, 150)]),
+        # 3 poke: the swipe gets a piece of it
+        P((62, 14, -4), (-34, -60, 24), (70, 64), (-5, 30), lean=36, dx=3, smear=[(100, 96)],
+          ball=("near", 4.0, 2.0, 1)),
+        # 4 the ball squirts loose, out in front
+        P((60, 12, -4), (-32, -58, 22), (48, 44), (10, 40), lean=34, dx=3, ball=("hip", 17, 11, 0.7)),
+        # 5 he dives after it as it bounces
+        P((70, 24, -8), (-36, -64, 30), (80, 70), (20, 60), lean=42, dx=4, bob=2, ball=("ground", 19, 0, 0.6)),
+        # 6 scoops it up off the bounce
+        P((68, 20, -6), (-30, -60, 26), (62, 40), (40, 50), lean=40, dx=4, bob=2, ball=("near", 1.5, 3.5, 1)),
+        # 7-8 pulls it in with both hands and chins it: secured
+        P((44, -10, 0), (-20, -40, 14), (20, 130), (30, 120), lean=12, dx=3, bob=1, ball=("between", 1.0, 1.5, 0.3)),
+        P((40, -12, 0), (-16, -38, 12), (24, 140), (34, 128), lean=6, dx=2, ball=("between", 1.0, 0.5, 0.3)),
+        # 9 pushes it out ahead...
+        P((34, -10, 0), (-26, -52, 30), (40, 60), (-20, 60), lean=22, dx=1, bob=1, ball=("hip", 13, 8, 1)),
+        # 10 ...and is off on the dribble (dribble_run frame 0)
+        P(RUN_LEG[0], RUN_LEG[4], (32, 72), RUN_ARM[0], lean=16, ball=("near", 1.5, 4.5, 1)),
+    ]
+
+
+def stripped_frames():
+    """The ball handler getting his pocket picked: the ball is knocked out of
+    his hand, he reaches after it, then throws his arms out (hey!)."""
+    return [
+        dict(DRIBBLE_POSE),
+        # 1 the poke: ball knocked away, his hand flung up, body jolted
+        P((20, -12, 0), (-12, -32, 10), (75, 110), (40, 85), lean=4, bob=1, head_dx=-1, ball=("hip", 23, 1, 0.8)),
+        # 2-3 reaches after it, one step, but it's gone
+        P((40, 4, -6), (-22, -50, 26), (95, 98), (30, 70), lean=22),
+        P((44, 10, -8), (-20, -48, 24), (88, 92), (40, 80), lean=24, bob=1),
+        # 4-5 straightens up, arms out: what was that?
+        P((14, -6, 0), (-8, -8, 4), (50, 150), (44, 140), lean=-2, shrug=1),
+        P((12, -6, 0), (-8, -6, 4), (56, 158), (48, 148), lean=-4, shrug=1, head_dy=-1),
+        dict(IDLE_POSE),
     ]
 
 
@@ -2781,6 +2840,126 @@ def between_legs_up_frames():
 
 def between_legs_down_frames():
     return [swap_sides(p) for p in between_legs_up_frames()]
+
+
+# ---------------------------------------------------------------- crossover variety
+# Every crossover is drawn as the `_up` version (near hand -> far hand, cut up
+# the screen); `_down` is its mirror image, the same way as crossover_down.
+FAR_DRIBBLE_POSE = swap_sides(DRIBBLE_POSE)
+
+
+def crossover_quick_up_frames():
+    """Snap cross: tight and low, the ball barely leaves the feet, no big
+    step. Fast and compact, for small guards in traffic."""
+    return [
+        dict(DRIBBLE_POSE),
+        # 1 snap it down hard, already moving across
+        P((28, -18, 0), (-18, -40, 14), (36, 28), (38, 70), lean=20, bob=1, ball=("hip", 7, 10, 0.3)),
+        # 2 one short bounce right under the body
+        P((28, -18, 0), (-18, -40, 14), (20, 34), (36, 44), lean=21, bob=1, ball=("ground", 6, 0, -0.2)),
+        # 3 far hand has it, small push off the near foot
+        P((14, -24, 10), (24, -12, -2), (24, 62), (36, 58), lean=19, bob=1, ball=("far", 1.5, 4.5, -0.8)),
+        dict(FAR_DRIBBLE_POSE),
+    ]
+
+
+def crossover_quick_down_frames():
+    return [swap_sides(p) for p in crossover_quick_up_frames()]
+
+
+def crossover_wide_up_frames():
+    """Killer cross: jab hard to the near side with the ball held out wide,
+    then sweep it low and far across the front and lunge the other way."""
+    return [
+        dict(DRIBBLE_POSE),
+        # 1 jab step: near foot out, ball pulled wide on the near side
+        P((40, -8, -6), (-20, -40, 15), (52, 82), (40, 90), lean=22, bob=1, ball=("near", 1.5, 4.5, 1)),
+        # 2 sweep it down, still wide
+        P((40, -14, -4), (-22, -44, 16), (46, 36), (44, 70), lean=26, bob=2, ball=("hip", 14, 10, 0.7)),
+        # 3 bounce way out in front, wide base
+        P((34, -20, 0), (-24, -46, 16), (26, 30), (50, 46), lean=28, bob=2, ball=("ground", 14, 0, 0)),
+        # 4 far hand scoops it, near foot plants to push off
+        P((-10, -26, 18), (36, -6, -4), (6, 50), (46, 50), lean=26, bob=1, ball=("far", 1.5, 4.5, -0.8)),
+        # 5 explode out of it, long first step
+        P((12, -34, 12), (34, -12, -4), (40, 90), (40, 82), lean=22, ball=("far", 1.5, 5.0, -1)),
+        dict(FAR_DRIBBLE_POSE),
+    ]
+
+
+def crossover_wide_down_frames():
+    return [swap_sides(p) for p in crossover_wide_up_frames()]
+
+
+def crossover_double_up_frames():
+    """Double cross: near -> far -> near, then back to the far hand for real
+    and cut. The first two switches stay square to sell them."""
+    return [
+        dict(DRIBBLE_POSE),
+        # 1-2 first cross: push down, bounce in front
+        P((28, -18, 0), (-18, -40, 14), (40, 38), (36, 74), lean=20, bob=1, ball=("hip", 10, 9, 0.5)),
+        P((28, -18, 0), (-18, -40, 14), (22, 40), (36, 56), lean=21, bob=1, ball=("ground", 9, 0, 0)),
+        # 3 far hand catches, stays square
+        P((26, -16, 0), (-16, -38, 13), (16, 50), (36, 62), lean=20, bob=1, ball=("far", 1.5, 4.5, -0.7)),
+        # 4-5 second cross: far hand pushes it straight back
+        P((26, -18, 0), (-18, -40, 14), (24, 54), (40, 38), lean=22, bob=1, ball=("hip", 10, 9, -0.4)),
+        P((28, -18, 0), (-18, -40, 14), (34, 48), (22, 40), lean=22, bob=1, ball=("ground", 9, 0, 0)),
+        # 6 near hand has it again, for one touch
+        P((28, -18, 0), (-18, -40, 14), (36, 50), (30, 56), lean=22, bob=1, ball=("near", 1.5, 4.5, 0.7)),
+        # 7 third cross: snap it right back across
+        P((30, -20, 0), (-22, -44, 15), (22, 36), (36, 50), lean=24, bob=1, ball=("ground", 9, 0, -0.1)),
+        # 8 far hand catches, plant and push off (like crossover_up frame 3)
+        P((-5, -24, 18), (34, -4, -4), (0, 60), (35, 50), lean=22, bob=1, ball=("far", 1.5, 4.5, -0.6)),
+        P((10, -30, 10), (30, -10, -4), (40, 90), (30, 55), lean=18, ball=("far", 1.5, 5.0, -1)),
+        dict(FAR_DRIBBLE_POSE),
+    ]
+
+
+def crossover_double_down_frames():
+    return [swap_sides(p) for p in crossover_double_up_frames()]
+
+
+def crossover_hesi_up_frames():
+    """Hesi cross: rise up to sell the stop, then drop and cross."""
+    return [
+        dict(DRIBBLE_POSE),
+        # 1-2 rise up tall and sell it (as in hesitation)
+        P((10, -4, 0), (-8, -12, 6), (30, 60), (35, 70), lean=4, ball=("near", 1.5, 3.5, 1)),
+        P((8, -4, 0), (-8, -10, 6), (32, 55), (35, 70), lean=2, head_dy=-1, ball=("hip", 12, 7, 1)),
+        # 3 drop low, push it across
+        P((32, -20, 0), (-22, -46, 16), (42, 38), (35, 75), lean=24, bob=1, ball=("hip", 11, 9, 0.5)),
+        # 4 bounce in front
+        P((32, -20, 0), (-22, -46, 16), (22, 40), (38, 55), lean=25, bob=1, ball=("ground", 10, 0, 0)),
+        # 5 far hand catches, plant and go
+        P((-5, -24, 18), (34, -4, -4), (0, 60), (35, 50), lean=23, bob=1, ball=("far", 1.5, 4.5, -0.6)),
+        P((10, -30, 10), (30, -10, -4), (40, 90), (30, 55), lean=19, ball=("far", 1.5, 5.0, -1)),
+        dict(FAR_DRIBBLE_POSE),
+    ]
+
+
+def crossover_hesi_down_frames():
+    return [swap_sides(p) for p in crossover_hesi_up_frames()]
+
+
+def inside_out_frames():
+    """Inside-out: fake the crossover (the hand rolls the ball in toward the
+    middle, shoulders dip the other way), then pull it back out and burst
+    with the same hand."""
+    return [
+        dict(DRIBBLE_POSE),
+        # 1 shoulders dip, far foot jabs as if crossing
+        P((22, -16, 0), (8, -30, 8), (26, 46), (36, 72), lean=22, bob=1, ball=("near", 0.5, 4.0, 0.4)),
+        # 2 ball rolled in toward the middle: the fake
+        P((24, -18, 0), (10, -32, 8), (36, 40), (38, 64), lean=24, bob=1, ball=("hip", 9, 8, 0.1)),
+        # 3 hand wraps back over it and pushes it out
+        P((28, -16, 0), (-10, -36, 14), (44, 58), (34, 70), lean=22, bob=1, ball=("hip", 13, 7, 0.9)),
+        # 4 burst (as in hesitation)
+        P((34, -10, 0), (-26, -52, 30), (30, 40), (-20, 60), lean=26, bob=1, ball=("ground", 13, 0, 1)),
+        P(RUN_LEG[0], RUN_LEG[4], (32, 72), RUN_ARM[0], lean=16, ball=("near", 1.5, 4.5, 1)),     # into dribble_run
+    ]
+
+
+def inside_out_far_frames():
+    return [swap_sides(p, legs=False) for p in inside_out_frames()]
 
 
 def hesitation_frames():
@@ -3639,6 +3818,207 @@ def move_fx(history):
     return keep(back), keep(front)
 
 
+# ---------------------------------------------------------------- defender reactions
+# How a defender reacts to the dribble-button moves, played up for the
+# camera like the moves themselves. Pose flags drive the yellow effects
+# (see defense_fx): fx_shock (spiky shock lines and a "!"), fx_sweat,
+# fx_wobble (wobble arcs round the legs), fx_lunge (motion lines behind a
+# lunge), fx_impact (hitting the floor), fx_stars (dizzy stars).
+
+def _floor_lift(extra=0.0):
+    """lift that puts the hips on the floor (sitting), for this body."""
+    return -(B["thigh"] + B["shin"] + 1.2) + 5.5 + extra
+
+
+def def_bite_frames():
+    """Bites on the move: lunges at the ball, overreaches, then spins round
+    off balance and scrambles back into his stance."""
+    st = dict(**D_LEGS_WIDE, **D_ARMS)
+    return [
+        P(**st, lean=18, bob=2),
+        P((52, -8, 0), (-42, -44, 22), (82, 72), (-30, 0), lean=36, bob=3, reach=1.3, fx_lunge=1),
+        P((56, -6, 0), (-46, -48, 24), (88, 80), (-40, -10), lean=42, bob=3, reach=1.3, fx_shock=1),
+        P((20, -20, 0), (-10, -30, 10), (150, 120), (-60, -30), lean=10, bob=2, fx_shock=1, fx_sweat=1),
+        P((14, -26, 0), (8, -14, 4), (120, 160), (-90, -120), lean=-10, bob=1, fx_wobble=1, fx_sweat=1),
+        P((36, -8, 0), (-30, -36, 14), (70, 110), (-50, -20), lean=6, bob=2, fx_wobble=1),
+        P(**st, lean=16, bob=2),
+        P(**st, lean=18, bob=2),
+    ]
+
+
+def def_freeze_frames():
+    """Bites on the hesitation: jumps up to contest a shot that never comes,
+    lands flat-footed, then dives back after him."""
+    up = dict(arms_behind_head=True, reach=1.2, shrug=2)
+    return [
+        P(**D_LEGS_WIDE, **D_ARMS, lean=18, bob=2),
+        P((6, -6, 0), (-4, -8, 4), (165, 172), (190, 186), lean=4, lift=3, fx_shock=1, **up),
+        P((0, 0, 8), (4, -4, 10), (168, 176), (192, 188), lean=2, lift=6, fx_shock=1, **up),
+        P((10, -10, 0), (-6, -10, 4), (150, 160), (176, 170), lean=4, bob=1, fx_sweat=1, **up),
+        P((56, -10, 0), (-40, -48, 22), (70, 60), (40, 50), lean=34, bob=3, fx_lunge=1),
+        P(**D_LEGS_WIDE, **D_ARMS, lean=18, bob=2),
+    ]
+
+
+def def_stumble_frames():
+    """Crossed up: his feet tangle and he windmills his arms to stay up."""
+    return [
+        P(**D_LEGS_WIDE, **D_ARMS, lean=18, bob=2),
+        P((40, -6, 0), (-34, -40, 18), (80, 70), (-20, 10), lean=32, bob=3, reach=1.2, fx_lunge=1, fx_shock=1),
+        P((-6, -20, 6), (20, -6, 0), (140, 110), (-70, -40), lean=6, bob=2, fx_shock=1, fx_sweat=1),
+        P((24, -2, 0), (-2, -30, 10), (-60, -100), (120, 160), lean=-14, bob=1, fx_wobble=1, fx_sweat=1),
+        P((-10, -24, 8), (26, -4, 0), (130, 170), (-80, -130), lean=-8, bob=2, fx_wobble=1),
+        P((30, -10, 0), (-24, -34, 12), (60, 100), (-40, -10), lean=10, bob=3, fx_wobble=1),
+        P(**D_LEGS_WIDE, **D_ARMS, lean=16, bob=2),
+    ]
+
+
+def def_ankle_break_frames():
+    """Crossed so badly he falls: lunges the wrong way, his legs go out from
+    under him, he lands on the seat of his shorts and sits there dazed."""
+    return [
+        P(**D_LEGS_WIDE, **D_ARMS, lean=18, bob=2),
+        P((52, -8, 0), (-42, -44, 22), (82, 72), (-30, 0), lean=38, bob=3, reach=1.3, fx_lunge=1),
+        # the legs go: feet slide out, arms fly up
+        P((70, 30, 0), (-10, -40, 20), (160, 150), (-70, -110), lean=-6, bob=3, fx_shock=1, fx_sweat=1),
+        # going down
+        P((80, 70, -10), (60, 40, -10), (-60, -20), (-80, -40), lean=-28, fx_shock=1, fx_sweat=1),
+        # BAM: on the floor, legs out, hands back
+        P((88, 92, -20), (76, 84, -20), (-40, -14), (-50, -20), lean=-38, lift=_floor_lift(),
+          fx_impact=1),
+        # bounces back, feet in the air
+        P((110, 80, -20), (96, 70, -20), (-30, 0), (-46, -10), lean=-52, lift=_floor_lift(1),
+          fx_impact=2, fx_stars=0),
+        # sits up dazed, stars going round
+        P((86, 94, -20), (74, 86, -20), (-36, -10), (-46, -18), lean=-26, lift=_floor_lift(), fx_stars=1),
+        P((86, 94, -20), (74, 86, -20), (-34, -8), (-44, -16), lean=-24, lift=_floor_lift(), fx_stars=2),
+        P((86, 94, -20), (74, 86, -20), (-36, -10), (-46, -18), lean=-26, lift=_floor_lift(), fx_stars=3),
+    ]
+
+
+def def_get_up_frames():
+    """Back up off the floor after an ankle-breaker, into his stance."""
+    return [
+        P((86, 94, -20), (74, 86, -20), (-36, -10), (-46, -18), lean=-26, lift=_floor_lift()),
+        # rolls forward onto a knee, hands down
+        P((60, -70, 20), (100, 10, 0), (60, 40), (70, 50), lean=30, lift=_floor_lift(5)),
+        P((50, -60, 10), (80, 0, 0), (40, 30), (50, 40), lean=26, lift=_floor_lift(9)),
+        # pushes up
+        P((30, -30, 0), (-10, -40, 14), (30, 60), (40, 70), lean=24, bob=3),
+        P(**D_LEGS_WIDE, **D_ARMS, lean=18, bob=2),
+    ]
+
+
+DEF_ANIMS = ("def_bite", "def_freeze", "def_stumble", "def_ankle_break", "def_get_up")
+FX_YELLOW = (255, 220, 50)
+FX_HOT = (255, 248, 196)
+FX_EDGE = (214, 120, 16)
+BANG = ["11", "11", "11", "11", "00", "11"]        # the "!" above his head (2 px wide)
+
+
+def _glow_line(m, a, b, w, col, alpha=255):
+    for k in range(int(math.dist(a, b) * 2) + 1):
+        t = k / max(1, int(math.dist(a, b) * 2))
+        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
+        r = w * (1 - 0.6 * t)
+        for yy in range(int(y - r) - 1, int(y + r) + 2):
+            for xx in range(int(x - r) - 1, int(x + r) + 2):
+                if math.hypot(xx + 0.5 - x, yy + 0.5 - y) <= r:
+                    m[(xx, yy)] = col + (alpha,)
+
+
+def _star(m, cx, cy, r, col, core):
+    """A chunky 4-point (plus diagonals) star."""
+    for yy in range(int(cy - r) - 1, int(cy + r) + 2):
+        for xx in range(int(cx - r) - 1, int(cx + r) + 2):
+            dx, dy = abs(xx + 0.5 - cx), abs(yy + 0.5 - cy)
+            if dx * dy * 3 + max(dx, dy) * 0.2 <= r and (dx <= r and dy <= r):
+                m[(xx, yy)] = (core if dx + dy < r * 0.5 else col) + (255,)
+
+
+def defense_fx(history):
+    """Effects for the latest frame of a defender reaction (back, front)."""
+    grid, info, pose = history[-1]
+    back, front = {}, {}
+    hx, hy = info["head_origin"]
+    head = (hx + 8, hy + 9)                        # middle of the head
+    top = hy + SKULL_OFF[1]
+    sil = {p_ for p_ in grid}
+    if pose.get("fx_shock"):
+        # spiky shock lines round the head and a big "!" above it
+        for j, ang in enumerate((-150, -115, -70, -35, 0)):
+            a = math.radians(ang)
+            r0, r1 = 8 + (j % 2), 12 + (j % 2) * 2
+            _glow_line(front, (head[0] + math.cos(a) * r0, head[1] + math.sin(a) * r0),
+                       (head[0] + math.cos(a) * r1, head[1] + math.sin(a) * r1), 0.9, FX_YELLOW)
+        bx, by = head[0] - 1, top - 10
+        for r, row in enumerate(BANG):
+            for c, ch in enumerate(row):
+                if ch == "1":
+                    front[(bx + c, by + r)] = (FX_HOT if c == 0 else FX_YELLOW) + (255,)
+        for (x, y) in list(front):
+            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if n not in front and by - 1 <= n[1] <= by + 6 and bx - 1 <= n[0] <= bx + 2:
+                    front[n] = (60, 30, 10, 255)               # outline the "!" so it reads anywhere
+    if pose.get("fx_sweat"):
+        for j, (dx, dy) in enumerate(((-9, -4), (-11, 1), (8, -7))):
+            cx, cy = head[0] + dx, head[1] + dy
+            for (xx, yy) in ((0, 0), (0, 1), (-1, 1), (0, 2), (-1, 2)):
+                front[(cx + xx, cy + yy)] = ((220, 240, 255) if yy < 2 else (120, 190, 255)) + (230,)
+    if pose.get("fx_wobble"):
+        # yellow wobble arcs round the legs and hips
+        hip = info["hip"]
+        for k, (r, a0, a1) in enumerate(((11, 200, 330), (15, 210, 320), (9, 20, 160))):
+            for t in range(24):
+                ang = math.radians(a0 + (a1 - a0) * t / 23)
+                p_ = (int(hip[0] + math.cos(ang) * r), int(hip[1] + 6 + math.sin(ang) * r * 0.5))
+                if p_ not in sil:
+                    back[p_] = (FX_YELLOW if k < 2 else FX_HOT) + (int(120 + 135 * math.sin(math.pi * t / 23)),)
+    if pose.get("fx_lunge"):
+        # motion lines streaming back off the lunge
+        rows = sorted({y for _, y in sil})
+        for y in rows[::3]:
+            xs = [x for x, yy in sil if yy == y]
+            if xs and _h(y, 31) > 0.3:
+                edge = min(xs)
+                for k in range(2, 10 + int(_h(y, 3) * 8)):
+                    back[(edge - k, y)] = FX_YELLOW + (int(220 - k * 12) if k < 18 else 20,)
+    if pose.get("fx_impact"):
+        # a big impact star where he lands, and dust both ways
+        hip = info["hip"]
+        big = pose["fx_impact"] == 1
+        cx, cy = hip[0] - 4, GROUND - 4
+        if big:
+            _star(back, cx, cy, 14, FX_YELLOW, FX_HOT)         # behind his seat, poking out all round
+            for ang in range(-180, 1, 30):                      # rays bursting out of the floor
+                a = math.radians(ang)
+                p0 = (cx + math.cos(a) * 15, cy + math.sin(a) * 12)
+                p1 = (cx + math.cos(a) * 24, cy + math.sin(a) * 19)
+                ray = {}
+                _glow_line(ray, p0, p1, 1.3, FX_YELLOW)
+                for q, c_ in ray.items():
+                    if q not in sil:
+                        front[q] = c_
+        for side in (-1, 1):
+            for j in range(4):
+                dcx = cx + side * (10 + j * 5 + (0 if big else 4))
+                dcy, rr = GROUND - 1 - j * 1.2, 2.6 + j * 0.8
+                for yy in range(int(dcy - rr) - 1, int(dcy + rr) + 2):
+                    for xx in range(int(dcx - rr) - 1, int(dcx + rr) + 2):
+                        if math.hypot(xx + 0.5 - dcx, yy + 0.5 - dcy) <= rr and (xx, yy) not in sil:
+                            back[(xx, yy)] = (236, 226, 204, 230 - j * 45)
+    if "fx_stars" in pose:
+        # dizzy stars going round over his head
+        ph = pose["fx_stars"] * 0.9
+        for j in range(3):
+            ang = ph + j * 2 * math.pi / 3
+            sx, sy = head[0] + math.cos(ang) * 9, top - 3 + math.sin(ang) * 2.5
+            m = front if math.sin(ang) > 0 else back
+            _star(m, sx, sy, 2.6, FX_YELLOW, FX_HOT)
+    keep = lambda m: {p_: c_ for p_, c_ in m.items() if -FX_SPILL <= p_[0] < FRAME_W + FX_SPILL and 0 <= p_[1] < FRAME_H}
+    return keep(back), keep(front)
+
+
 # Which atlas page group each animation lives in. The app only decodes the
 # pages of groups that are actually drawn, so rarely used animations don't
 # cost memory until they play.
@@ -3648,11 +4028,14 @@ ANIM_GROUP = {
     "post_up": "post", "post_hook": "post", "post_fadeaway": "post", "post_fade_one_leg": "post",
     "spin_move": "post",
 }
-for _n in ("crossover_up", "crossover_down", "behind_back_up", "behind_back_down", "between_legs_up",
+for _n in ("crossover_up", "crossover_down", "crossover_quick_up", "crossover_quick_down", "crossover_wide_up",
+           "crossover_wide_down", "crossover_double_up", "crossover_double_down", "crossover_hesi_up",
+           "crossover_hesi_down", "inside_out", "inside_out_far", "behind_back_up", "behind_back_down", "between_legs_up",
            "between_legs_down", "hesitation", "hesitation_far", "screen_set", "screen_hold",
-           "screen_contact", "pass", "steal"):
+           "screen_contact", "pass", "steal", "steal_success", "stripped"):
     ANIM_GROUP[_n] = "moves"
 ANIM_GROUP.update({n: "dribble_moves" for n in MOVE_ANIMS})
+ANIM_GROUP.update({n: "defense_reactions" for n in DEF_ANIMS})
 for _n in ("shoot", "shoot_pullup", "shoot_fade", "block", "rebound"):
     ANIM_GROUP[_n] = "finish"
 for _n in ("layup", "layup_finger_roll", "layup_euro", "layup_reverse", "layup_scoop", "layup_floater"):
@@ -3698,11 +4081,19 @@ ANIMS = [
     ("move_hesi_burst_far", move_hesi_burst_far_frames, 13, False, {"hesitate": 1, "cutStart": 4, "burstStart": 4}),
     ("move_stepback", move_stepback_frames, 14, False, {"jab": 1, "burstStart": 2, "land": 4}),
     ("move_stepback_far", move_stepback_far_frames, 14, False, {"jab": 1, "burstStart": 2, "land": 4}),
+    ("def_bite", def_bite_frames, 13, False, {"lunge": 1, "beaten": 2, "recovered": 6}),
+    ("def_freeze", def_freeze_frames, 13, False, {"jump": 1, "beaten": 3, "recovered": 5}),
+    ("def_stumble", def_stumble_frames, 13, False, {"lunge": 1, "beaten": 2, "recovered": 6}),
+    ("def_ankle_break", def_ankle_break_frames, 11, False, {"lunge": 1, "beaten": 2, "floor": 4, "dazed": 6}),
+    ("def_get_up", def_get_up_frames, 10, False, {"recovered": 4}),
     ("crossover_down", crossover_down_frames, 14, False, {"cross": 2, "catch": 3, "cutStart": 3}),
     ("shoot", shoot_frames, 12, False, {"gather": 0, "rise": 2, "release": 4}),
     ("layup", layup_frames, 12, False, {"gather": 0, "takeoff": 2, "release": 4}),
     ("pass", pass_frames, 14, False, {"release": 3}),
     ("steal", steal_frames, 14, False, {"activeStart": 2, "activeEnd": 4}),
+    ("steal_success", steal_success_frames, 14, False,
+     {"activeStart": 2, "poke": 3, "loose": 4, "catch": 6, "secure": 8, "burst": 9}),
+    ("stripped", stripped_frames, 12, False, {"lose": 1}),
     ("block", block_frames, 10, False, {"takeoff": 1, "activeStart": 2, "activeEnd": 4}),
     ("rebound", rebound_frames, 10, False, {"takeoff": 1, "catch": 3}),
     ("dunk_basic", dunk_basic_frames, 12, False, {"gather": 0, "takeoff": 2, "dunk": 4}),
@@ -3744,6 +4135,18 @@ ANIMS = [
     ("between_legs_down", between_legs_down_frames, 14, False, {"cross": 2, "catch": 3, "cutStart": 3}),
     ("hesitation", hesitation_frames, 12, False, {"burst": 3}),
     ("hesitation_far", hesitation_far_frames, 12, False, {"burst": 3}),
+    ("crossover_quick_up", crossover_quick_up_frames, 18, False, {"cross": 2, "catch": 3, "cutStart": 3}),
+    ("crossover_quick_down", crossover_quick_down_frames, 18, False, {"cross": 2, "catch": 3, "cutStart": 3}),
+    ("crossover_wide_up", crossover_wide_up_frames, 14, False, {"jab": 1, "cross": 3, "catch": 4, "cutStart": 4}),
+    ("crossover_wide_down", crossover_wide_down_frames, 14, False, {"jab": 1, "cross": 3, "catch": 4, "cutStart": 4}),
+    ("crossover_double_up", crossover_double_up_frames, 17, False,
+     {"cross": 2, "cross2": 5, "cross3": 7, "catch": 8, "cutStart": 8}),
+    ("crossover_double_down", crossover_double_down_frames, 17, False,
+     {"cross": 2, "cross2": 5, "cross3": 7, "catch": 8, "cutStart": 8}),
+    ("crossover_hesi_up", crossover_hesi_up_frames, 14, False, {"hesi": 2, "cross": 4, "catch": 5, "cutStart": 5}),
+    ("crossover_hesi_down", crossover_hesi_down_frames, 14, False, {"hesi": 2, "cross": 4, "catch": 5, "cutStart": 5}),
+    ("inside_out", inside_out_frames, 14, False, {"fake": 2, "burst": 4}),
+    ("inside_out_far", inside_out_far_frames, 14, False, {"fake": 2, "burst": 4}),
     ("dunk_hang", dunk_hang_frames, 10, False,
      {"gather": 0, "takeoff": 2, "dunk": 4, "hangStart": 5, "hangEnd": 6}),
 ] + SIGNATURE_ANIMS
@@ -4172,9 +4575,9 @@ def build_body(body):
             where = "%s/%s/%d" % (body, name, i)
             bald, info = render(pose, None, stand["hip"][1])
             fx = None
-            if name in MOVE_ANIMS:
+            if name in MOVE_ANIMS or name in DEF_ANIMS:
                 history.append((bald, info, pose))
-                fx = move_fx(history)
+                fx = move_fx(history) if name in MOVE_ANIMS else defense_fx(history)
             if info["clipped"]:
                 print("WARNING: %s clipped" % where)
             masks, detail = body_layers(bald)
@@ -4734,7 +5137,7 @@ def write_outfit_preview(data, bodies, pages, palettes):
                 duration=83, loop=0)
 
 
-def write_moves_preview(comp, bodies):
+def write_moves_preview(comp, bodies, names=None, out="dribble_moves"):
     """previews/dribble_moves.png and previews/dribble_moves.gif: the
     dribble-button moves with their effects and the ball, on a wide canvas
     (the effects reach past the frame)."""
@@ -4745,7 +5148,7 @@ def write_moves_preview(comp, bodies):
     ball_img = Image.new("RGBA", (BALL_CELL, BALL_CELL), (0, 0, 0, 0))
     _blit_rgba(ball_img, ball_layer((5.5, 5.5), 0))
     ball_img = ball_img.resize((BALL_CELL * SCALE, BALL_CELL * SCALE), Image.NEAREST)
-    names = ["move_cross_up", "move_double_cross", "move_hesi_burst", "move_stepback"]
+    names = names or ["move_cross_up", "move_double_cross", "move_hesi_burst", "move_stepback"]
     rows, gif = [], []
     for name in names:
         row = []
@@ -4783,8 +5186,8 @@ def write_moves_preview(comp, bodies):
         for c, cell in enumerate(row):
             sheet.alpha_composite(cell, (c * cw, r * ch))
         d.text((4, r * ch + 3), names[r], fill=(255, 255, 255))
-    sheet.save(os.path.join(PREVIEW_DIR, "dribble_moves.png"))
-    gif[0].save(os.path.join(PREVIEW_DIR, "dribble_moves.gif"), save_all=True, append_images=gif[1:], duration=80, loop=0)
+    sheet.save(os.path.join(PREVIEW_DIR, out + ".png"))
+    gif[0].save(os.path.join(PREVIEW_DIR, out + ".gif"), save_all=True, append_images=gif[1:], duration=80, loop=0)
 
 
 def write_boots_preview(comp):
@@ -4822,6 +5225,7 @@ def main():
     write_outfit_preview(data, bodies, pages, palettes)
     write_boots_preview(Compositor(data, bodies, pages))
     write_moves_preview(Compositor(data, bodies, pages), bodies)
+    write_moves_preview(Compositor(data, bodies, pages), bodies, list(DEF_ANIMS), "defense_reactions")
     per = {}
     for (w, h), g in zip(data["pages"], data["pageGroups"]):
         per[g] = per.get(g, 0) + w * h * 4 / 1e6
