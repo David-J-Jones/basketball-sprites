@@ -1,5 +1,7 @@
 import { framesOf, SPRITE_DATA as SPRITES } from './frames';
-import { DRIBBLE_BUTTON_MOVES, burstDirection, defenderReaction, dribbleMoveAnim, handAfter } from './moves';
+import {
+  DRIBBLE_BUTTON_MOVES, DRIBBLE_MOVE_COLORS, burstDirection, defenderReaction, dribbleMoveAnim, handAfter,
+} from './moves';
 import type { AnimName } from './types';
 
 describe('dribble-button moves', () => {
@@ -12,9 +14,21 @@ describe('dribble-button moves', () => {
       for (const hand of ['near', 'far'] as const) {
         const a = dribbleMoveAnim(m, hand);
         expect(SPRITES.anims[a]).toBeTruthy();
-        if (m !== 'cross') expect(handAfter(a)).toBe(hand);
+        const switches = ['cross', 'hesi_cross', 'legs_triple', 'behind_back'].includes(m);
+        expect(handAfter(a)).toBe(switches ? (hand === 'near' ? 'far' : 'near') : hand);
       }
     }
+  });
+
+  it('lights the colored combos in their own colors', () => {
+    expect(DRIBBLE_MOVE_COLORS.hesi_cross).toBe('blue');
+    expect(DRIBBLE_MOVE_COLORS.legs_triple).toBe('red');
+    expect(DRIBBLE_MOVE_COLORS.behind_back).toBe('purple');
+    expect(DRIBBLE_MOVE_COLORS.spin).toBe('green');
+    const legs = SPRITES.anims.move_legs_triple_up.events;
+    expect([legs.cross, legs.cross2, legs.cross3].every((f) => f !== undefined)).toBe(true);   // three times through
+    expect(SPRITES.anims.move_spin.events.spin).toBeDefined();
+    expect(SPRITES.anims.move_spin.events.flipAt).toBeUndefined();          // a full 360: no flip for the game to do
   });
 
   it('takes off forward, except the step-back', () => {

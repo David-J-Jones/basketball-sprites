@@ -14,6 +14,8 @@ export type AnimName =
   | 'inside_out' | 'inside_out_far'
   | 'move_cross_up' | 'move_cross_down' | 'move_double_cross' | 'move_double_cross_far'
   | 'move_hesi_burst' | 'move_hesi_burst_far' | 'move_stepback' | 'move_stepback_far'
+  | 'move_hesi_cross_up' | 'move_hesi_cross_down' | 'move_legs_triple_up' | 'move_legs_triple_down'
+  | 'move_behind_back_up' | 'move_behind_back_down' | 'move_spin' | 'move_spin_far'
   | 'def_bite' | 'def_freeze' | 'def_stumble' | 'def_ankle_break' | 'def_get_up'
   | 'shoot' | 'shoot_pullup' | 'shoot_fade'
   | 'layup' | 'layup_finger_roll' | 'layup_euro'

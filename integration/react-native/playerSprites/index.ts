@@ -9,7 +9,7 @@ export { PlayerSprite, frameAt, animDuration, scaleForHeight, frameToScreen } fr
 export type { PlayerSpriteProps } from './PlayerSprite';
 export {
   crossoverFor, handSwitch, handAfter, hesitationFor, insideOutFor, dribbleAnim, shotFor, stealAnims, HAND_SWITCH_MOVES,
-  CROSSOVER_STYLES, dribbleMoveAnim, burstDirection, DRIBBLE_BUTTON_MOVES, defenderReaction,
+  CROSSOVER_STYLES, dribbleMoveAnim, burstDirection, DRIBBLE_BUTTON_MOVES, DRIBBLE_MOVE_COLORS, defenderReaction,
 } from './moves';
 export type { BallHand, HandSwitchMove, DribbleButtonMove, BeatenLevel } from './moves';
 export { PlayerAnimator, DEFAULT_ANIMATOR_OPTIONS, POST_MOVES, opposite } from './animController';

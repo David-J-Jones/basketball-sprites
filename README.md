@@ -36,7 +36,7 @@ Pixel-art court sprites and headshots for the sim league. Both come from the sam
 - **Developer-only:** a color-shifting tee (`developer_tee`).
 - **Celebrations:** air guitar, 3 dances and 5 victory poses.
 - **Ball trails:** 11 animated effects (fire, laser, bubbles, money, lightning, rainbow, ice, smoke, stars, confetti, afterimage) in `ballTrails/`.
-- **128 animations:** 5 defender reactions (`def_bite`, `def_freeze`, `def_stumble`, `def_ankle_break`, `def_get_up`), the 8 dribble-button moves (`move_cross_up/down`, `move_double_cross`, `move_hesi_burst`, `move_stepback` and their `_far` versions), the signature styles and celebrations above, plus `post_up`, `post_hook`, `post_fadeaway`, `post_fade_one_leg`, `spin_move`, `run_upright`, `run_power`, `run_bounce`, `guard_on_ball`, `celebrate`, `point_up`, `frustrated`, `walk`, `walk_dribble`, `walk_dribble_far`, `backpedal`, `idle_hips`, `idle_knees`, `defense_stance`, `defense_slide`, `defense_hands_up`, `shoot_pullup`, `shoot_fade`, `layup_finger_roll`, `layup_euro`, `dunk_windmill`, `dunk_tomahawk`, `behind_back_up`, `behind_back_down`, `crossover_quick_up/down`, `crossover_wide_up/down`, `crossover_double_up/down`, `crossover_hesi_up/down`, `inside_out`, `inside_out_far`, `between_legs_up`, `between_legs_down`, `hesitation`, `hesitation_far`, `screen_set`, `screen_hold`, `screen_contact`, `steal_success`, `stripped`, `idle`, `run`, `run_start`, `run_stop`, `turn`, `turn_run`, `turn_dribble`, `dribble`, `dribble_run`, `dribble_far`, `dribble_run_far`, `crossover_up`, `crossover_down`, `shoot`, `layup`, `pass`, `steal`, `block`, `rebound`, `dunk_basic`, `dunk_athletic`, `dunk_hang`.
+- **136 animations:** 5 defender reactions (`def_bite`, `def_freeze`, `def_stumble`, `def_ankle_break`, `def_get_up`), the 16 dribble-button moves (`move_cross`, `move_hesi_cross`, `move_legs_triple`, `move_behind_back` as `_up`/`_down`; `move_double_cross`, `move_hesi_burst`, `move_stepback`, `move_spin` and their `_far` versions), the signature styles and celebrations above, plus `post_up`, `post_hook`, `post_fadeaway`, `post_fade_one_leg`, `spin_move`, `run_upright`, `run_power`, `run_bounce`, `guard_on_ball`, `celebrate`, `point_up`, `frustrated`, `walk`, `walk_dribble`, `walk_dribble_far`, `backpedal`, `idle_hips`, `idle_knees`, `defense_stance`, `defense_slide`, `defense_hands_up`, `shoot_pullup`, `shoot_fade`, `layup_finger_roll`, `layup_euro`, `dunk_windmill`, `dunk_tomahawk`, `behind_back_up`, `behind_back_down`, `crossover_quick_up/down`, `crossover_wide_up/down`, `crossover_double_up/down`, `crossover_hesi_up/down`, `inside_out`, `inside_out_far`, `between_legs_up`, `between_legs_down`, `hesitation`, `hesitation_far`, `screen_set`, `screen_hold`, `screen_contact`, `steal_success`, `stripped`, `idle`, `run`, `run_start`, `run_stop`, `turn`, `turn_run`, `turn_dribble`, `dribble`, `dribble_run`, `dribble_far`, `dribble_run_far`, `crossover_up`, `crossover_down`, `shoot`, `layup`, `pass`, `steal`, `block`, `rebound`, `dunk_basic`, `dunk_athletic`, `dunk_hang`.
 - **No ball, shadow or rim in the art.** Frames list where the ball and hands are.
 
 **Headshots** (front view)
@@ -521,7 +521,9 @@ Every frame has a `ballDepth` value from +1 (near side, toward the camera) throu
 
 ![dribble moves](previews/dribble_moves.png)
 
-Over-the-top dribble moves for a dribble button, made to read at a glance on a phone. The ball whips side to side in wide, low arcs and leaves a **yellow slash** behind it. On the take-off frames the player leaves fading **after-images**, **speed lines** stream behind him, and **dust** kicks up off his push foot.
+![colored combos](previews/dribble_combos.png)
+
+Over-the-top dribble moves for a dribble button, made to read at a glance on a phone. The ball whips side to side in wide, low arcs and leaves a **slash** behind it: yellow for the basic moves, and blue, red, purple or green for the combos (`DRIBBLE_MOVE_COLORS`). On the take-off frames the player leaves fading **after-images**, **speed lines** stream behind him, and **dust** kicks up off his push foot.
 
 | Move | Animation (near hand / far hand) | What happens | Ends in |
 |---|---|---|---|
@@ -529,6 +531,10 @@ Over-the-top dribble moves for a dribble button, made to read at a glance on a p
 | `double_cross` | `move_double_cross` / `_far` | across and straight back, then explodes forward | same hand |
 | `hesi` | `move_hesi_burst` / `_far` | stands up like a pull-up, freezes, drops the shoulder and explodes forward | same hand |
 | `stepback` | `move_stepback` / `_far` | hard jab forward, then a big hop backward to make space (the trail streams out in front) | same hand |
+| `hesi_cross` (**blue**) | `move_hesi_cross_up` / `_down` | hesitation, then the big crossover and the drive | the other hand |
+| `legs_triple` (**red**) | `move_legs_triple_up` / `_down` | through the legs three times, each bounce popping with a red flash, then takes off | the other hand |
+| `behind_back` (**purple**) | `move_behind_back_up` / `_down` | swings it way back behind him and dribbles away (the slash runs behind his body) | the other hand |
+| `spin` (**green**) | `move_spin` / `_far` | a full 360: plants, squares up, turns his back (drawn facing the other way), whips back round inside green swirl rings and bursts out the way he was going (no sprite flip needed) | same hand |
 
 ```ts
 const anim = dribbleMoveAnim('cross', hand);   // which version to play for the ball hand

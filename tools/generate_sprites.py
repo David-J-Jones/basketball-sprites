@@ -1731,7 +1731,33 @@ def draw_arm(layer, shoulder, upper_deg, fore_deg, far, reach=1.0):
 
 def render(pose, style=None, stand_hip_y=None, facial=None):
     """Render one pose. Returns (pixels, info): pixels maps (x, y) in the
-    virtual frame to a color tag."""
+    virtual frame to a color tag. A pose with mirror=True is drawn facing
+    the other way (mirrored about the anchor), for the middle of a spin."""
+    grid, info = _render(pose, style, stand_hip_y, facial)
+    if not pose.get("mirror"):
+        return grid, info
+
+    def mx(x):
+        return 2 * HIP_X - 1 - x
+
+    def mgrid(g_):
+        return {(mx(x), y): t for (x, y), t in g_.items()}
+
+    def mpt(p_):
+        return None if p_ is None else [2 * HIP_X - p_[0], p_[1]]
+    out = dict(info)
+    for k in ("hip", "near_hand", "far_hand", "ball"):
+        out[k] = mpt(info[k])
+    hx, hy = info["head_origin"]
+    out["head_origin"] = (mx(hx + HEAD_GRID_W - 1), hy)
+    for k in ("print_uv", "leg_print_uv", "peel_flaps", "car_extras", "dog_extras"):
+        out[k] = mgrid(info[k])
+    out["restyle"] = lambda st, fac, hw=None: mgrid(info["restyle"](st, fac, hw))
+    out["booted"] = lambda: mgrid(info["booted"]())
+    return mgrid(grid), out
+
+
+def _render(pose, style=None, stand_hip_y=None, facial=None):
     lean = pose.get("lean", 8)
     hip = (HIP_X + pose.get("dx", 0), 100.0)
     tdir = vec(180 - lean)  # up the torso; positive lean tips it forward
@@ -3725,10 +3751,126 @@ def move_stepback_far_frames():
     return [swap_sides(p) for p in move_stepback_frames()]
 
 
+# ---- the colored combo moves
+def move_hesi_cross_up_frames():
+    """Hesitation into the big crossover and the drive (blue). Near hand to far hand."""
+    return [
+        P((26, -12, 0), (-16, -36, 12), (30, 70), (40, 90), lean=18, bob=1, ball=("near", 1.5, 4.5, 1)),
+        P((10, -6, 0), (-8, -10, 4), (24, 96), (40, 110), lean=0, ball=("near", 1.0, 2.0, 1)),
+        P((10, -6, 0), (-8, -10, 4), (26, 100), (44, 116), lean=-2, ball=("near", 1.0, 2.0, 1)),
+        P((46, -6, 0), (-28, -56, 22), (66, 50), (52, 60), lean=30, bob=2, ball=("hip", 19, 9, 0.3)),
+        P((46, -6, 0), (-28, -56, 22), (52, 30), (60, 50), lean=32, bob=2, ball=("ground", 18, 0, -0.3)),
+        P((30, -14, 0), (-6, -40, 18), (54, 80), (-22, 8), lean=30, bob=2, ball=("far", -0.5, 3.0, -0.8)),
+        P((-40, -62, 42), (72, -8, 0), (68, 104), (12, 40), lean=38, bob=1, dx=1,
+          ball=("far", 1.5, 5.0, -1), fx_burst=1),
+        P((64, -18, 0), (-34, -60, 38), (-32, 8), (30, 46), lean=32, dx=1, ball=("hip", 14, 9, -1), fx_burst=1),
+        _run_far0(),
+    ]
+
+
+def move_hesi_cross_down_frames():
+    return [swap_sides(p) for p in move_hesi_cross_up_frames()]
+
+
+def move_legs_triple_up_frames():
+    """Through the legs three times (near, far, near), then the take-off (red).
+    Ends in the far hand."""
+    wide = dict(near_leg=(36, -6, 0), far_leg=(-28, -30, 10))
+
+    def through(from_far):
+        a = [P(**wide, near_arm=(30, 40), far_arm=(40, 85), lean=22, bob=2, ball=("hip", 5, 10, 0.5)),
+             P(**wide, near_arm=(20, 30), far_arm=(25, 50), lean=24, bob=2, ball=("ground", 1, 0, 0), fx_pop=1),
+             P(**wide, near_arm=(35, 75), far_arm=(15, 40), lean=22, bob=2, ball=("far", 1.0, 4.5, -0.7))]
+        return [swap_sides(p, legs=False) for p in a] if from_far else a
+    return [
+        P((26, -12, 0), (-16, -36, 12), (30, 70), (40, 90), lean=18, bob=1, ball=("near", 1.5, 4.5, 1)),
+        *through(False), *through(True), *through(False),
+        P((-40, -62, 42), (72, -8, 0), (68, 104), (12, 40), lean=38, bob=1, dx=1,
+          ball=("far", 1.5, 5.0, -1), fx_burst=1),
+        P((64, -18, 0), (-34, -60, 38), (-32, 8), (30, 46), lean=32, dx=1, ball=("hip", 14, 9, -1), fx_burst=1),
+        _run_far0(),
+    ]
+
+
+def move_legs_triple_down_frames():
+    return [swap_sides(p) for p in move_legs_triple_up_frames()]
+
+
+def move_behind_back_up_frames():
+    """Big behind-the-back, near hand to far hand, then dribble away (purple)."""
+    return [
+        P((26, -12, 0), (-16, -36, 12), (30, 70), (40, 90), lean=18, bob=1, ball=("near", 1.5, 4.5, 1)),
+        # swing it way back
+        P((30, -12, 0), (-20, -40, 15), (-50, 10), (40, 90), lean=18, bob=1, ball=("hip", -10, 5, 0.3)),
+        # wrapped round behind the back
+        P((32, -12, 0), (-22, -42, 16), (-50, -10), (20, 60), lean=20, bob=2,
+          ball=("hip", -6, 10, -0.5), fx_behind=1),
+        # pops out on the far side, bouncing out front
+        P((34, -10, 0), (-24, -44, 16), (-10, 40), (40, 50), lean=22, bob=2, ball=("ground", 9, 0, -0.7), fx_behind=1),
+        P((24, -14, 0), (-16, -36, 12), (35, 80), (34, 60), lean=20, ball=("far", 1.5, 5.0, -1)),
+        P((-40, -62, 42), (72, -8, 0), (68, 104), (12, 40), lean=36, bob=1, dx=1,
+          ball=("far", 1.5, 5.0, -1), fx_burst=1),
+        P((64, -18, 0), (-34, -60, 38), (-32, 8), (30, 46), lean=30, dx=1, ball=("hip", 14, 9, -1), fx_burst=1),
+        _run_far0(),
+    ]
+
+
+def move_behind_back_down_frames():
+    return [swap_sides(p) for p in move_behind_back_up_frames()]
+
+
+def move_spin_frames():
+    """Spin move (green): a full 360. He plants, squares up to the camera,
+    turns his back (drawn facing the other way), whips back round and
+    explodes out the way he was going. No sprite flip needed."""
+    tuck = dict(near_arm=(30, 110), far_arm=(40, 120))
+    return [
+        P((26, -12, 0), (-16, -36, 12), (30, 70), (40, 90), lean=18, bob=1, ball=("near", 1.5, 4.5, 1)),
+        # plant hard on the lead foot, ball pulled into the hip
+        P((40, -4, 0), (-24, -40, 14), (20, 50), (-30, 10), lean=12, bob=2, ball=("hip", 6, 6, 1), fx_swirl=1),
+        # turning: square to the camera, ball tucked in front
+        P((10, -10, 0), (-6, -16, 4), **tuck, lean=4, bob=2, ball=("hip", 5, 5, 1), fx_swirl=2),
+        # back turned: facing the other way mid-spin, ball swung round on the outside
+        P((20, -16, 0), (-14, -26, 8), (60, 100), (-20, 20), lean=10, bob=2,
+          ball=("hip", 8, 6, 1), mirror=True, fx_swirl=3),
+        # still coming round (square, the other side)
+        P((10, -10, 0), (-6, -16, 4), **tuck, lean=4, bob=2, ball=("hip", 5, 5, 1), mirror=True, fx_swirl=4),
+        # whipping back round to face the way he's going
+        P((14, -12, 0), (-10, -20, 6), (40, 80), (30, 100), lean=10, bob=2, ball=("hip", 7, 5, 1), fx_swirl=5),
+        # out of it: long step through, ball shoved out front
+        P((44, 10, -8), (-30, -60, 30), (60, 40), (-20, 60), lean=28, bob=1, dx=2,
+          ball=("ground", 15, 0, 1), fx_burst=1),
+        P((-34, -60, 38), (64, -18, 0), (30, 50), (-24, 56), lean=32, dx=2, ball=("hip", 14, 8, 1), fx_burst=1),
+        _run_near0(),
+    ]
+
+
+def move_spin_far_frames():
+    return [swap_sides(p) for p in move_spin_frames()]
+
+
 MOVE_ANIMS = ("move_cross_up", "move_cross_down", "move_double_cross", "move_double_cross_far",
-              "move_hesi_burst", "move_hesi_burst_far", "move_stepback", "move_stepback_far")
+              "move_hesi_burst", "move_hesi_burst_far", "move_stepback", "move_stepback_far",
+              "move_hesi_cross_up", "move_hesi_cross_down", "move_legs_triple_up", "move_legs_triple_down",
+              "move_behind_back_up", "move_behind_back_down", "move_spin", "move_spin_far")
 FX_SPILL = 40                    # art px the take-off trail may reach past the frame edge
 SLASH = {"core": (255, 252, 214), "hot": (255, 226, 70), "mid": (255, 196, 30), "edge": (255, 132, 20)}
+# each move's effect color: slash ramp (core -> edge), after-images, speed lines
+FX_PALETTES = {
+    "yellow": dict(SLASH, ghost=((255, 220, 60), (255, 180, 40)), line=((255, 255, 236), (255, 224, 90))),
+    "blue": dict(core=(236, 250, 255), hot=(120, 214, 255), mid=(40, 150, 255), edge=(30, 70, 220),
+                 ghost=((90, 190, 255), (50, 110, 240)), line=((236, 250, 255), (110, 200, 255))),
+    "red": dict(core=(255, 238, 228), hot=(255, 110, 90), mid=(236, 40, 40), edge=(150, 16, 30),
+                ghost=((255, 80, 70), (200, 30, 40)), line=((255, 240, 232), (255, 90, 80))),
+    "purple": dict(core=(250, 236, 255), hot=(214, 130, 255), mid=(156, 70, 240), edge=(90, 30, 170),
+                   ghost=((200, 110, 255), (130, 60, 220)), line=((250, 240, 255), (200, 130, 255))),
+    "green": dict(core=(236, 255, 236), hot=(120, 255, 140), mid=(40, 210, 90), edge=(16, 130, 60),
+                  ghost=((100, 240, 130), (40, 180, 80)), line=((236, 255, 236), (110, 240, 140))),
+}
+MOVE_COLORS = {"move_hesi_cross_up": "blue", "move_hesi_cross_down": "blue",
+               "move_legs_triple_up": "red", "move_legs_triple_down": "red",
+               "move_behind_back_up": "purple", "move_behind_back_down": "purple",
+               "move_spin": "green", "move_spin_far": "green"}
 
 
 def _ball_screen(info):
@@ -3737,15 +3879,21 @@ def _ball_screen(info):
     return None if not b else (b[0], b[1] + (info["ball_depth"] or 0) * 4)
 
 
-def move_fx(history):
+def move_fx(history, palette="yellow"):
     """Effects for the latest frame of a dribble-button move. history is a
     list of (grid, info, pose) for this move so far. Returns (back, front):
     back is drawn behind the player (after-images, speed lines, dust), front
     over him (the ball slash)."""
     grid, info, pose = history[-1]
     back, front = {}, {}
-    # ---- yellow slash along the ball's path over the last few frames
-    pts = [_ball_screen(h[1]) for h in history[-4:]]
+    pal = FX_PALETTES[palette]
+    # ---- the slash along the ball's path over the last few frames (since
+    # the last fx_reset: a spin flips the sprite, so older points are mirrored)
+    since = max([i for i, h in enumerate(history) if h[2].get("fx_reset")] + [0])
+    pts = [_ball_screen(h[1]) for h in history[since:][-4:]]
+    # behind the back: the slash goes behind the body while the ball is
+    behind = (info["ball_depth"] or 0) < -0.2 and (pose.get("fx_behind") or False)
+    slash = back if behind else front
     pts = [p_ for p_ in pts if p_]
     if len(pts) >= 2 and math.dist(pts[-2], pts[-1]) > 3:
         # smooth the path (Catmull-Rom through the ball positions) and sample it
@@ -3768,24 +3916,24 @@ def move_fx(history):
                     if d > r:
                         continue
                     k_ = d / r
-                    col = SLASH["core"] if k_ < 0.35 else SLASH["hot"] if k_ < 0.6 else \
-                        SLASH["mid"] if k_ < 0.85 else SLASH["edge"]
+                    col = pal["core"] if k_ < 0.35 else pal["hot"] if k_ < 0.6 else \
+                        pal["mid"] if k_ < 0.85 else pal["edge"]
                     alpha = int(255 * min(1.0, 0.3 + 0.9 * t))
-                    old = front.get((xx, yy))
+                    old = slash.get((xx, yy))
                     if old is None or old[3] < alpha or (old[3] == alpha and k_ < 0.35):
-                        front[(xx, yy)] = col + (alpha,)
+                        slash[(xx, yy)] = col + (alpha,)
         # sparks flying off the head of the slash
         for j in range(5):
             ang = j * 1.3 + c[0] * 0.7
             for k in (3.5, 4.5):
                 p_ = (int(c[0] + math.cos(ang) * (k + j % 2)), int(c[1] + math.sin(ang) * (k + j % 2)))
-                front[p_] = SLASH["hot"] + (255,) if k < 4 else SLASH["core"] + (200,)
+                slash[p_] = pal["hot"] + (255,) if k < 4 else pal["core"] + (200,)
     # ---- take-off: after-images, speed lines and a dust kick
     d = pose.get("fx_burst")
     if d:
         sil = {p_ for p_, t_ in grid.items() if split_tag(t_)[0] != "smear"}
         for n, (off, alpha) in enumerate(((5, 150), (10, 95), (15, 50))):
-            col = (255, 220, 60) if n == 0 else (255, 180, 40)
+            col = pal["ghost"][0] if n == 0 else pal["ghost"][1]
             for (x, y) in sil:
                 q = (x - d * off, y)
                 if q not in sil and q not in back:
@@ -3801,7 +3949,7 @@ def move_fx(history):
             for k in range(start, start + length):
                 q = (edge - d * k, y)
                 fade = 1 - (k - start) / length
-                back[q] = ((255, 255, 236) if k < start + 3 else (255, 224, 90)) + (int(60 + 170 * fade),)
+                back[q] = (pal["line"][0] if k < start + 3 else pal["line"][1]) + (int(60 + 170 * fade),)
         # dust kicked up off the push foot
         feet = [p_ for p_, t_ in grid.items() if split_tag(t_)[0] == "sole"]
         if feet:
@@ -3813,6 +3961,32 @@ def move_fx(history):
                     for xx in range(int(cx - rr) - 1, int(cx + rr) + 2):
                         if math.hypot(xx + 0.5 - cx, yy + 0.5 - cy) <= rr and (xx, yy) not in sil:
                             back[(xx, yy)] = (236, 226, 204, 210 - j * 40)
+    # ---- a flash where the ball pops off the floor (through the legs)
+    if pose.get("fx_pop") and info["ball"]:
+        bx, by = _ball_screen(info)
+        for j in range(10):
+            ang = math.pi + j * math.pi / 9                    # a fan of rays up off the floor
+            r0, r1 = 5.0, (13.0 if j % 2 == 0 else 9.5)
+            _glow_line(front, (bx + math.cos(ang) * r0, by + math.sin(ang) * r0),
+                       (bx + math.cos(ang) * r1, by + math.sin(ang) * r1), 1.2, pal["hot"] if j % 2 else pal["mid"])
+        for xx in range(int(bx) - 9, int(bx) + 10):            # a hot streak along the floor
+            front[(xx, int(by) + 4)] = (pal["core"] if abs(xx - bx) < 4 else pal["mid"]) + (230,)
+    # ---- swirl rings round the body while he spins
+    if pose.get("fx_swirl"):
+        hip = info["hip"]
+        sil = set(grid)
+        for k, (h, rx, ry, a0) in enumerate(((2, 13, 4, 0), (-8, 11, 3.5, 1.2), (8, 12, 3, 2.4))):
+            for t in range(48):
+                ang = a0 + t / 47 * math.pi * 1.6 + pose["fx_swirl"] * 0.9
+                p_ = (int(hip[0] + math.cos(ang) * rx), int(hip[1] - h + math.sin(ang) * ry))
+                fade = t / 47
+                col = pal["core"] if fade > 0.85 else pal["hot"] if fade > 0.5 else pal["mid"]
+                m = front if math.sin(ang) > 0 else back       # the near half of the ring in front of him
+                if m is back and p_ in sil:
+                    continue
+                m[p_] = col + (int(60 + 195 * fade),)
+                if fade > 0.6:
+                    m[(p_[0], p_[1] + 1)] = pal["mid"] + (int(120 * fade),)
     # effects may spill past the frame (the app doesn't clip the sprite)
     keep = lambda m: {p_: c_ for p_, c_ in m.items() if -FX_SPILL <= p_[0] < FRAME_W + FX_SPILL and 0 <= p_[1] < FRAME_H}
     return keep(back), keep(front)
@@ -4081,6 +4255,20 @@ ANIMS = [
     ("move_hesi_burst_far", move_hesi_burst_far_frames, 13, False, {"hesitate": 1, "cutStart": 4, "burstStart": 4}),
     ("move_stepback", move_stepback_frames, 14, False, {"jab": 1, "burstStart": 2, "land": 4}),
     ("move_stepback_far", move_stepback_far_frames, 14, False, {"jab": 1, "burstStart": 2, "land": 4}),
+    ("move_hesi_cross_up", move_hesi_cross_up_frames, 14, False,
+     {"hesitate": 1, "cross": 3, "catch": 5, "cutStart": 6, "burstStart": 6}),
+    ("move_hesi_cross_down", move_hesi_cross_down_frames, 14, False,
+     {"hesitate": 1, "cross": 3, "catch": 5, "cutStart": 6, "burstStart": 6}),
+    ("move_legs_triple_up", move_legs_triple_up_frames, 16, False,
+     {"cross": 2, "cross2": 5, "cross3": 8, "catch": 9, "cutStart": 10, "burstStart": 10}),
+    ("move_legs_triple_down", move_legs_triple_down_frames, 16, False,
+     {"cross": 2, "cross2": 5, "cross3": 8, "catch": 9, "cutStart": 10, "burstStart": 10}),
+    ("move_behind_back_up", move_behind_back_up_frames, 14, False,
+     {"cross": 2, "catch": 4, "cutStart": 5, "burstStart": 5}),
+    ("move_behind_back_down", move_behind_back_down_frames, 14, False,
+     {"cross": 2, "catch": 4, "cutStart": 5, "burstStart": 5}),
+    ("move_spin", move_spin_frames, 15, False, {"plant": 1, "spin": 2, "cutStart": 6, "burstStart": 6}),
+    ("move_spin_far", move_spin_far_frames, 15, False, {"plant": 1, "spin": 2, "cutStart": 6, "burstStart": 6}),
     ("def_bite", def_bite_frames, 13, False, {"lunge": 1, "beaten": 2, "recovered": 6}),
     ("def_freeze", def_freeze_frames, 13, False, {"jump": 1, "beaten": 3, "recovered": 5}),
     ("def_stumble", def_stumble_frames, 13, False, {"lunge": 1, "beaten": 2, "recovered": 6}),
@@ -4577,7 +4765,7 @@ def build_body(body):
             fx = None
             if name in MOVE_ANIMS or name in DEF_ANIMS:
                 history.append((bald, info, pose))
-                fx = move_fx(history) if name in MOVE_ANIMS else defense_fx(history)
+                fx = move_fx(history, MOVE_COLORS.get(name, "yellow")) if name in MOVE_ANIMS else defense_fx(history)
             if info["clipped"]:
                 print("WARNING: %s clipped" % where)
             masks, detail = body_layers(bald)
@@ -4620,7 +4808,7 @@ def build_body(body):
                 m, d = overlay_layers(bald, info["restyle"](None, kind), "facial", where + "/" + kind)
                 overlays.append((ref(m, "mask", "facial/" + kind, head), ref(d, "detail", "facial/" + kind, head)))
             for kind in HEADWEAR:
-                if kind in STATIC_HEADWEAR:
+                if kind in STATIC_HEADWEAR and not pose.get("mirror"):
                     m, d = static_overlay(kind, head)
                 else:
                     m, d = overlay_layers(bald, info["restyle"](None, None, kind), "headwear", where + "/" + kind)
@@ -5225,6 +5413,9 @@ def main():
     write_outfit_preview(data, bodies, pages, palettes)
     write_boots_preview(Compositor(data, bodies, pages))
     write_moves_preview(Compositor(data, bodies, pages), bodies)
+    write_moves_preview(Compositor(data, bodies, pages), bodies,
+                        ["move_hesi_cross_up", "move_legs_triple_up", "move_behind_back_up", "move_spin"],
+                        "dribble_combos")
     write_moves_preview(Compositor(data, bodies, pages), bodies, list(DEF_ANIMS), "defense_reactions")
     per = {}
     for (w, h), g in zip(data["pages"], data["pageGroups"]):

@@ -44,8 +44,8 @@ const HAND_SWITCH_RE = new RegExp(`^(${HAND_SWITCH_MOVES.join('|')})_(up|down)$`
 /** The hand holding the ball after a hand-switch move or a won steal (null for any other animation). */
 export function handAfter(anim: AnimName): BallHand | null {
   if (anim === 'steal_success') return 'near';           // he comes out of it dribbling with the near hand
-  if (/^move_cross_(up|down)$/.test(anim)) return anim.endsWith('_up') ? 'far' : 'near';
-  if (/^move_(double_cross|hesi_burst|stepback)(_far)?$/.test(anim)) return anim.endsWith('_far') ? 'far' : 'near';
+  if (/^move_(cross|hesi_cross|legs_triple|behind_back)_(up|down)$/.test(anim)) return anim.endsWith('_up') ? 'far' : 'near';
+  if (/^move_(double_cross|hesi_burst|stepback|spin)(_far)?$/.test(anim)) return anim.endsWith('_far') ? 'far' : 'near';
   if (!HAND_SWITCH_RE.test(anim)) return null;
   return anim.endsWith('_up') ? 'far' : 'near';
 }
@@ -57,16 +57,37 @@ export function handAfter(anim: AnimName): BallHand | null {
  * - double_cross: across and straight back, then explode forward (same hand)
  * - hesi: stand up like a pull-up, freeze, then explode forward (same hand)
  * - stepback: jab forward, then hop backward to make space (same hand)
+ * - hesi_cross: hesitation, then the big crossover and the drive (other hand; blue)
+ * - legs_triple: through the legs three times, then take off (other hand; red)
+ * - behind_back: a big behind-the-back, then dribble away (other hand; purple)
+ * - spin: a full 360, then explode out the way he was going (same hand; green).
+ *   The turned-around frames are drawn facing the other way, so there's no flip to do.
  */
-export type DribbleButtonMove = 'cross' | 'double_cross' | 'hesi' | 'stepback';
-export const DRIBBLE_BUTTON_MOVES: DribbleButtonMove[] = ['cross', 'double_cross', 'hesi', 'stepback'];
+export type DribbleButtonMove =
+  | 'cross' | 'double_cross' | 'hesi' | 'stepback' | 'hesi_cross' | 'legs_triple' | 'behind_back' | 'spin';
+export const DRIBBLE_BUTTON_MOVES: DribbleButtonMove[] = [
+  'cross', 'double_cross', 'hesi', 'stepback', 'hesi_cross', 'legs_triple', 'behind_back', 'spin',
+];
+
+/** The color each move's effects light up in (for button art, sounds, UI flashes). */
+export const DRIBBLE_MOVE_COLORS: Record<DribbleButtonMove, 'yellow' | 'blue' | 'red' | 'purple' | 'green'> = {
+  cross: 'yellow', double_cross: 'yellow', hesi: 'yellow', stepback: 'yellow',
+  hesi_cross: 'blue', legs_triple: 'red', behind_back: 'purple', spin: 'green',
+};
+
+/** The moves that end with the ball in the other hand. */
+const SWITCHES_HANDS: Partial<Record<DribbleButtonMove, string>> = {
+  cross: 'move_cross', hesi_cross: 'move_hesi_cross', legs_triple: 'move_legs_triple', behind_back: 'move_behind_back',
+};
 
 /** The animation for a dribble-button move from the hand that has the ball. */
 export function dribbleMoveAnim(move: DribbleButtonMove, hand: BallHand): AnimName {
   const far = hand === 'far' ? '_far' : '';
+  const sw = SWITCHES_HANDS[move];
+  if (sw) return `${sw}_${hand === 'near' ? 'up' : 'down'}` as AnimName;
   switch (move) {
-    case 'cross':
-      return hand === 'near' ? 'move_cross_up' : 'move_cross_down';
+    case 'spin':
+      return `move_spin${far}` as AnimName;
     case 'double_cross':
       return `move_double_cross${far}` as AnimName;
     case 'hesi':
@@ -101,7 +122,7 @@ export type BeatenLevel = 'slight' | 'beaten' | 'broken';
  */
 export function defenderReaction(move: DribbleButtonMove, level: BeatenLevel): AnimName {
   if (level === 'broken') return 'def_ankle_break';
-  if (move === 'hesi') return level === 'slight' ? 'def_freeze' : 'def_stumble';
+  if (move === 'hesi' || move === 'hesi_cross') return level === 'slight' ? 'def_freeze' : 'def_stumble';
   if (move === 'stepback') return level === 'slight' ? 'def_bite' : 'def_stumble';
   return level === 'slight' ? 'def_bite' : 'def_stumble';
 }
