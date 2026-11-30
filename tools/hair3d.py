@@ -86,8 +86,11 @@ def styles(R3, L, light):
     face_window = lambda f, r, u: f > 2.2 and u < 1.6 and abs(r) < 4.6      # noqa: E731
 
     def curly_tags(hit, *_):
-        if speck(hit["p"], 4):
-            return "hairL"
+        lt = sum(a * b for a, b in zip(hit["n"], light))
+        if lt > 0.15 and speck(hit["p"], 5):
+            return "hairL"                                    # curl highlights, on the lit side only
+        if lt < -0.35 and speck(hit["p"], 4, 1.3, 1.9):
+            return "hair0"                                    # a few curls catching light in the shade
         return lit_tag(hit["n"], light)
 
     out = {}
@@ -123,13 +126,13 @@ def styles(R3, L, light):
             lf, lr, lu = L.l(hit["p_rel"])
             if lu < 1.6 and lf > 1.5:
                 return None
-            if speck(hit["p"], 5):
+            if sum(a * b for a, b in zip(hit["n"], light)) > 0.15 and speck(hit["p"], 6):
                 return "hairL"
             return lit_tag(hit["n"], light)
         prims = [cap(0.3, 0.45, 0.0, -0.55, lambda h, *a: "hairF")]
-        for k in range(5):                                    # a flat-topped column, slightly wider at the top
-            u = 2.0 + k * 1.9
-            prims.append(Sph(L.w(-0.4, 0, u), 5.2 + k * 0.12, mat, "hair"))
+        for k in range(4):                                    # a flat-topped column, slightly wider at the top
+            u = 2.0 + k * 1.5
+            prims.append(Sph(L.w(-0.4, 0, u), 5.1 + k * 0.1, mat, "hair"))
         return prims
     out["high_top"] = high_top
 
@@ -175,16 +178,17 @@ def styles(R3, L, light):
 
     out["pompadour"] = lambda: [cap(0.5, 0.5, 0.2, -0.5, lambda h, nf, nr, nu: "hairF" if nu < 0.3 else
                                     lit_tag(h["n"], light)),
-                                blob((2.0, 0, 5.3), 3.4, tag_fn=lambda h: "hairL" if L.l(h["n"])[2] > 0.6
-                                     and speck(h["p"], 3) else lit_tag(h["n"], light)),
-                                blob((-0.8, 0, 5.0), 3.0)]
+                                blob((2.4, 0, 6.2), 3.2, tag_fn=lambda h: "hairL" if L.l(h["n"])[2] > 0.5
+                                     and L.l(h["n"])[0] > -0.2 else lit_tag(h["n"], light)),
+                                blob((0.4, 0, 5.4), 3.4),
+                                blob((-1.8, 0, 4.4), 3.0)]
 
     def side_part():
         def mat(hit, nf, nr, nu):
-            if abs(nr - 0.32) < 0.07 and nf > -0.3:
-                return "hairF"                                 # the part
+            if abs(nr - 0.32) < 0.06 and nf > -0.3 and nu > 0.4:
+                return None                                    # the part: a line of bare scalp
             return lit_tag(hit["n"], light)
-        return [cap(0.75, 0.48, 0.15, -0.5, mat), blob((1.2, -1.0, 4.4), 3.0)]
+        return [cap(0.75, 0.48, 0.15, -0.5, mat), blob((1.2, -2.4, 4.2), 2.6)]   # volume on the far side of the part
     out["side_part"] = side_part
 
     def hanging(n, length, r0, r1, tags=("hair0", "hair1"), tip=None, spread=150, front=True):
@@ -193,10 +197,11 @@ def styles(R3, L, light):
             a = math.radians(180 - spread / 2 + k * spread / (n - 1))
             root = (math.cos(a) * 4.3, math.sin(a) * 4.6, 1.4)
             end = (root[0] * 1.15 - 0.6, root[1] * 1.12, 1.4 - length - (k % 3) * 0.7)
-            prims.append(strand(root, end, r0, r1, tags, tip))
-        if front:                                             # two framing the face
+            tg = tags if k % 2 == 0 else (tags[1], tags[0])  # neighbouring strands in different tones
+            prims.append(strand(root, end, r0, r1, tg, tip if k % 2 == 0 else None))
+        if front:                                             # two framing the face, behind the cheeks
             for s in (1, -1):
-                prims.append(strand((1.8, s * 4.6, 1.6), (2.0, s * 5.0, -5.5), r0, r1, tags, tip))
+                prims.append(strand((0.4, s * 4.9, 1.6), (0.2, s * 5.3, -5.0), r0, r1, tags, tip))
         return prims
 
     out["locs"] = lambda: [cap(0.6, 0.5, 0.2, -0.4)] + hanging(13, 9.5, 1.05, 0.85)
@@ -214,9 +219,16 @@ def styles(R3, L, light):
                 prims.append(strand(base, tip, 0.95, 0.75, ("hair0", "hair1") if k % 2 else ("hair1", "hair0")))
         return prims
     out["twists"] = twists
+    def streaks(hit):
+        lf, lr, lu = L.l(hit["p_rel"])
+        if int(math.floor(lr * 0.9 + 20)) % 3 == 0:
+            return "hair1"                                    # strands running down the back
+        if sum(a * b for a, b in zip(hit["n"], light)) > 0.35 and int(math.floor(lr * 0.9 + 20)) % 3 == 1:
+            return "hairL"
+        return lit_tag(hit["n"], light)
     out["flow"] = lambda: [cap(0.7, 0.45, 0.0, -0.5),
-                           blob((-2.6, 0, -1.4), 5.2, cut=lambda f, r, u: f > 0.6 or abs(r) > 5.6),
-                           blob((-1.2, 0, 3.6), 4.4)]
+                           blob((-2.6, 0, -1.4), 5.2, cut=lambda f, r, u: f > 0.6 or abs(r) > 5.6, tag_fn=streaks),
+                           blob((-1.2, 0, 3.6), 4.4, tag_fn=streaks)]
     out["mullet"] = lambda: [cap(0.55, 0.5, 0.25, -0.4),
                              strand((-3.8, 0, 0.5), (-3.4, 0, -8.2), 3.4, 2.6),
                              strand((-3.0, 2.6, 0.0), (-2.6, 2.8, -6.5), 1.6, 1.2),
@@ -237,26 +249,27 @@ def facial(R3, L, light):
             if not t:
                 return None
             if t is True:
-                if speck(hit["p"], 5):
-                    return "fh2"                              # strands, so a dark beard shows on dark skin
+                if sum(a * b for a, b in zip(hit["n"], light)) > 0.1 and speck(hit["p"], 7):
+                    return "fh2"                              # a few lit strands, so a dark beard shows on dark skin
                 return lit_tag(hit["n"], light, *tags)
             return t
         return Sph((0, 0, 0), HEAD_R + thick, mat, "facial")
 
     # along the jaw, rising to sideburns in front of the ears; clear of the cheeks
-    jaw = lambda nf, nr, nu: nf > -0.2 and nu < -0.16 - 0.3 * max(0.0, nf) ** 2 - 0.2 * max(0.0, -nf)  # noqa: E731
+    jaw = lambda nf, nr, nu: nf > -0.2 and nu < -0.24 - 0.26 * max(0.0, nf) ** 2 - 0.2 * max(0.0, -nf)  # noqa: E731
     stache = lambda nf, nr, nu: nf > 0.66 and abs(nr) < 0.42 and -0.44 < nu < -0.27  # noqa: E731
-    chin = lambda nf, nr, nu: nf > 0.5 and abs(nr) < 0.36 and nu < -0.5            # noqa: E731
+    chin = lambda nf, nr, nu: nf > 0.45 and nr * nr / 0.09 + (nu + 0.78) ** 2 / 0.1 < 1   # noqa: E731  a round patch
     strap = lambda nf, nr, nu: nf > -0.25 and -0.82 < nu < -0.56 and nf < 0.92     # noqa: E731
     out = {
         "stubble": lambda: [shell(0.1, lambda *a: "stub" if jaw(*a) else None)],
         "mustache": lambda: [shell(0.6, stache)],
-        "goatee": lambda: [shell(0.55, lambda *a: stache(*a) or chin(*a))],
+        "goatee": lambda: [shell(0.4, lambda *a: stache(*a) or chin(*a))],
         "chinstrap": lambda: [shell(0.4, lambda *a: strap(*a) or chin(*a))],
         "beard": lambda: [shell(0.7, lambda *a: jaw(*a) or stache(*a))],
         "long_beard": lambda: [shell(0.75, lambda *a: jaw(*a) or stache(*a)),
                                Cap(L.w(3.4, 0, -5.0), L.w(4.0, 0, -9.6), 2.8, 1.6,
-                                   lambda h: "fh2" if speck(h["p"], 4) else lit_tag(h["n"], light, "fh0", "fh1"),
+                                   lambda h: "fh2" if sum(a * b for a, b in zip(h["n"], light)) > 0.1
+                                   and speck(h["p"], 6) else lit_tag(h["n"], light, "fh0", "fh1"),
                                    "facial")],
     }
     return out
