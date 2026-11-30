@@ -114,6 +114,46 @@ class Sphere(Capsule):
         super().__init__(c, c, r, r, mat, group)
 
 
+# ------------------------------------------------------------------ hair
+# Hair and facial hair are hand-built 3D geometry (hair3d.py), drawn as a
+# separate overlay: cached per style and facing (the head never tilts), and
+# depth-tested against the body so a raised arm still passes in front.
+import hair3d  # noqa: E402
+
+HEAD_UP, HEAD_FWD, HEAD_R = 5.5, 0.3, hair3d.HEAD_R
+_HAIR_SPRITES = {}
+
+
+def hair_sprite(name, yaw, facial=False):
+    """{(dx2, dz2): (tag, depth)} on a half-pixel grid around the head centre
+    (dx right, dz up, in half art px), depth along +Y from the head centre."""
+    key = (name, yaw, facial)
+    if key in _HAIR_SPRITES:
+        return _HAIR_SPRITES[key]
+    F, R, U = frame_axes(yaw)
+    loc = hair3d.Local(F, R, U)
+    table = (hair3d.facial if facial else hair3d.styles)(sys.modules[__name__], loc, LIGHT)
+    prims = table[name]()
+    out = {}
+    for dz2 in range(-30, 40):
+        dz = dz2 / 2 + 0.25
+        for dx2 in range(-34, 35):
+            dx = dx2 / 2 + 0.25
+            best = None
+            for pr in prims:
+                h = pr.hit(dx, dz)
+                if h is None or (best is not None and h["y"] >= best[1]):
+                    continue
+                h["p_rel"] = h["p"]
+                t = pr.mat(h)
+                if t is not None:
+                    best = (t, h["y"])
+            if best:
+                out[(dx2, dz2)] = best
+    _HAIR_SPRITES[key] = out
+    return out
+
+
 # ------------------------------------------------------------------ the body
 def frame_axes(yaw_deg):
     r = math.radians(yaw_deg)
@@ -285,8 +325,9 @@ def build(pose, yaw, look):
     hand_l = arm(False, fa)
 
     # ---- neck and head
-    hc = v_add(neck, v_add(v_mul(tdir, 4.6), comb((F, pose.get("head_dx", 0) + 0.4), (U, -pose.get("head_dy", 0)))))
-    hr = 5.1
+    # the head sits upright on the neck, like the side view's head grid (centre 5.5 px above the neck point)
+    hc = v_add(neck, comb((U, HEAD_UP - pose.get("head_dy", 0)), (F, HEAD_FWD + pose.get("head_dx", 0))))
+    hr = HEAD_R
     prims.append(Capsule(v_sub(neck, v_mul(tdir, 2.2)), v_add(neck, v_mul(tdir, 1.2)), b["neck_r"] * 1.15, None,
                          lambda hit: shade_tag(hit["n"], "skin0", "skin1"), "head"))
 
@@ -317,51 +358,6 @@ def build(pose, yaw, look):
         prims.append(Sphere(v_add(hc, comb((R, s * (hr - 0.3)), (F, -0.6), (U, -0.4))), 1.2,
                             lambda hit: shade_tag(hit["n"], "skin1", "skin2"), "head"))  # ears
 
-    hair = look.get("hair")
-
-    def is_face(nf, nr, nu, top=0.42, side=0.62):
-        return nf > 0.25 and nu < top and abs(nr) < side + (nf - 0.25)
-    if hair in ("buzz", "crew", "fade"):
-        thick = {"buzz": 0.25, "crew": 0.55, "fade": 0.6}[hair]
-
-        def hair_mat(hit):
-            nf, nr, nu = local(hit["n"])
-            if nu < -0.15 + (0.25 if nf > 0 else 0) or is_face(nf, nr, nu):
-                return None
-            if hair == "buzz":
-                return "hairF"
-            if hair == "fade" and nu < 0.38:
-                return "hairF"
-            return shade_tag(hit["n"], "hair0", "hair1")
-        prims.append(Sphere(v_add(hc, v_mul(U, 0.15)), hr + thick, hair_mat, "head"))
-    elif hair == "afro":
-        def afro_mat(hit):
-            nf, nr, nu = local(hit["n"])
-            p = v_sub(hit["p"], hc)
-            if v_dot(p, F) > 1.2 and v_dot(p, U) < 1.4 and abs(v_dot(p, R)) < 4.6:
-                return None                                   # the face shows through
-            if v_dot(p, U) < -2.2 and v_dot(p, F) > -1:
-                return None
-            if (int(hit["p"][0] * 1.7) + int(hit["p"][2] * 1.3)) % 5 == 0 and v_dot(hit["n"], LIGHT) > 0.2:
-                return "hairL"
-            return shade_tag(hit["n"], "hair0", "hair1")
-        prims.append(Sphere(v_add(hc, comb((U, 2.2), (F, -0.8))), hr * 1.42, afro_mat, "head"))
-    elif hair == "locs":
-        def cap_mat(hit):
-            nf, nr, nu = local(hit["n"])
-            if nu < -0.1 or is_face(nf, nr, nu, top=0.5):
-                return None
-            return shade_tag(hit["n"], "hair0", "hair1")
-        prims.append(Sphere(v_add(hc, v_mul(U, 0.3)), hr + 0.7, cap_mat, "head"))
-        for k in range(11):                                    # strands round the back and sides
-            a = math.radians(-115 + k * 23)
-            root = v_add(hc, comb((F, math.cos(a) * -0.2 * hr + -hr * 0.55 * abs(math.sin(a)) * 0),
-                                  (R, math.sin(a) * hr * 0.95), (F, -math.cos(a) * hr * 0.9), (U, 1.0)))
-            if v_dot(v_sub(root, hc), F) > 1.5:
-                continue
-            tip = v_add(root, comb((U, -9.5 - (k % 3)), (F, -1.2)))
-            prims.append(Capsule(root, tip, 1.05, 0.85, lambda hit: shade_tag(hit["n"], "hair0", "hair1"), "head"))
-
     # ---- the ball
     ball = None
     spec = pose.get("ball")
@@ -378,7 +374,7 @@ def build(pose, yaw, look):
             ball = v_add(hip, comb((F, a_), (U, -b_), (R, dep * 4.0)))
         else:
             ball = comb((F, a_), (R, dep * 4.0), (U, -100.0))     # on the floor; z fixed after placement
-    return prims, {"hip": hip, "hand_r": hand_r, "hand_l": hand_l, "ankles": (ank_r, ank_l), "ball": ball,
+    return prims, {"hc": hc, "F": F, "R": R, "U": U, "hip": hip, "hand_r": hand_r, "hand_l": hand_l, "ankles": (ank_r, ank_l), "ball": ball,
                    "ball_ground": bool(spec and spec[0] == "ground")}
 
 
@@ -408,6 +404,7 @@ def render(pose, yaw, look):
     bob = pose.get("bob", 0)
     for pr in prims:
         pr.shift(-min(bob, 0) if pr.group.startswith("leg") else -bob)
+    info["hc"] = (info["hc"][0], info["hc"][1], info["hc"][2] - bob)
     if info["ball"] is not None and not info["ball_ground"]:
         bz = info["ball"]
         info["ball"] = (bz[0], bz[1], bz[2] - bob)
@@ -429,6 +426,30 @@ def render(pose, yaw, look):
                 best = (h["y"], t, pr.group)
             if best:
                 depth[(px, py)], tag[(px, py)], group[(px, py)] = best
+    # hair and facial hair: cached 3D sprites around the head centre, depth-tested
+    # against the body so a raised arm still passes in front of the face
+    hc = info["hc"]
+    hcx, hcz = hc[0] + ox, None
+    for kind, facial in (("facial", True), ("hair", False)):
+        name = look.get(kind)
+        if not name:
+            continue
+        spr = hair_sprite(name, yaw, facial)
+        cover = {}
+        for (dx2, dz2), (t, dy) in spr.items():
+            x = hc[0] + dx2 / 2 + 0.25
+            zz = hc[2] + dz2 / 2 + 0.25
+            px = int(math.floor(x + ox))
+            py = int(math.floor(GROUND + 1 - (zz - oz)))
+            y = hc[1] + dy
+            q = (px, py)
+            if q in cover and cover[q][1] <= y:
+                continue
+            cover[q] = (t, y)
+        for q, (t, y) in cover.items():
+            if q not in depth or y < depth[q] - 0.3:
+                depth[q], tag[q], group[q] = y, t, "head"
+                info.setdefault(kind + "_px", {})[q] = t
     # outlines: around the silhouette, and where a part sits clearly in front of another
     out = dict(tag)
     for (px, py), d in depth.items():
@@ -449,7 +470,7 @@ def render(pose, yaw, look):
         else:
             sx, sy = screen(bp)
             ball = (sx, sy, max(-1.0, min(1.0, -bp[1] / 4.0)))
-    return pixels, {"ball": ball}
+    return pixels, {"ball": ball, "hair_px": info.get("hair_px", {}), "facial_px": info.get("facial_px", {})}
 
 
 def mirror(pixels, ball):
