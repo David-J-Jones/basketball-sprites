@@ -6,6 +6,7 @@ import type { BodyKey } from './features';
 import { frameData, headOverlay } from './frames';
 import { developerNeonColor, outfitTints } from './outfit';
 import { PAGES, SPRITES } from './spriteData';
+import { spriteAnim, type Facing8 } from './directions';
 import type { AnimName, JerseyColors, Outfit, PlacedPiece, PlayerLook } from './types';
 
 export type PlayerSpriteProps = {
@@ -20,6 +21,13 @@ export type PlayerSpriteProps = {
   scale: number;
   /** true when the player faces left */
   flip?: boolean;
+  /**
+   * 8-way facing (PlayerAnimator's `dir`). Movement and dribbling are drawn
+   * from every side; other animations face left or right. When given, it
+   * decides the frames and the mirroring (`flip` then only breaks the tie for
+   * side-only animations seen straight from the front or back).
+   */
+  dir?: Facing8;
   /**
    * Jump frames (shoot, layup, block, rebound, dunks) have a small hop drawn
    * in. If the sim already raises the player off the floor (z), set this to
@@ -89,17 +97,20 @@ const GlowPiece = ({ piece, scale, tint }: PieceProps) => {
 export const PlayerSprite = memo(function PlayerSprite({
   look,
   colors,
-  anim,
+  anim: animIn,
   frame,
   x,
   y,
   scale,
-  flip = false,
+  flip: flipIn = false,
+  dir,
   bakedLift = true,
   outfit,
   time,
   effectTime,
 }: PlayerSpriteProps) {
+  // a facing picks the stored frames (and the mirroring) for that direction
+  const { anim, flip } = dir ? spriteAnim(animIn, dir, flipIn) : { anim: animIn, flip: flipIn };
   const f = frameData(look.body, anim, frame);
   const t = time ?? effectTime ?? Date.now() / 1000;
   // the neon developer tee: full-spectrum hue cycle with a pixel glow around the shirt

@@ -60,8 +60,8 @@ export function handAfter(anim: AnimName): BallHand | null {
  * - hesi_cross: hesitation, then the big crossover and the drive (other hand; blue)
  * - legs_triple: through the legs three times, then take off (other hand; red)
  * - behind_back: a big behind-the-back, then dribble away (other hand; purple)
- * - spin: a full 360, then explode out the way he was going (same hand; green).
- *   The turned-around frames are drawn facing the other way, so there's no flip to do.
+ * - spin: a full 360 turned in 3D, then explode out the way he was going (same
+ *   hand; green). Works at every facing, with no flip to do.
  */
 export type DribbleButtonMove =
   | 'cross' | 'double_cross' | 'hesi' | 'stepback' | 'hesi_cross' | 'legs_triple' | 'behind_back' | 'spin';

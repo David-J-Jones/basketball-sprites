@@ -492,6 +492,27 @@ Each trail is an 8-frame loop with the ball (the same one as `<Ball>`) making on
 
 `previews/app_icon.png` shows it square, rounded, in Android's circle mask, and at home-screen sizes. Colors and the pose are at the top of `tools/generate_app_icon.py`; rerun it to redraw.
 
+## 360-degree players
+
+![facings](previews/360_prototype.gif)
+
+Players turn all the way round. Every frame is drawn by a small 3D renderer (`tools/render3d.py`): the animations' joint angles become a 3D skeleton, set at any facing and ray-cast into pixel art with the same tags, outlines and tint layers as before. Hair, facial hair and hats are hand-built 3D geometry (`tools/hair3d.py`), so each style keeps its look from the front, back and every angle in between.
+
+- **Which animations turn:** movement and dribbling: idle, walk, run, run start / stop, backpedal, the defensive stance, slide and hands-up, guarding the ball, every dribble, crossovers, behind the back, between the legs, hesitation, inside-out and the dribble-button moves. Shots, layups, dunks, posts, turns, steals, blocks, reactions and celebrations stay side-on, since players face the basket for those.
+- **8 facings, 5 drawn:** `E` (the side view), `SE`, `S` (facing the camera), `NE`, `N` (back to the camera), stored as `<anim>@SE` and so on, each in its own page group so they load lazily. `W`, `SW` and `NW` are mirror images.
+- **Signature variants at an angle:** run styles, dribble styles, crossover variants and idle variants use their classic version at an angle (`classicFor()`), and their own art from the side. This keeps the atlas about twice its old size instead of four times.
+
+```tsx
+const out = animator.update(dt, { vx, vy, hasBall });   // vy: screen down = +
+<PlayerSprite look={look} colors={colors} anim={out.anim} frame={out.frame} dir={out.dir} flip={out.flip} ... />
+```
+
+- **`out.dir`:** the facing from the full movement, up and down the court included. It turns 45 degrees every `dirStep` (0.05 s), so a player sweeps round through the angles instead of snapping, and it only changes above `dirSpeed`. Left / right reversals still play the turn animations. Side-only animations report `E` or `W`.
+- **`<PlayerSprite dir>`** picks the stored frames and the mirroring (`spriteAnim()`); leave `dir` out and everything works side-on as before.
+- **Ball depth** still means toward / away from the camera, at every facing.
+- **Dribble-button moves at an angle:** every `move_*` turns with the player. The take-off trail (after-images, speed lines, dust) streams away from the way he's going on screen: sideways from the side, slanted at an angle, up the screen when he drives at the camera. The spin's `turn` key rotates the body inside the animation (degrees added to the facing), so it spins properly at every facing. Defender reactions stay side-on.
+- **Not yet in 3D:** the costume extras (banana peel flaps, rocket car wheels, hot dog bun) show from the side only, and the goat head, rocket car and hot dog tops are the same overlay from every side.
+
 ## Directions: up/down, near/far
 
 The camera sits on the near sideline, so moving **up the screen** means moving away from the camera and **down** means toward it. For a player facing right, his **left** side is up (the far side) and his **right** side is down (the camera side).
@@ -534,7 +555,7 @@ Over-the-top dribble moves for a dribble button, made to read at a glance on a p
 | `hesi_cross` (**blue**) | `move_hesi_cross_up` / `_down` | hesitation, then the big crossover and the drive | the other hand |
 | `legs_triple` (**red**) | `move_legs_triple_up` / `_down` | through the legs three times, each bounce popping with a red flash, then takes off | the other hand |
 | `behind_back` (**purple**) | `move_behind_back_up` / `_down` | swings it way back behind him and dribbles away (the slash runs behind his body) | the other hand |
-| `spin` (**green**) | `move_spin` / `_far` | a full 360: plants, squares up, turns his back (drawn facing the other way), whips back round inside green swirl rings and bursts out the way he was going (no sprite flip needed) | same hand |
+| `spin` (**green**) | `move_spin` / `_far` | a full 360, turned in 3D: plants, turns to the camera, shows his back on the way round inside green swirl rings and bursts out the way he was going, at any facing (no sprite flip needed) | same hand |
 
 ```ts
 const anim = dribbleMoveAnim('cross', hand);   // which version to play for the ball hand
@@ -721,7 +742,7 @@ The tests cover:
 
 ```bash
 pip install pillow
-python3 tools/generate_sprites.py      # ~6 min
+python3 tools/generate_sprites.py      # ~30 min on 4 cores (every frame from the 3D renderer)
 python3 tools/generate_trails.py       # the ball and its trails, a few seconds
 python3 tools/generate_move_fx.py      # movement effects (dust, skids, speed lines), a second
 python3 tools/generate_app_icon.py     # app icon, a second

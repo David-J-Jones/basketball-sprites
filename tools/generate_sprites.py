@@ -26,6 +26,7 @@ share a common set of pages.
 Run:  python3 tools/generate_sprites.py
 """
 import hashlib
+import re
 import json
 import multiprocessing
 import zlib
@@ -3820,23 +3821,25 @@ def move_behind_back_down_frames():
 
 
 def move_spin_frames():
-    """Spin move (green): a full 360. He plants, squares up to the camera,
-    turns his back (drawn facing the other way), whips back round and
-    explodes out the way he was going. No sprite flip needed."""
+    """Spin move (green): a full 360 in 3D. He plants, turns to the camera,
+    shows his back on the way round and explodes out the way he was going.
+    `turn` rotates the body within the frame (degrees, added to the facing),
+    so the spin works at every facing and needs no sprite flip."""
     tuck = dict(near_arm=(30, 110), far_arm=(40, 120))
     return [
         P((26, -12, 0), (-16, -36, 12), (30, 70), (40, 90), lean=18, bob=1, ball=("near", 1.5, 4.5, 1)),
         # plant hard on the lead foot, ball pulled into the hip
         P((40, -4, 0), (-24, -40, 14), (20, 50), (-30, 10), lean=12, bob=2, ball=("hip", 6, 6, 1), fx_swirl=1),
-        # turning: square to the camera, ball tucked in front
-        P((10, -10, 0), (-6, -16, 4), **tuck, lean=4, bob=2, ball=("hip", 5, 5, 1), fx_swirl=2),
-        # back turned: facing the other way mid-spin, ball swung round on the outside
-        P((20, -16, 0), (-14, -26, 8), (60, 100), (-20, 20), lean=10, bob=2,
-          ball=("hip", 8, 6, 1), mirror=True, fx_swirl=3),
-        # still coming round (square, the other side)
-        P((10, -10, 0), (-6, -16, 4), **tuck, lean=4, bob=2, ball=("hip", 5, 5, 1), mirror=True, fx_swirl=4),
+        # turning toward the camera
+        P((20, -14, 0), (-10, -22, 6), **tuck, lean=6, bob=2, ball=("hip", 5, 5, 1), turn=-70, fx_swirl=2),
+        # facing back the way he came
+        P((20, -16, 0), (-14, -26, 8), (60, 100), (-20, 20), lean=10, bob=2, ball=("hip", 7, 6, 1),
+          turn=-160, fx_swirl=3),
+        # back to the camera
+        P((14, -12, 0), (-8, -18, 4), **tuck, lean=6, bob=2, ball=("hip", 5, 5, 1), turn=-250, fx_swirl=4),
         # whipping back round to face the way he's going
-        P((14, -12, 0), (-10, -20, 6), (40, 80), (30, 100), lean=10, bob=2, ball=("hip", 7, 5, 1), fx_swirl=5),
+        P((14, -12, 0), (-10, -20, 6), (40, 80), (30, 100), lean=10, bob=2, ball=("hip", 7, 5, 1),
+          turn=-320, fx_swirl=5),
         # out of it: long step through, ball shoved out front
         P((44, 10, -8), (-30, -60, 30), (60, 40), (-20, 60), lean=28, bob=1, dx=2,
           ball=("ground", 15, 0, 1), fx_burst=1),
@@ -3879,7 +3882,7 @@ def _ball_screen(info):
     return None if not b else (b[0], b[1] + (info["ball_depth"] or 0) * 4)
 
 
-def move_fx(history, palette="yellow"):
+def move_fx(history, palette="yellow", yaw=0):
     """Effects for the latest frame of a dribble-button move. history is a
     list of (grid, info, pose) for this move so far. Returns (back, front):
     back is drawn behind the player (after-images, speed lines, dust), front
@@ -3928,35 +3931,43 @@ def move_fx(history, palette="yellow"):
             for k in (3.5, 4.5):
                 p_ = (int(c[0] + math.cos(ang) * (k + j % 2)), int(c[1] + math.sin(ang) * (k + j % 2)))
                 slash[p_] = pal["hot"] + (255,) if k < 4 else pal["core"] + (200,)
-    # ---- take-off: after-images, speed lines and a dust kick
+    # ---- take-off: after-images, speed lines and a dust kick, streaming
+    # away from the way he's going on screen (sideways from the side, up the
+    # screen when he runs at the camera, down it when he runs away)
     d = pose.get("fx_burst")
     if d:
         sil = {p_ for p_, t_ in grid.items() if split_tag(t_)[0] != "smear"}
+        yr = math.radians(yaw)
+        fwd = (math.cos(yr), -math.sin(yr) * 0.55)          # screen direction of travel (side view: +x)
+        n_ = math.hypot(*fwd) or 1.0
+        bk = (-d * fwd[0] / n_, -d * fwd[1] / n_)          # unit vector pointing behind him
         for n, (off, alpha) in enumerate(((5, 150), (10, 95), (15, 50))):
             col = pal["ghost"][0] if n == 0 else pal["ghost"][1]
+            ox_, oy_ = int(round(bk[0] * off)), int(round(bk[1] * off))
             for (x, y) in sil:
-                q = (x - d * off, y)
+                q = (x + ox_, y + oy_)
                 if q not in sil and q not in back:
                     back[q] = col + (alpha,)
-        rows = sorted({y for _, y in sil})
-        for y in rows[::2]:
-            xs = [x for x, yy in sil if yy == y]
-            if not xs or _h(y, 77) < 0.35:
+        # speed lines from the trailing edge of the silhouette
+        step = (1 if bk[0] > 0.35 else -1 if bk[0] < -0.35 else 0, 1 if bk[1] > 0.35 else -1 if bk[1] < -0.35 else 0)
+        edge = [p_ for p_ in sil if (p_[0] + step[0], p_[1] + step[1]) not in sil]
+        for (x, y) in edge:
+            if _h(x * 7 + y, 77) < 0.55:
                 continue
-            edge = min(xs) if d > 0 else max(xs)
-            length = 8 + int(_h(y, 13) * 14)
-            start = 2 + int(_h(y, 5) * 4)
+            length = 8 + int(_h(y, x + 13) * 14)
+            start = 2 + int(_h(x, y + 5) * 4)
             for k in range(start, start + length):
-                q = (edge - d * k, y)
+                q = (int(round(x + bk[0] * k)), int(round(y + bk[1] * k)))
+                if q in sil:
+                    continue
                 fade = 1 - (k - start) / length
                 back[q] = (pal["line"][0] if k < start + 3 else pal["line"][1]) + (int(60 + 170 * fade),)
         # dust kicked up off the push foot
         feet = [p_ for p_, t_ in grid.items() if split_tag(t_)[0] == "sole"]
         if feet:
-            fx_ = min(x for x, _ in feet) if d > 0 else max(x for x, _ in feet)
-            fy = max(y for _, y in feet)
+            fx_, fy = max(feet, key=lambda p_: p_[0] * bk[0] + p_[1] * bk[1])
             for j in range(4):
-                cx, cy, rr = fx_ - d * (2 + j * 2.2), fy - 0.5 - j * 0.9, 1.6 + j * 0.5
+                cx, cy, rr = fx_ + bk[0] * (2 + j * 2.2), fy - 0.5 - j * 0.9 + bk[1] * j, 1.6 + j * 0.5
                 for yy in range(int(cy - rr) - 1, int(cy + rr) + 2):
                     for xx in range(int(cx - rr) - 1, int(cx + rr) + 2):
                         if math.hypot(xx + 0.5 - cx, yy + 0.5 - cy) <= rr and (xx, yy) not in sil:
@@ -4228,6 +4239,9 @@ for _s in SHOT_STYLES:
 
 
 def anim_group(name):
+    if "@" in name:                                   # a direction of a 360 animation: its own pages
+        base, d = name.split("@")
+        return ANIM_GROUP.get(base, "core") + "@" + d
     return ANIM_GROUP.get(name, "core")
 
 
@@ -4267,8 +4281,8 @@ ANIMS = [
      {"cross": 2, "catch": 4, "cutStart": 5, "burstStart": 5}),
     ("move_behind_back_down", move_behind_back_down_frames, 14, False,
      {"cross": 2, "catch": 4, "cutStart": 5, "burstStart": 5}),
-    ("move_spin", move_spin_frames, 15, False, {"plant": 1, "spin": 2, "cutStart": 6, "burstStart": 6}),
-    ("move_spin_far", move_spin_far_frames, 15, False, {"plant": 1, "spin": 2, "cutStart": 6, "burstStart": 6}),
+    ("move_spin", move_spin_frames, 16, False, {"plant": 1, "spin": 2, "cutStart": 6, "burstStart": 6}),
+    ("move_spin_far", move_spin_far_frames, 16, False, {"plant": 1, "spin": 2, "cutStart": 6, "burstStart": 6}),
     ("def_bite", def_bite_frames, 13, False, {"lunge": 1, "beaten": 2, "recovered": 6}),
     ("def_freeze", def_freeze_frames, 13, False, {"jump": 1, "beaten": 3, "recovered": 5}),
     ("def_stumble", def_stumble_frames, 13, False, {"lunge": 1, "beaten": 2, "recovered": 6}),
@@ -4737,11 +4751,34 @@ def frame_obj(bodies, body, anim, i):
 UNIT = {"detail": 1, "mask": MASK_RES}
 
 
+# ---------------------------------------------------------------- 360 directions
+# Movement and dribbling turn all the way round: each gets 4 more drawn
+# facings (SE, S, NE, N; W, SW and NW are mirrors of E, SE and NE), stored
+# as "<anim>@<dir>". Shots, layups, dunks, posts, turns, steals, blocks,
+# reactions and celebrations stay side-on: players face the basket for those.
+DIR_DRAWN = ("SE", "S", "NE", "N")
+DIR_YAW = {"E": 0, "SE": -45, "S": -90, "NE": 45, "N": 90}
+# Only the classic version of each movement gets the extra facings; signature
+# variants (run styles, dribble styles, crossover variants, idle variants) use
+# their classic version at an angle (DIR_FALLBACK in frames.ts), to keep the
+# atlas about twice today's size instead of four times.
+_DIRECTIONAL = re.compile(r"^(idle|walk(_dribble(_far)?)?|run(_(start|stop))?|backpedal|guard_on_ball"
+                          r"|defense_(stance|slide|hands_up)|dribble(_run)?(_far)?"
+                          r"|crossover_(up|down)|behind_back_(up|down)|between_legs_(up|down)"
+                          r"|hesitation(_far)?|inside_out(_far)?|move_\w+)$")
+DIRECTIONAL = [n for n, *_ in ANIMS if _DIRECTIONAL.match(n)]
+ANIMS += [("%s@%s" % (n, d), fn, fps, loop, ev) for (n, fn, fps, loop, ev) in list(ANIMS) if n in DIRECTIONAL
+          for d in DIR_DRAWN]
+
+
 def build_body(body):
     """Everything for one body (runs in a worker process). Returns the cut
     pieces and per-frame references to them."""
     use_body(body)
-    stand_grid, stand = render(STAND_POSE, "crew")
+    import sys as _sys
+    import render3d as R3                             # every frame comes from the 3D renderer
+    R3.G = _sys.modules[__name__]                     # this module, as run (its use_body() picked the build)
+    stand_grid, stand = R3.render_compat(STAND_POSE, 0)
     standing = (FRAME_H - min(y for _, y in stand_grid)) * SCALE
     pieces = {}
     frames = {}
@@ -4757,15 +4794,18 @@ def build_body(body):
 
     for name, fn, _, _, _ in ANIMS:
         group = "%s/%s" % (body, anim_group(name))
+        base_name, _, d = name.partition("@")
+        yaw = DIR_YAW[d or "E"]
         out = []
         history = []
         for i, pose in enumerate(fn()):
             where = "%s/%s/%d" % (body, name, i)
-            bald, info = render(pose, None, stand["hip"][1])
+            bald, info = R3.render_compat(pose, yaw)
             fx = None
-            if name in MOVE_ANIMS or name in DEF_ANIMS:
+            if base_name in MOVE_ANIMS or base_name in DEF_ANIMS:
                 history.append((bald, info, pose))
-                fx = move_fx(history, MOVE_COLORS.get(name, "yellow")) if name in MOVE_ANIMS else defense_fx(history)
+                fx = (move_fx(history, MOVE_COLORS.get(base_name, "yellow"), yaw) if base_name in MOVE_ANIMS
+                      else defense_fx(history))
             if info["clipped"]:
                 print("WARNING: %s clipped" % where)
             masks, detail = body_layers(bald)
@@ -5105,10 +5145,11 @@ def write_previews(data, bodies, pages, palettes):
                 out.alpha_composite(layer)
         return out
 
-    ncols = max(a["frameCount"] for a in data["anims"].values())
-    sheet = Image.new("RGBA", (ncols * fw, len(data["anims"]) * fh), bg)
+    side = [n for n in data["anims"] if "@" not in n]          # the sheet shows the side view; see previews/360_*
+    ncols = max(data["anims"][n]["frameCount"] for n in side)
+    sheet = Image.new("RGBA", (ncols * fw, len(side) * fh), bg)
     d = ImageDraw.Draw(sheet)
-    for r, name in enumerate(data["anims"]):
+    for r, name in enumerate(side):
         n = data["anims"][name]["frameCount"]
         imgs = []
         for c in range(n):

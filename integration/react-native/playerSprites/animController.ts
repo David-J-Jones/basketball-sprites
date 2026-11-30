@@ -17,6 +17,7 @@
  * <PlayerSprite anim frame flip />.
  */
 import raw from './spriteData.json';
+import { facing8, hasFacings, classicFor, stepToward, type Facing8 } from './directions';
 import { dribbleAnim, handAfter, type BallHand } from './moves';
 import type { AnimName, DribbleStyle, RunStyle, SpriteData } from './types';
 
@@ -51,6 +52,12 @@ export type AnimatorOutput = {
   facing: Facing;
   /** which hand is dribbling (changes after crossovers) */
   hand: BallHand;
+  /**
+   * 8-way facing for <PlayerSprite dir>: where the player is moving, up and
+   * down the court included, turning 45 degrees at a time. Side-only
+   * animations (shots, dunks, turns...) report E or W.
+   */
+  dir: Facing8;
 };
 
 export type AnimatorOptions = {
@@ -78,6 +85,10 @@ export type AnimatorOptions = {
   runStyle: RunStyle;
   /** this player's dribble style (see animStyles.ts) */
   dribbleStyle: DribbleStyle;
+  /** seconds per 45-degree step when the facing turns (so it sweeps round instead of snapping) */
+  dirStep: number;
+  /** speed needed before movement changes the facing at all */
+  dirSpeed: number;
 };
 
 /** Defaults assume the sim works in feet per second. */
@@ -94,6 +105,8 @@ export const DEFAULT_ANIMATOR_OPTIONS: AnimatorOptions = {
   idleVariantAfter: 5,
   runStyle: 'run',
   dribbleStyle: 'classic',
+  dirStep: 0.05,
+  dirSpeed: 1.5,
 };
 
 type OneShot = {
@@ -129,11 +142,15 @@ export class PlayerAnimator {
   private stride = 0;   // shared run-cycle clock, in frames
   private idleT = 0;    // shared clock for idle / dribble-in-place
   private shot: OneShot | null = null;
+  private dir8: Facing8;
+  private dirT = 0;
+  private dirTarget: Facing8;
   private holding: AnimName | null = null;
 
   constructor(facing: Facing = 'right', opts: Partial<AnimatorOptions> = {}) {
     this.facing = facing;
     this.opts = { ...DEFAULT_ANIMATOR_OPTIONS, ...opts };
+    this.dir8 = this.dirTarget = facing === 'left' ? 'W' : 'E';
   }
 
   /** Is a one-shot (action, turn, start/stop) playing? */
@@ -197,6 +214,27 @@ export class PlayerAnimator {
   }
 
   update(dt: number, input: AnimatorInput): AnimatorOutput {
+    this.steer(dt, input);
+    return this.decide(dt, input);
+  }
+
+  /** Track the 8-way facing: toward the movement, one 45-degree step at a time. */
+  private steer(dt: number, input: AnimatorInput): void {
+    const vy = input.vy ?? 0;
+    if (Math.hypot(input.vx, vy) >= this.opts.dirSpeed && !input.face) {
+      this.dirTarget = facing8(input.vx, vy);
+    } else if (input.face) {
+      this.dirTarget = input.face === 'left' ? 'W' : 'E';
+    }
+    this.dirT += dt;
+    while (this.dirT >= this.opts.dirStep && this.dir8 !== this.dirTarget) {
+      this.dirT -= this.opts.dirStep;
+      this.dir8 = stepToward(this.dir8, this.dirTarget);
+    }
+    if (this.dir8 === this.dirTarget) this.dirT = 0;
+  }
+
+  private decide(dt: number, input: AnimatorInput): AnimatorOutput {
     const o = this.opts;
     const hasBall = !!input.hasBall;
     const speed = Math.hypot(input.vx, input.vy ?? 0);
@@ -316,6 +354,12 @@ export class PlayerAnimator {
   }
 
   private out(anim: AnimName, frame: number, face: Facing): AnimatorOutput {
-    return { anim, frame, flip: face === 'left', facing: face, hand: this.hand };
+    const turning = hasFacings(anim) || !!(classicFor(anim) && hasFacings(classicFor(anim)!));
+    // keep the 8-way facing on the same side as the left/right facing (turns flip it)
+    const sideDir: Facing8 = face === 'left' ? 'W' : 'E';
+    const leansLeft = this.dir8 === 'W' || this.dir8 === 'SW' || this.dir8 === 'NW';
+    const leansRight = this.dir8 === 'E' || this.dir8 === 'SE' || this.dir8 === 'NE';
+    if ((face === 'left' && leansRight) || (face === 'right' && leansLeft)) this.dir8 = this.dirTarget = sideDir;
+    return { anim, frame, flip: face === 'left', facing: face, hand: this.hand, dir: turning ? this.dir8 : sideDir };
   }
 }
