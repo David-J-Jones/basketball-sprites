@@ -168,7 +168,7 @@ describe('sprite data', () => {
     expect(ev('post_spin_reverse_dunk').spin).toBeLessThan(ev('post_spin_reverse_dunk').dunk);
     for (const n of ['post_shimmy_fade', 'post_jump_hook', 'post_standing_dunk', 'post_reverse_layup',
       'post_spin_reverse_dunk']) {
-      expect(SPRITES.anims[n as AnimName].group).toBe('post_flash');
+      expect(SPRITES.anims[n as AnimName].group).toBe('dribble_moves');   // loaded with the other flashy moves
       const frames = framesOf('h4-average', n as AnimName);
       expect(frames.some((f) => f.fx && (f.fx[0] || f.fx[1]))).toBe(true);     // the slash / trails are drawn
     }

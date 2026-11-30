@@ -4346,8 +4346,6 @@ ANIM_GROUP = {
     "celebrate": "extras", "point_up": "extras", "frustrated": "extras",
     "post_up": "post", "post_hook": "post", "post_fadeaway": "post", "post_fade_one_leg": "post",
     "spin_move": "post",
-    "post_shimmy_fade": "post_flash", "post_jump_hook": "post_flash", "post_standing_dunk": "post_flash",
-    "post_reverse_layup": "post_flash", "post_spin_reverse_dunk": "post_flash",
 }
 for _n in ("crossover_up", "crossover_down", "crossover_quick_up", "crossover_quick_down", "crossover_wide_up",
            "crossover_wide_down", "crossover_double_up", "crossover_double_down", "crossover_hesi_up",
