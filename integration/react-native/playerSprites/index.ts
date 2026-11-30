@@ -26,3 +26,5 @@ export {
   pickDunk,
 } from './animStyles';
 export type { AnimStyles, StyleOption } from './animStyles';
+export { FACINGS, MIRRORED, classicFor, facesLeft, facing8, hasFacings, spriteAnim, stepToward } from './directions';
+export type { Facing8 } from './directions';
