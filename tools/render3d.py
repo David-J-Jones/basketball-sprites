@@ -75,6 +75,11 @@ class Capsule:
         r = max(self.ra, self.rb)
         self.box = (min(a[0], b[0]) - r - 1, max(a[0], b[0]) + r + 1, min(a[2], b[2]) - r - 1, max(a[2], b[2]) + r + 1)
 
+    def shift(self, dz):
+        self.a = (self.a[0], self.a[1], self.a[2] + dz)
+        self.b = (self.b[0], self.b[1], self.b[2] + dz)
+        self.box = (self.box[0], self.box[1], self.box[2] + dz, self.box[3] + dz)
+
     def hit(self, x, z):
         """Front-most surface point on the ray through screen (x, z), or None."""
         if not (self.box[0] <= x <= self.box[1] and self.box[2] <= z <= self.box[3]):
@@ -225,8 +230,8 @@ def build(pose, yaw, look):
             return None                                       # tucked in: the shorts take over
         if up > sh_up - 1.6 and abs(across) < 1.8 and fwd_ > 0:
             return "trim0"                                    # neckline
-        if up > sh_up - 0.6 and abs(across) > sh_w - 0.6:
-            return "trim0"                                    # arm holes
+        if up > sh_up - 0.4 and abs(across) > sh_w - 0.3 and fwd_ > -0.5:
+            return "trim0"                                    # arm-hole trim, a thin edge
         # seen from behind the player's right is on screen right; from the front it's on the left
         if fwd_ < -b["torso_r"] * 0.55 and number_pixel(num, across, up, sh_up - 2.2):
             return "trim0"                                    # the number on the back
@@ -377,12 +382,36 @@ def build(pose, yaw, look):
                    "ball_ground": bool(spec and spec[0] == "ground")}
 
 
+_STAND = {}
+
+
+def stand_hip_height():
+    """Hip height above the floor when standing, per body (jumps rise from it)."""
+    key = id(G.B)
+    if key not in _STAND:
+        prims, _ = build(G.STAND_POSE, 0, {})
+        _STAND[key] = -min(min(p.a[2] - p.ra, p.b[2] - p.rb) for p in prims)
+    return _STAND[key]
+
+
 def render(pose, yaw, look):
-    """Pixels {(x, y): tag} in the 64 x 80 frame, feet on GROUND, plus info."""
+    """Pixels {(x, y): tag} in the 64 x 80 frame, feet on GROUND, plus info.
+    Grounded poses stand on the floor; 'lift' poses raise the hips that far
+    above standing height (the baked-in hop of jumps), as the side view does."""
     prims, info = build(pose, yaw, look)
-    # feet on the floor: lowest point of the shoes
-    lowest = min(min(p.a[2] - p.ra, p.b[2] - p.rb) for p in prims)
     lift = pose.get("lift", 0)
+    if "lift" in pose:
+        lowest = -stand_hip_height() - lift
+    else:
+        lowest = min(min(p.a[2] - p.ra, p.b[2] - p.rb) for p in prims)   # feet on the floor
+    # bob > 0 sinks the upper body (legs stay planted); bob < 0 lifts it all
+    bob = pose.get("bob", 0)
+    for pr in prims:
+        pr.shift(-min(bob, 0) if pr.group.startswith("leg") else -bob)
+    if info["ball"] is not None and not info["ball_ground"]:
+        bz = info["ball"]
+        info["ball"] = (bz[0], bz[1], bz[2] - bob)
+    lift = 0
     ox, oz = G.HIP_X, lowest
     depth, tag, group = {}, {}, {}
     for py in range(FRAME_H):
