@@ -173,7 +173,7 @@ def styles(R3, L, light):
         return [cap(0.45, 0.5, 0.15, -0.35,
                     lambda h, nf, nr, nu: "hair1" if abs(nr) < 0.12 and nu > 0.2 else lit_tag(h["n"], light)),
                 blob((-4.6, 0, 4.0), 2.6, tag_fn=curly_tags),
-                blob((-3.4, 0, 3.0), 1.2, tag_fn=lambda h: "hw3")]   # the hair tie
+                blob((-3.4, 0, 3.0), 1.2, tag_fn=lambda h: "hair1")]   # the hair tie
     out["man_bun"] = man_bun
 
     out["pompadour"] = lambda: [cap(0.5, 0.5, 0.2, -0.5, lambda h, nf, nr, nu: "hairF" if nu < 0.3 else
@@ -272,4 +272,90 @@ def facial(R3, L, light):
                                    and speck(h["p"], 6) else lit_tag(h["n"], light, "fh0", "fh1"),
                                    "facial")],
     }
+    return out
+
+
+# ------------------------------------------------------------------ headwear (park-mode hats)
+def headwear(R3, L, light):
+    """name -> primitives, like styles(). Hats use the headwear tags (hw0..hw3,
+    tinted with the hat color) plus a few fixed colors (gold, glass)."""
+    Cap, Sph = R3.Capsule, R3.Sphere
+
+    def lt(n, a="hw0", b="hw1"):
+        return lit_tag(n, light, a, b)
+
+    def band(lo, hi, thick=0.55, tag_fn=None):
+        def mat(hit):
+            nf, nr, nu = L.l(hit["n"])
+            if not lo <= nu <= hi:
+                return None
+            return tag_fn(hit) if tag_fn else lt(hit["n"])
+        return Sph((0, 0, 0.1), HEAD_R + thick, mat, "headwear")
+
+    def crown(lo=0.22, thick=0.75, tag_fn=None):
+        def mat(hit):
+            nf, nr, nu = L.l(hit["n"])
+            if nu < lo:
+                return None
+            return tag_fn(hit) if tag_fn else lt(hit["n"])
+        return Sph((0, 0, 0.2), HEAD_R + thick, mat, "headwear")
+
+    def ring(u, rad, r, tag_fn, n=16, centre=(0, 0)):
+        prims = []
+        pts = [(centre[0] + math.cos(2 * math.pi * k / n) * rad, centre[1] + math.sin(2 * math.pi * k / n) * rad)
+               for k in range(n + 1)]
+        for (f0, r0), (f1, r1) in zip(pts, pts[1:]):
+            prims.append(Cap(L.w(f0, r0, u), L.w(f1, r1, u), r, r, tag_fn, "headwear"))
+        return prims
+
+    def column(u0, u1, rad, tag_fn, n=5):
+        return [Sph(L.w(0, 0, u0 + (u1 - u0) * k / (n - 1)), rad, tag_fn, "headwear") for k in range(n)]
+
+    def brim(front, length, u, r=0.75):
+        # the bill of a cap: a flat fan of short capsules
+        prims = []
+        for k in range(-3, 4):
+            a = math.radians(k * 13)
+            base = (front * 4.6 * math.cos(a), 4.6 * math.sin(a) * 0.95, u)
+            tip = (front * (4.6 + length) * math.cos(a), (4.6 + length) * math.sin(a) * 0.8, u - 0.4)
+            prims.append(Cap(L.w(*base), L.w(*tip), r, r * 0.8, lambda h: lt(h["n"], "hw0", "hw1"), "headwear"))
+        return prims
+
+    gold = lambda h: "gold_hi" if sum(a * b for a, b in zip(h["n"], light)) > 0.4 else "gold"   # noqa: E731
+    out = {
+        "headband": lambda: [band(0.18, 0.4, 0.95)],
+        "wide_headband": lambda: [band(0.12, 0.5, 0.95)],
+        "tied_headband": lambda: [band(0.2, 0.42, 0.95)] + [
+            Cap(L.w(-5.4, s * 0.6, 1.6), L.w(-7.6, s * 1.6, -1.2), 0.7, 0.45, lambda h: lt(h["n"]), "headwear")
+            for s in (1, -1)],
+        "cap_forward": lambda: [crown(0.18, tag_fn=lambda h: "hw2" if L.l(h["n"])[2] > 0.92 else lt(h["n"]))]
+        + brim(1, 3.6, 1.4),
+        "cap_backward": lambda: [crown(0.18, tag_fn=lambda h: "hw2" if L.l(h["n"])[2] > 0.92 else lt(h["n"]))]
+        + brim(-1, 3.0, 1.2),
+        "top_hat": lambda: column(3.2, 12.2, 4.3, lambda h: lt(h["n"]), n=7)
+        + [Sph(L.w(0, 0, 4.4), 4.5, lambda h: "hw3" if L.l(h["n"])[2] < 0.35 else lt(h["n"]), "headwear")]
+        + ring(3.0, 5.6, 1.1, lambda h: lt(h["n"]), n=20),
+        "fedora": lambda: column(3.0, 6.8, 4.6, lambda h: lt(h["n"]), n=4)
+        + [band(0.36, 0.56, 0.9, lambda h: "fed_band")] + ring(2.6, 6.0, 0.9, lambda h: lt(h["n"]), n=20),
+        "halo": lambda: ring(9.0, 4.0, 0.75, gold, n=18),
+        "cat_ears": lambda: [band(0.3, 0.5)] + [
+            Cap(L.w(0.4, s * 3.0, 4.4), L.w(0.2, s * 4.2, 8.4), 1.7, 0.3,
+                lambda h: "pink_in" if L.l(h["n"])[0] > 0.6 else lt(h["n"]), "headwear") for s in (1, -1)],
+        "fishbowl": lambda: [Sph((0, 0, 1.0), 8.6, lambda h: "glass_hi" if sum(a * b for a, b in zip(h["n"], light))
+                                 > 0.75 else ("glass_rim" if abs(L.l(h["n"])[0]) < 0.25 else "glass"), "headwear")],
+    }
+
+    def propeller(frame):
+        cols = ("prop_r", "prop_y", "prop_b", "prop_g")
+        prims = [crown(0.2, tag_fn=lambda h: cols[int((math.atan2(L.l(h["n"])[1], L.l(h["n"])[0]) + math.pi)
+                                                       / (math.pi / 2)) % 4]),
+                 Cap(L.w(0, 0, 6.0), L.w(0, 0, 8.0), 0.45, 0.45, lambda h: "prop_stem", "headwear")]
+        for k in range(2):                                    # two blades, turning a quarter per frame
+            a = math.radians(frame * 45 + k * 180)
+            prims.append(Cap(L.w(0, 0, 8.2), L.w(math.cos(a) * 5.0, math.sin(a) * 5.0, 8.2), 0.55, 0.9,
+                             lambda h, c=cols[(frame + k * 2) % 4]: c, "headwear"))
+        prims.append(Sph(L.w(0, 0, 8.3), 0.8, lambda h: "prop_hub", "headwear"))
+        return prims
+    for f in range(4):
+        out["propeller_hat_%d" % f] = (lambda f=f: propeller(f))
     return out

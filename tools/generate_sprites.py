@@ -26,6 +26,7 @@ share a common set of pages.
 Run:  python3 tools/generate_sprites.py
 """
 import hashlib
+import re
 import json
 import multiprocessing
 import zlib
@@ -4054,6 +4055,9 @@ for _s in SHOT_STYLES:
 
 
 def anim_group(name):
+    if "@" in name:                                   # a direction of a 360 animation: its own pages
+        base, d = name.split("@")
+        return ANIM_GROUP.get(base, "core") + "@" + d
     return ANIM_GROUP.get(name, "core")
 
 
@@ -4549,11 +4553,32 @@ def frame_obj(bodies, body, anim, i):
 UNIT = {"detail": 1, "mask": MASK_RES}
 
 
+# ---------------------------------------------------------------- 360 directions
+# Movement and dribbling turn all the way round: each gets 4 more drawn
+# facings (SE, S, NE, N; W, SW and NW are mirrors of E, SE and NE), stored
+# as "<anim>@<dir>". Shots, layups, dunks, posts, turns, steals, blocks,
+# reactions and celebrations stay side-on: players face the basket for those.
+DIR_DRAWN = ("SE", "S", "NE", "N")
+DIR_YAW = {"E": 0, "SE": -45, "S": -90, "NE": 45, "N": 90}
+# Only the classic version of each movement gets the extra facings; signature
+# variants (run styles, dribble styles, crossover variants, idle variants) use
+# their classic version at an angle (DIR_FALLBACK in frames.ts), to keep the
+# atlas about twice today's size instead of four times.
+_DIRECTIONAL = re.compile(r"^(idle|walk(_dribble(_far)?)?|run(_(start|stop))?|backpedal|guard_on_ball"
+                          r"|defense_(stance|slide|hands_up)|dribble(_run)?(_far)?"
+                          r"|crossover_(up|down)|behind_back_(up|down)|between_legs_(up|down)"
+                          r"|hesitation(_far)?|inside_out(_far)?|move_\w+)$")
+DIRECTIONAL = [n for n, *_ in ANIMS if _DIRECTIONAL.match(n)]
+ANIMS += [("%s@%s" % (n, d), fn, fps, loop, ev) for (n, fn, fps, loop, ev) in list(ANIMS) if n in DIRECTIONAL
+          for d in DIR_DRAWN]
+
+
 def build_body(body):
     """Everything for one body (runs in a worker process). Returns the cut
     pieces and per-frame references to them."""
     use_body(body)
-    stand_grid, stand = render(STAND_POSE, "crew")
+    import render3d as R3                             # every frame comes from the 3D renderer
+    stand_grid, stand = R3.render_compat(STAND_POSE, 0)
     standing = (FRAME_H - min(y for _, y in stand_grid)) * SCALE
     pieces = {}
     frames = {}
@@ -4569,15 +4594,17 @@ def build_body(body):
 
     for name, fn, _, _, _ in ANIMS:
         group = "%s/%s" % (body, anim_group(name))
+        base_name, _, d = name.partition("@")
+        yaw = DIR_YAW[d or "E"]
         out = []
         history = []
         for i, pose in enumerate(fn()):
             where = "%s/%s/%d" % (body, name, i)
-            bald, info = render(pose, None, stand["hip"][1])
+            bald, info = R3.render_compat(pose, yaw)
             fx = None
-            if name in MOVE_ANIMS or name in DEF_ANIMS:
+            if base_name in MOVE_ANIMS or base_name in DEF_ANIMS:
                 history.append((bald, info, pose))
-                fx = move_fx(history) if name in MOVE_ANIMS else defense_fx(history)
+                fx = move_fx(history) if base_name in MOVE_ANIMS else defense_fx(history)
             if info["clipped"]:
                 print("WARNING: %s clipped" % where)
             masks, detail = body_layers(bald)
@@ -4917,10 +4944,11 @@ def write_previews(data, bodies, pages, palettes):
                 out.alpha_composite(layer)
         return out
 
-    ncols = max(a["frameCount"] for a in data["anims"].values())
-    sheet = Image.new("RGBA", (ncols * fw, len(data["anims"]) * fh), bg)
+    side = [n for n in data["anims"] if "@" not in n]          # the sheet shows the side view; see previews/360_*
+    ncols = max(data["anims"][n]["frameCount"] for n in side)
+    sheet = Image.new("RGBA", (ncols * fw, len(side) * fh), bg)
     d = ImageDraw.Draw(sheet)
-    for r, name in enumerate(data["anims"]):
+    for r, name in enumerate(side):
         n = data["anims"][name]["frameCount"]
         imgs = []
         for c in range(n):

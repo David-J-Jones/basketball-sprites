@@ -68,6 +68,8 @@ def comb(*terms):
 class Capsule:
     """Segment a-b with radius ra at a and rb at b. mat(hit) -> tag or None."""
 
+    kind, right = "body", True
+
     def __init__(self, a, b, ra, rb=None, mat=None, group="body", caps=(True, True)):
         self.a, self.b, self.ra = a, b, ra
         self.rb = ra if rb is None else rb
@@ -124,15 +126,16 @@ HEAD_UP, HEAD_FWD, HEAD_R = 5.5, 0.3, hair3d.HEAD_R
 _HAIR_SPRITES = {}
 
 
-def hair_sprite(name, yaw, facial=False):
+def hair_sprite(name, yaw, facial=False, table_name=None):
     """{(dx2, dz2): (tag, depth)} on a half-pixel grid around the head centre
     (dx right, dz up, in half art px), depth along +Y from the head centre."""
-    key = (name, yaw, facial)
+    key = (name, yaw, facial, table_name)
     if key in _HAIR_SPRITES:
         return _HAIR_SPRITES[key]
     F, R, U = frame_axes(yaw)
     loc = hair3d.Local(F, R, U)
-    table = (hair3d.facial if facial else hair3d.styles)(sys.modules[__name__], loc, LIGHT)
+    maker = getattr(hair3d, table_name) if table_name else (hair3d.facial if facial else hair3d.styles)
+    table = maker(sys.modules[__name__], loc, LIGHT)
     prims = table[name]()
     out = {}
     for dz2 in range(-30, 40):
@@ -210,6 +213,9 @@ def build(pose, yaw, look):
     prims = []
     near_side = v_dot(R, (0, -1, 0)) >= 0                   # is the player's right toward the camera?
 
+    def mark(kind, right=True):
+        prims[-1].kind, prims[-1].right = kind, right
+
     def side_tags(right, skin=True):
         # limbs on the side away from the camera are a step darker, like the side view's far limbs
         near = (right == near_side)
@@ -232,13 +238,16 @@ def build(pose, yaw, look):
         prims.append(Capsule(h, knee, b["thigh_r"] * 1.08, b["thigh_r"] * 0.82,
                              lambda hit: shade_tag(hit["n"], cl[0], cl[1]) if hit["t"] < hem_t
                              else shade_tag(hit["n"], sk[0], sk[1]), g))
+        mark("thigh", right)
         hem = v_add(h, v_mul(limb_dir(F, U, th), b["thigh"] * hem_t))
         prims.append(Capsule(h, hem, b["thigh_r"] + 0.5, b["thigh_r"] + 0.9,
                              lambda hit: shade_tag(hit["n"], cl[0], cl[1]) if hit["t"] < 0.9 else cl[1], g,
                              caps=(True, False)))
+        mark("hem", right)
         prims.append(Capsule(knee, ankle, b["shin_r"] * 1.05, b["shin_r"] * 0.75,
                              lambda hit: shade_tag(hit["n"], sock[0], sock[1]) if hit["t"] > 0.62
                              else shade_tag(hit["n"], sk[0], sk[1], sk[2]), g))
+        mark("shin", right)
         r_ = math.radians(fr)
         fwd = v_norm(comb((F, math.cos(r_)), (U, -math.sin(r_))))
         down = v_norm(comb((F, math.sin(r_)), (U, math.cos(r_)))) if False else v_mul(U, -1)
@@ -251,6 +260,8 @@ def build(pose, yaw, look):
                 return "sole"
             return shade_tag(hit["n"], shoe[0], shoe[1])
         prims.append(Capsule(heel, toe, 1.75, 1.55, shoe_mat, g))
+        mark("shoe", right)
+        prims[-1].sole_z = base[2] - 0.55
         return ankle
 
     nl, fl = pose["near_leg"], pose["far_leg"]
@@ -258,7 +269,7 @@ def build(pose, yaw, look):
     ank_l = leg(False, fl)
 
     # ---- torso: two side-by-side capsules give it width as well as depth
-    num = look.get("number", 23)
+    num = look.get("number")
 
     def jersey_mat(hit):
         p = hit["p"]
@@ -273,9 +284,9 @@ def build(pose, yaw, look):
         if up > sh_up - 0.4 and abs(across) > sh_w - 0.3 and fwd_ > -0.5:
             return "trim0"                                    # arm-hole trim, a thin edge
         # seen from behind the player's right is on screen right; from the front it's on the left
-        if fwd_ < -b["torso_r"] * 0.55 and number_pixel(num, across, up, sh_up - 2.2):
+        if num and fwd_ < -b["torso_r"] * 0.55 and number_pixel(num, across, up, sh_up - 2.2):
             return "trim0"                                    # the number on the back
-        if fwd_ > b["torso_r"] * 0.6 and number_pixel(num, -across * 1.6, up * 1.6, (sh_up - 3.4) * 1.6):
+        if num and fwd_ > b["torso_r"] * 0.6 and number_pixel(num, -across * 1.6, up * 1.6, (sh_up - 3.4) * 1.6):
             return "trim1"                                    # a smaller one on the front
         return shade_tag(hit["n"], "jersey0", "jersey1")
     torso_r = b["torso_r"] * 0.82
@@ -284,9 +295,11 @@ def build(pose, yaw, look):
         lo = v_add(hip, v_add(v_mul(tdir, 2.0), v_mul(R, s * lat * 0.85)))
         hi = v_add(hip, v_add(v_mul(tdir, sh_up - 1.0), v_mul(R, s * lat)))
         prims.append(Capsule(lo, hi, torso_r, torso_r * 1.02, jersey_mat, "body"))
+        mark("torso")
     if b["belly"]:
         bl = v_add(hip, v_add(v_mul(tdir, 3.4), v_mul(F, 1.4)))
         prims.append(Capsule(bl, v_add(bl, v_mul(tdir, 1.6)), b["torso_r"] * 0.8, None, jersey_mat, "body"))
+        mark("torso")
 
     def shorts_mat(hit):
         up = v_dot(v_sub(hit["p"], hip), tdir)
@@ -299,6 +312,7 @@ def build(pose, yaw, look):
         a_ = v_add(hip, v_add(v_mul(tdir, -1.4), v_mul(R, s * hip_w * 0.75)))
         b_ = v_add(hip, v_add(v_mul(tdir, 2.7), v_mul(R, s * hip_w * 0.8)))
         prims.append(Capsule(a_, b_, b["hip_r"] * 0.86, b["hip_r"] * 0.9, shorts_mat, "body", caps=(False, True)))
+        mark("seat")
 
     # ---- arms
     reach = pose.get("reach", 1.0)
@@ -313,11 +327,15 @@ def build(pose, yaw, look):
         sk = ("skin0", "skin1", "skin2") if near else ("skin1", "skin2", "skin2")
         g = "armR" if right else "armL"
         prims.append(Sphere(s, 2.0, lambda hit: shade_tag(hit["n"], "jersey0", "jersey1"), "body"))
+        mark("shoulder", right)
         prims.append(Capsule(s, elbow, b["arm_r"], b["arm_r"] * 0.95,
                              lambda hit: shade_tag(hit["n"], sk[0], sk[1], sk[2]), g))
+        mark("upper", right)
         prims.append(Capsule(elbow, hand, b["arm_r"] * 0.9, b["arm_r"] * 0.85,
                              lambda hit: shade_tag(hit["n"], sk[0], sk[1], sk[2]), g))
+        mark("fore", right)
         prims.append(Sphere(hand, 1.6, lambda hit: shade_tag(hit["n"], sk[0], sk[1]), g))
+        mark("hand", right)
         return hand
 
     na, fa = pose["near_arm"], pose["far_arm"]
@@ -374,7 +392,7 @@ def build(pose, yaw, look):
             ball = v_add(hip, comb((F, a_), (U, -b_), (R, dep * 4.0)))
         else:
             ball = comb((F, a_), (R, dep * 4.0), (U, -100.0))     # on the floor; z fixed after placement
-    return prims, {"hc": hc, "F": F, "R": R, "U": U, "hip": hip, "hand_r": hand_r, "hand_l": hand_l, "ankles": (ank_r, ank_l), "ball": ball,
+    return prims, {"hc": hc, "F": F, "R": R, "U": U, "tdir": tdir, "hip": hip, "hand_r": hand_r, "hand_l": hand_l, "ankles": (ank_r, ank_l), "ball": ball,
                    "ball_ground": bool(spec and spec[0] == "ground")}
 
 
@@ -390,87 +408,216 @@ def stand_hip_height():
     return _STAND[key]
 
 
-def render(pose, yaw, look):
-    """Pixels {(x, y): tag} in the 64 x 80 frame, feet on GROUND, plus info.
-    Grounded poses stand on the floor; 'lift' poses raise the hips that far
-    above standing height (the baked-in hop of jumps), as the side view does."""
+def raster(pose, yaw, look=None):
+    """Ray-cast the body (no hair) once. Returns the state compose() and the
+    pipeline helpers work from: per pixel depth, tag, group and the part it
+    came from."""
+    look = look or {}
     prims, info = build(pose, yaw, look)
-    lift = pose.get("lift", 0)
     if "lift" in pose:
-        lowest = -stand_hip_height() - lift
+        lowest = -stand_hip_height() - pose.get("lift", 0)
     else:
         lowest = min(min(p.a[2] - p.ra, p.b[2] - p.rb) for p in prims)   # feet on the floor
     # bob > 0 sinks the upper body (legs stay planted); bob < 0 lifts it all
     bob = pose.get("bob", 0)
     for pr in prims:
         pr.shift(-min(bob, 0) if pr.group.startswith("leg") else -bob)
+        if hasattr(pr, "sole_z"):
+            pr.sole_z += -min(bob, 0)
     info["hc"] = (info["hc"][0], info["hc"][1], info["hc"][2] - bob)
+    for k in ("hand_r", "hand_l"):
+        info[k] = (info[k][0], info[k][1], info[k][2] - bob)
     if info["ball"] is not None and not info["ball_ground"]:
         bz = info["ball"]
         info["ball"] = (bz[0], bz[1], bz[2] - bob)
-    lift = 0
     ox, oz = G.HIP_X, lowest
-    depth, tag, group = {}, {}, {}
-    for py in range(FRAME_H):
-        z = oz + (GROUND + 1 - (py + 0.5)) - lift + (pose.get("bob", 0) * 0)
-        for px in range(FRAME_W):
-            x = (px + 0.5) - ox
-            best = None
-            for pr in prims:
-                h = pr.hit(x, z)
-                if h is None or (best is not None and h["y"] >= best[0]):
+    depth, tag, group, src = {}, {}, {}, {}
+    for pr in prims:                                          # only scan each primitive's own box
+        x0 = max(0, int(math.floor(pr.box[0] + ox)))
+        x1 = min(FRAME_W - 1, int(math.ceil(pr.box[1] + ox)))
+        y0 = max(0, int(math.floor(GROUND + 1 - (pr.box[3] - oz))))
+        y1 = min(FRAME_H - 1, int(math.ceil(GROUND + 1 - (pr.box[2] - oz))))
+        for py in range(y0, y1 + 1):
+            z = oz + (GROUND + 1 - (py + 0.5))
+            for px in range(x0, x1 + 1):
+                h = pr.hit((px + 0.5) - ox, z)
+                if h is None:
+                    continue
+                q = (px, py)
+                if q in depth and h["y"] >= depth[q]:
                     continue
                 t = pr.mat(h)
                 if t is None:
                     continue
-                best = (h["y"], t, pr.group)
-            if best:
-                depth[(px, py)], tag[(px, py)], group[(px, py)] = best
-    # hair and facial hair: cached 3D sprites around the head centre, depth-tested
-    # against the body so a raised arm still passes in front of the face
-    hc = info["hc"]
-    hcx, hcz = hc[0] + ox, None
-    for kind, facial in (("facial", True), ("hair", False)):
-        name = look.get(kind)
-        if not name:
-            continue
-        spr = hair_sprite(name, yaw, facial)
-        cover = {}
-        for (dx2, dz2), (t, dy) in spr.items():
-            x = hc[0] + dx2 / 2 + 0.25
-            zz = hc[2] + dz2 / 2 + 0.25
-            px = int(math.floor(x + ox))
-            py = int(math.floor(GROUND + 1 - (zz - oz)))
-            y = hc[1] + dy
-            q = (px, py)
-            if q in cover and cover[q][1] <= y:
-                continue
-            cover[q] = (t, y)
-        for q, (t, y) in cover.items():
-            if q not in depth or y < depth[q] - 0.3:
-                depth[q], tag[q], group[q] = y, t, "head"
-                info.setdefault(kind + "_px", {})[q] = t
-    # outlines: around the silhouette, and where a part sits clearly in front of another
-    out = dict(tag)
+                depth[q], tag[q], group[q], src[q] = h["y"], t, pr.group, (pr, h)
+    clipped = any(pr.box[0] + ox < 0 or pr.box[1] + ox >= FRAME_W for pr in prims if pr.group != "head") and False
+    return {"depth": depth, "tag": tag, "group": group, "src": src, "info": info, "ox": ox, "oz": oz,
+            "yaw": yaw, "look": look, "clipped": clipped}
+
+
+def _screen(st, p):
+    return (p[0] + st["ox"], GROUND + 1 - (p[2] - st["oz"]))
+
+
+def _outline(depth, tag, group, region=None):
+    """Outline pixels around the silhouette, and where a part sits clearly in
+    front of another (another group, 1.6 px nearer). Optionally only within region."""
+    out = {}
     for (px, py), d in depth.items():
+        if region and not (region[0] <= px <= region[2] and region[1] <= py <= region[3]):
+            continue
         for q in ((px + 1, py), (px - 1, py), (px, py + 1), (px, py - 1)):
             if q not in tag:
                 out[q] = "outline"
             elif group[q] != group[(px, py)] and depth[q] > d + 1.6:
                 out[q] = "outline"
-    pixels = {p: t for p, t in out.items() if 0 <= p[0] < FRAME_W and 0 <= p[1] < FRAME_H}
+    return out
 
-    def screen(p):
-        return (p[0] + ox, GROUND + 1 - (p[2] - oz) - lift)
-    ball = None
-    if info["ball"] is not None:
-        bp = info["ball"]
-        if info["ball_ground"]:
-            ball = (bp[0] + ox, GROUND + 1 - G.BALL_R, -bp[1] / 4.0)
-        else:
-            sx, sy = screen(bp)
-            ball = (sx, sy, max(-1.0, min(1.0, -bp[1] / 4.0)))
-    return pixels, {"ball": ball, "hair_px": info.get("hair_px", {}), "facial_px": info.get("facial_px", {})}
+
+BOOT_TOP = 0.42
+
+
+def _finish(st, boots=False):
+    """Final body tags: wear regions on the skin (sleeves, wristbands, long
+    shorts, tall socks, trousers) and, for boots, the boot over shin and shoe."""
+    out = {}
+    for q, t in st["tag"].items():
+        pr, h = st["src"][q]
+        k = pr.kind
+        base = t
+        if boots and k == "shin" and h["t"] >= BOOT_TOP:
+            lit = v_dot(h["n"], LIGHT) >= -0.12
+            out[q] = "bsb" if h["t"] < BOOT_TOP + 0.08 else ("bs0" if lit else "bs1")
+            continue
+        if boots and k == "shoe":
+            out[q] = "bh0" if h["p"][2] < pr.sole_z else ("bv0" if v_dot(h["n"], LIGHT) >= -0.12 else "bv1")
+            continue
+        if base.startswith("skin"):
+            near = "sn" if pr.right else "sf"
+            if k == "upper":
+                t = G.wear(base, "sa") if h["t"] < 0.5 else G.wear(base, "sb", near)
+            elif k == "fore":
+                t = G.wear(base, "sb", near, "wr") if h["t"] > 0.72 else G.wear(base, "sb", near)
+            elif k == "thigh":
+                t = G.wear(base, "tl")
+            elif k == "shin":
+                t = G.wear(base, "pl", "sh") if h["t"] > 0.18 else G.wear(base, "pl")
+        out[q] = t
+    return out
+
+
+def compose(st, hair=None, facial=None, headwear=None, boots=False, base=None):
+    """Pixels for the frame with optional hair / facial hair / headwear (cached
+    3D overlays, depth-tested against the body) and boots."""
+    if base is None:
+        depth, group = st["depth"], st["group"]
+        tag = _finish(st, boots)
+        out = dict(tag)
+        out.update({q: v for q, v in _outline(depth, tag, group).items() if q not in tag})
+        out.update(_outline(depth, tag, group))
+        base = out
+        if not (hair or facial or headwear):
+            return {p: t for p, t in base.items() if 0 <= p[0] < FRAME_W and 0 <= p[1] < FRAME_H}
+    depth, tag, group = dict(st["depth"]), _finish(st, boots), dict(st["group"])
+    hc = st["info"]["hc"]
+    changed = []
+    for name, facial_, table in ((facial, True, None), (hair, False, None), (headwear, False, "headwear")):
+        if not name:
+            continue
+        spr = hair_sprite(name, st["yaw"], facial_, table)
+        cover = {}
+        for (dx2, dz2), (t, dy) in spr.items():
+            px = int(math.floor(hc[0] + dx2 / 2 + 0.25 + st["ox"]))
+            py = int(math.floor(GROUND + 1 - (hc[2] + dz2 / 2 + 0.25 - st["oz"])))
+            y = hc[1] + dy
+            if (px, py) in cover and cover[(px, py)][1] <= y:
+                continue
+            cover[(px, py)] = (t, y)
+        for q, (t, y) in cover.items():
+            if q not in depth or y < depth[q] - 0.3:
+                depth[q], tag[q], group[q] = y, t, "head"
+                changed.append(q)
+    out = dict(base)
+    if changed:
+        # an overlay only adds its own pixels and the outlines round them;
+        # every other pixel keeps exactly what the plain frame had
+        cset = set(changed)
+        for q in changed:
+            out[q] = tag[q]
+        xs = [q[0] for q in changed]
+        ys = [q[1] for q in changed]
+        region = (min(xs) - 2, min(ys) - 2, max(xs) + 2, max(ys) + 2)
+        for q, v in _outline(depth, tag, group, (region[0] - 1, region[1] - 1, region[2] + 1, region[3] + 1)).items():
+            if q not in cset and (q not in base or base[q] == "outline" or (q in depth and q in tag)):
+                if q in base and base[q] != "outline" and q not in cset:
+                    neighbours = ((q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1))
+                    if not any(n in cset for n in neighbours):
+                        continue                              # only outline next to the overlay itself
+                out[q] = v
+    return {p: t for p, t in out.items() if 0 <= p[0] < FRAME_W and 0 <= p[1] < FRAME_H}
+
+
+def _ball(st):
+    info = st["info"]
+    if info["ball"] is None:
+        return None
+    bp = info["ball"]
+    if info["ball_ground"]:
+        return (bp[0] + st["ox"], GROUND + 1 - G.BALL_R, max(-1.0, min(1.0, -bp[1] / 4.0)))
+    sx, sy = _screen(st, bp)
+    return (sx, sy, max(-1.0, min(1.0, -bp[1] / 4.0)))
+
+
+def render(pose, yaw, look):
+    """Pixels {(x, y): tag} in the 64 x 80 frame (feet on GROUND, jumps
+    raised from standing height like the side view), plus the ball."""
+    st = raster(pose, yaw, look)
+    px = compose(st, look.get("hair"), look.get("facial"), look.get("headwear"), look.get("boots", False))
+    return px, {"ball": _ball(st)}
+
+
+def render_compat(pose, yaw):
+    """The plain frame and an info dict shaped like generate_sprites.render()'s,
+    so build_body() can take 3D frames as they are."""
+    st = raster(pose, yaw)
+    info = st["info"]
+    bald = compose(st)
+    F, R_, tdir, hip = info["F"], info["R"], info["tdir"], info["hip"]
+    b = G.B
+    print_uv, leg_uv = {}, {}
+    for q, (pr, h) in st["src"].items():
+        rel = v_sub(h["p"], hip)
+        if pr.kind == "torso":
+            up = v_dot(rel, tdir)
+            phi = math.atan2(abs(v_dot(rel, R_)), v_dot(rel, F))            # 0 at the chest .. pi at the back
+            print_uv[q] = (up, b["torso_r"] * math.cos(phi))
+        elif pr.kind == "seat":
+            leg_uv[q] = (-v_dot(rel, tdir), v_dot(rel, F))
+        elif pr.kind in ("thigh", "hem"):
+            leg_uv[q] = (h["t"] * b["thigh"] * (0.68 if pr.kind == "hem" else 1.0), v_dot(h["n"], F) * b["thigh_r"])
+        elif pr.kind == "shin":
+            leg_uv[q] = (b["thigh"] + h["t"] * b["shin"], v_dot(h["n"], F) * b["shin_r"])
+    hc = info["hc"]
+    neck = v_sub(hc, comb((info["U"], HEAD_UP), (F, HEAD_FWD)))
+    nx, ny = _screen(st, neck)
+    head_origin = (int(round(nx)) - G.HEAD_ANCHOR[0], int(round(ny)) - G.HEAD_ANCHOR[1])
+    legs = [q[1] for q, (pr, h) in st["src"].items() if pr.group.startswith("leg")]
+    ball = _ball(st)
+    out = {
+        "hip": _screen(st, hip),
+        "near_hand": _screen(st, info["hand_r"]),
+        "far_hand": _screen(st, info["hand_l"]),
+        "ball": [ball[0], ball[1]] if ball else None,
+        "ball_depth": round(ball[2], 2) if ball else None,
+        "lift": max(0, GROUND - max(legs)) if legs else 0,
+        "clipped": any(not (0 <= q[0] < FRAME_W and 0 <= q[1] < FRAME_H) for q in st["tag"]),
+        "head_origin": head_origin,
+        "print_uv": print_uv, "leg_print_uv": leg_uv,
+        "peel_flaps": {}, "car_extras": {}, "dog_extras": {},          # costume extras: side view only for now
+        "restyle": lambda style, fac, hw=None: compose(st, style, fac, hw, base=bald),
+        "booted": lambda: compose(st, boots=True),
+    }
+    return bald, out
 
 
 def mirror(pixels, ball):
