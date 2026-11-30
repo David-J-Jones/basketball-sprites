@@ -4577,7 +4577,9 @@ def build_body(body):
     """Everything for one body (runs in a worker process). Returns the cut
     pieces and per-frame references to them."""
     use_body(body)
+    import sys as _sys
     import render3d as R3                             # every frame comes from the 3D renderer
+    R3.G = _sys.modules[__name__]                     # this module, as run (its use_body() picked the build)
     stand_grid, stand = R3.render_compat(STAND_POSE, 0)
     standing = (FRAME_H - min(y for _, y in stand_grid)) * SCALE
     pieces = {}
