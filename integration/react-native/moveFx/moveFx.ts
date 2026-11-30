@@ -256,7 +256,7 @@ export class MoveFxEmitter {
         const [bx, by] = s.ball ?? [s.x + dir * 10 * s.scale, s.y - 6 * s.scale];
         this.spawn('cross_swoosh', bx, by, s.flip, s.scale);
       }
-      if (s.anim.startsWith('dunk_') && f === ANIMS[s.anim]?.events.dunk) {
+      if (ANIMS[s.anim]?.events.dunk !== undefined && f === ANIMS[s.anim]?.events.dunk) {
         // the splash: on the rim if we know where it is, else at the dunking hand
         const [rx, ry] = s.rim ?? s.ball ?? [s.x + dir * 8 * s.scale, s.y - 58 * s.scale];
         this.spawn('dunk_splash', rx, ry, s.flip, s.scale);

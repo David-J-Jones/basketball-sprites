@@ -177,6 +177,21 @@ describe('dunk splash', () => {
     }
   });
 
+  it('splashes on the post dunks too', () => {
+    for (const dunk of ['post_standing_dunk', 'post_spin_reverse_dunk'] as AnimName[]) {
+      const fx = new MoveFxEmitter();
+      const a = new PlayerAnimator('right');
+      a.play(dunk);
+      let splashed = false;
+      for (let t = 0; t < 1.5; t += DT) {
+        const o = a.update(DT, { vx: 0 });
+        splashed = fx.update(DT, { x: 0, y: 0, anim: o.anim, frame: o.frame, flip: o.flip, speed: 0, scale: 2 })
+          .some((e) => e.fx === 'dunk_splash') || splashed;
+      }
+      expect(splashed).toBe(true);
+    }
+  });
+
   it('never splashes on a layup', () => {
     const fx = new MoveFxEmitter();
     const a = new PlayerAnimator('right');

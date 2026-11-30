@@ -3920,4 +3920,10 @@ export const PAGES: ImageSourcePropType[] = [
   require('./atlas/page3911.png'),
   require('./atlas/page3912.png'),
   require('./atlas/page3913.png'),
+  require('./atlas/page3914.png'),
+  require('./atlas/page3915.png'),
+  require('./atlas/page3916.png'),
+  require('./atlas/page3917.png'),
+  require('./atlas/page3918.png'),
+  require('./atlas/page3919.png'),
 ];

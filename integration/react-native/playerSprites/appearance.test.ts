@@ -159,6 +159,21 @@ describe('sprite data', () => {
     }
   });
 
+  it('has five flashy post moves, each with its moments and its own effects', () => {
+    const ev = (n: string) => SPRITES.anims[n as AnimName].events;
+    expect(ev('post_shimmy_fade').flipAt).toBeLessThan(ev('post_shimmy_fade').release);
+    expect(ev('post_jump_hook').takeoff).toBeLessThan(ev('post_jump_hook').release);
+    expect(ev('post_standing_dunk').takeoff).toBeLessThan(ev('post_standing_dunk').dunk);
+    expect(ev('post_reverse_layup').fake).toBeLessThan(ev('post_reverse_layup').release);
+    expect(ev('post_spin_reverse_dunk').spin).toBeLessThan(ev('post_spin_reverse_dunk').dunk);
+    for (const n of ['post_shimmy_fade', 'post_jump_hook', 'post_standing_dunk', 'post_reverse_layup',
+      'post_spin_reverse_dunk']) {
+      expect(SPRITES.anims[n as AnimName].group).toBe('dribble_moves');   // loaded with the other flashy moves
+      const frames = framesOf('h4-average', n as AnimName);
+      expect(frames.some((f) => f.fx && (f.fx[0] || f.fx[1]))).toBe(true);     // the slash / trails are drawn
+    }
+  });
+
   it('marks the dunk moments', () => {
     expect(SPRITES.anims.dunk_basic.events.dunk).toBeDefined();
     expect(SPRITES.anims.dunk_athletic.events.dunk).toBeDefined();
