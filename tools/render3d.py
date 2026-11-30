@@ -378,27 +378,29 @@ def build(pose, yaw, look):
         prims.append(Sphere(v_add(hc, comb((R, s * (hr - 0.3)), (F, -0.6), (U, -0.4))), 1.2,
                             lambda hit: shade_tag(hit["n"], "skin1", "skin2"), "head"))  # ears
 
-    # ---- the ball
-    ball = None
-    spec = pose.get("ball")
-    if spec and spec[0] != "lerp":
-        kind, a_, b_ = spec[:3]
-        dep = spec[3] if len(spec) > 3 else G.BALL_DEPTH[kind]
+    # ---- the ball: one spec, or a blend of two for in-between frames
+    def ball_part(sp):
+        kind, a_, b_ = sp[:3]
+        dep = sp[3] if len(sp) > 3 else G.BALL_DEPTH[kind]
         if kind == "near":
-            ball = v_add(hand_r, comb((F, a_), (U, -b_)))
-        elif kind == "far":
-            ball = v_add(hand_l, comb((F, a_), (U, -b_)))
-        elif kind == "between":
-            ball = v_add(v_mul(v_add(hand_r, hand_l), 0.5), comb((F, a_), (U, -b_)))
-        elif kind == "hip":
-            ball = v_add(hip, comb((F, a_), (U, -b_), (R, dep * 4.0)))
+            return v_add(hand_r, comb((F, a_), (U, -b_))), False, dep
+        if kind == "far":
+            return v_add(hand_l, comb((F, a_), (U, -b_))), False, dep
+        if kind == "between":
+            return v_add(v_mul(v_add(hand_r, hand_l), 0.5), comb((F, a_), (U, -b_))), False, dep
+        if kind == "hip":
+            return v_add(hip, comb((F, a_), (U, -b_), (R, dep * 4.0))), False, dep
+        return comb((F, a_), (R, dep * 4.0)), True, dep             # on the floor: height set once placed
+    spec = pose.get("ball")
+    parts = []
+    if spec:
+        if spec[0] == "lerp":
+            _, sa, sb, t = spec
+            parts = [ball_part(sa) + (1 - t,), ball_part(sb) + (t,)]
         else:
-            ball = comb((F, a_), (R, dep * 4.0), (U, -100.0))     # on the floor; z fixed after placement
-    side_depth = None
-    if spec and spec[0] != "lerp":
-        side_depth = spec[3] if len(spec) > 3 else G.BALL_DEPTH[spec[0]]
-    return prims, {"side_depth": side_depth, "hc": hc, "F": F, "R": R, "U": U, "tdir": tdir, "hip": hip, "hand_r": hand_r, "hand_l": hand_l, "ankles": (ank_r, ank_l), "ball": ball,
-                   "ball_ground": bool(spec and spec[0] == "ground")}
+            parts = [ball_part(spec) + (1.0,)]
+    return prims, {"ball_parts": parts, "hc": hc, "F": F, "R": R, "U": U, "tdir": tdir, "hip": hip, "hand_r": hand_r, "hand_l": hand_l, "ankles": (ank_r, ank_l), "ball": None,
+                   "ball_ground": False}
 
 
 _STAND = {}
@@ -432,10 +434,18 @@ def raster(pose, yaw, look=None):
     info["hc"] = (info["hc"][0], info["hc"][1], info["hc"][2] - bob)
     for k in ("hand_r", "hand_l"):
         info[k] = (info[k][0], info[k][1], info[k][2] - bob)
-    if info["ball"] is not None and not info["ball_ground"]:
-        bz = info["ball"]
-        info["ball"] = (bz[0], bz[1], bz[2] - bob)
     ox, oz = G.HIP_X, lowest
+    parts = info.get("ball_parts") or []
+    if parts:
+        pts, w_sum, dep = (0.0, 0.0, 0.0), 0.0, 0.0
+        for pt, ground, d, w in parts:
+            pt = (pt[0], pt[1], oz + G.BALL_R) if ground else (pt[0], pt[1], pt[2] - bob)
+            pts = v_add(pts, v_mul(pt, w))
+            dep += d * w
+            w_sum += w
+        info["ball"] = v_mul(pts, 1.0 / w_sum)
+        info["side_depth"] = dep / w_sum
+        info["ball_ground"] = all(g for _, g, _, _ in parts)
     depth, tag, group, src = {}, {}, {}, {}
     for pr in prims:                                          # only scan each primitive's own box
         x0 = max(0, int(math.floor(pr.box[0] + ox)))
@@ -572,7 +582,7 @@ def _ball_depth(st):
     if d is None:
         return 0.0
     F, R_ = info["F"], info["R"]
-    fwd = v_dot(v_sub(info["ball"], info["hip"]), F) if not info["ball_ground"] else 1.0
+    fwd = v_dot(v_sub(info["ball"], info["hip"]), F)
     toward = d * (-R_[1]) + (1.0 if fwd >= 0 else -1.0) * (-F[1])
     return round(max(-1.0, min(1.0, toward)), 2)
 
@@ -583,8 +593,6 @@ def _ball(st):
         return None
     bp = info["ball"]
     dep = _ball_depth(st)
-    if info["ball_ground"]:
-        return (bp[0] + st["ox"], GROUND + 1 - G.BALL_R, dep)
     sx, sy = _screen(st, bp)
     return (sx, sy, dep)
 
