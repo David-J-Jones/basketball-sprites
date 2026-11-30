@@ -124,7 +124,20 @@ const LOCOMOTION = new Set<string>([
 const isLocomotion = (a: AnimName) => LOCOMOTION.has(a) || /^(run_(upright|power|bounce|glide|loose)|dribble(_run)?(_(low|high|rhythm|protect))?(_far)?)$/.test(a);
 
 /** Moves out of a post-up; playing one ends the post_up hold. */
-export const POST_MOVES: AnimName[] = ['post_hook', 'post_fadeaway', 'post_fade_one_leg', 'spin_move'];
+export const POST_MOVES: AnimName[] = ['post_hook', 'post_fadeaway', 'post_fade_one_leg', 'spin_move',
+  'post_shimmy_fade', 'post_jump_hook', 'post_standing_dunk', 'post_reverse_layup', 'post_spin_reverse_dunk'];
+
+/**
+ * The flashy post moves (colored slash, after-images, swirl, dunk splash),
+ * with names for a move list or a post-move button.
+ */
+export const FLASHY_POST_MOVES: { id: AnimName; label: string; color: string }[] = [
+  { id: 'post_shimmy_fade', label: 'Shimmy fade', color: 'purple' },
+  { id: 'post_jump_hook', label: 'Jump hook', color: 'blue' },
+  { id: 'post_standing_dunk', label: 'Standing dunk', color: 'red' },
+  { id: 'post_reverse_layup', label: 'Up-and-under reverse', color: 'green' },
+  { id: 'post_spin_reverse_dunk', label: 'Spin reverse dunk', color: 'yellow' },
+];
 
 export function opposite(face: Facing): Facing {
   return face === 'right' ? 'left' : 'right';

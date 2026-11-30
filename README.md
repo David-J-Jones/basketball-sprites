@@ -632,6 +632,17 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   defenderAnimator.play(defender, towardBall);
   if (handler) handlerAnimator.play(handler);   // at defender's events.poke
   ```
+- **Flashy post moves:** five more post moves with the dribble-button moves' effects, each in its own color (`FLASHY_POST_MOVES` has labels for a move list). `play()` any of them from a post-up like the others:
+
+  | Move | Color | What happens | Events |
+  |---|---|---|---|
+  | `post_shimmy_fade` | purple | Shoulder shimmy, shimmy, a 3D pivot to the rim, then a fadeaway with the trail streaming out in front | `fake: 1`, `flipAt: 5`, `rise: 7`, `release: 9` |
+  | `post_jump_hook` | blue | Big step across, knee drive, the ball sweeping overhead in a blue slash, flicked over the shoulder | `takeoff: 3`, `release: 5` |
+  | `post_standing_dunk` | red | Drop step, pivot to the rim, two-foot crouch, explode into a two-hand power dunk and hang | `flipAt: 3`, `takeoff: 5`, `dunk: 7`, `hangStart/End: 8` |
+  | `post_reverse_layup` | green | Up-and-under: pump fake, duck under, step through and flip a reverse layup back over the head | `fake: 1`, `takeoff: 4`, `release: 6` |
+  | `post_spin_reverse_dunk` | yellow | A full 360 baseline spin in 3D with the swirl, then up with his back to the rim for a reverse dunk | `spin: 2`, `takeoff: 6`, `dunk: 8`, `hangStart/End: 9` |
+
+  The turnarounds pivot in 3D (`turn`) and flip the sprite at `flipAt`, so there's no pop. The dunks fire the dunk splash on their `dunk` frame, and every jump lands with a dust puff (`MoveFxEmitter` does both on its own). They live in their own `post_flash` page group.
 - **Guarding:** pass `onBall: true` in the animator input for the defender on the ball handler. When he is defending and not moving he plays `guard_on_ball` (a low, active stance with hand jabs) instead of `defense_stance`.
 - **Faces changed:** new hair and beard options were added to the seeded face generator, so an existing player id may now get a different headshot (and matching sprite) than before this update.
 - **Dunks and the rim:** position the jump so `nearHand`/`farHand` at the `dunk` frame land on the rim. For `dunk_hang`, loop frames `hangStart`–`hangEnd` while he hangs, then play the rest.

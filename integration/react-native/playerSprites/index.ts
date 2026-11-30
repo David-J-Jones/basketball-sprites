@@ -12,7 +12,7 @@ export {
   CROSSOVER_STYLES, dribbleMoveAnim, burstDirection, DRIBBLE_BUTTON_MOVES, DRIBBLE_MOVE_COLORS, defenderReaction,
 } from './moves';
 export type { BallHand, HandSwitchMove, DribbleButtonMove, BeatenLevel } from './moves';
-export { PlayerAnimator, DEFAULT_ANIMATOR_OPTIONS, POST_MOVES, opposite } from './animController';
+export { PlayerAnimator, DEFAULT_ANIMATOR_OPTIONS, POST_MOVES, FLASHY_POST_MOVES, opposite } from './animController';
 export type { Facing, AnimatorInput, AnimatorOutput, AnimatorOptions } from './animController';
 export { SPRITES } from './spriteData';
 export { frameData, framesOf, headOverlay, loadBody, SPRITE_DATA } from './frames';

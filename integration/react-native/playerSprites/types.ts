@@ -25,6 +25,7 @@ export type AnimName =
   | 'defense_stance' | 'defense_slide' | 'defense_hands_up' | 'guard_on_ball'
   | 'celebrate' | 'point_up' | 'frustrated'
   | 'post_up' | 'post_hook' | 'post_fadeaway' | 'post_fade_one_leg' | 'spin_move'
+  | 'post_shimmy_fade' | 'post_jump_hook' | 'post_standing_dunk' | 'post_reverse_layup' | 'post_spin_reverse_dunk'
   | 'run_glide' | 'run_loose'
   | `dribble_${StyledDribble}` | `dribble_${StyledDribble}_far`
   | `dribble_run_${StyledDribble}` | `dribble_run_${StyledDribble}_far`

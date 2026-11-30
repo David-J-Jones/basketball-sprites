@@ -3237,6 +3237,138 @@ def spin_move_frames():
     ]
 
 
+# ---------------------------------------------------------------- flashy post moves
+# Five post moves with the dribble-button moves' effects (move_fx: the ball's
+# colored slash, after-images and speed lines on take-off, the swirl round a
+# spin), each in its own color. Turnarounds pivot in 3D with `turn` and flip
+# the sprite at flipAt, so there's no pop; the dunks fire the dunk splash
+# (their `dunk` event) and every jump lands with a dust puff.
+
+def post_shimmy_fade_frames():
+    """Shoulder shimmy, shimmy, then a 3D pivot to face the basket (flipAt)
+    and a fadeaway drifting back, trail streaming out in front (purple)."""
+    square = dict(near_leg=(6, -6, 0), far_leg=(2, -8, 0), near_arm=(44, 132), far_arm=(40, 128))
+    base = shoot_frames()
+    frames = [
+        P(**POST_LEGS, **CHIN, lean=14, bob=2, ball=("near", 2.5, -1.5)),                        # 0 chin it
+        P(**POST_LEGS, near_arm=(50, 140), far_arm=(46, 132), lean=8, bob=1, head_dx=1, turn=28,
+          ball=("near", 2.5, -1.5)),                                                             # 1 shimmy one way
+        P(**POST_LEGS, near_arm=(48, 138), far_arm=(44, 130), lean=8, bob=2, head_dx=-1, turn=-28,
+          ball=("near", 2.5, -1.5)),                                                             # 2 and the other
+        P(**POST_LEGS, near_arm=(50, 140), far_arm=(46, 132), lean=8, bob=1, head_dx=1, turn=22,
+          ball=("near", 2.5, -1.5)),                                                             # 3 one more
+        P((24, -10, 0), (-14, -28, 10), (40, 145), (46, 136), lean=6, bob=2, dx=-1, turn=-80,
+          ball=("between", 0.0, -1.5, 0)),                                                       # 4 pivoting round
+        P(**square, lean=2, bob=2, dx=1, turn=60, ball=("between", 0.0, -1.5, 0)),             # 5 flipAt: facing the rim
+        dict(base[1], dx=0),                                                                     # 6 dip
+    ]
+    for i, (lean, dx) in enumerate(zip((-12, -20, -26, -22, -12, -2), (-1, -2, -4, -5, -6, -6))):
+        p = dict(base[2 + i], lean=lean, dx=dx)
+        if i in (0, 1):
+            p["fx_burst"] = -1                       # fading back: the trail streams out in front
+        if i in (2, 3):
+            p["near_leg"] = (46, 26, 0)
+        if i == 4:
+            p["near_leg"], p["far_leg"] = (26, 10, 10), (14, 2, 15)
+        frames.append(p)
+    return frames                                    # rise 7, release 9
+
+
+def post_jump_hook_frames():
+    """Jump hook: a big step across toward the rim, knee drive, the ball
+    sweeping up over the head in a blue slash, flicked over the shoulder."""
+    return [
+        P(**POST_LEGS, **CHIN, lean=14, bob=2, ball=("near", 2.5, -1.5)),                        # 0 gather
+        P((40, -4, 0), (-44, -46, 12), (30, 120), (-20, 20), lean=4, bob=1, dx=-3, turn=-30,
+          ball=("near", 2.0, -2.0)),                                                             # 1 step across
+        P((70, -10, 10), (-14, -24, 30), (110, 170), (-50, -30), lean=-6, dx=-4, lift=4, turn=-40,
+          ball=("near", 1.0, -4.0), fx_burst=-1),                                                # 2 plant, knee up
+        P((86, 0, 10), (-6, -24, 35), (170, 190), (-70, -50), lean=-12, dx=-5, lift=10, turn=-40,
+          ball=("near", 0.0, -4.5), arms_behind_head=True, fx_burst=-1),                         # 3 take-off, arm up
+        P((82, -4, 10), (-4, -24, 35), (200, 212), (-72, -52), lean=-16, dx=-5, lift=12, turn=-30,
+          ball=("near", -2.0, -4.0)),                                                            # 4 over the top
+        P((62, -12, 10), (-4, -20, 30), (216, 238), (-60, -40), lean=-14, dx=-5, lift=10, turn=-15),  # 5 release
+        P((30, -10, 15), (0, -14, 20), (176, 200), (-30, -10), lean=-6, dx=-5, lift=4,
+          arms_behind_head=True),                                                                # 6 dropping
+        P((34, -10, 0), (-20, -26, 8), (40, 80), (10, 40), lean=8, dx=-5),                       # 7 land
+    ]
+
+
+def post_standing_dunk_frames():
+    """Drop step, pivot to the rim (flipAt), crouch on two feet and explode
+    into a two-hand power dunk, then hang on it (red)."""
+    square = dict(near_leg=(10, -10, 0), far_leg=(4, -12, 0))
+    return [
+        P(**POST_LEGS, **CHIN, lean=14, bob=2, ball=("near", 2.5, -1.5)),                        # 0 chin it
+        P((40, -6, 0), (-30, -40, 14), (40, 145), (46, 136), lean=10, bob=2, dx=-2, turn=-55,
+          ball=("between", 0.0, -1.5, 0)),                                                       # 1 drop step
+        P(**square, near_arm=(40, 140), far_arm=(46, 134), lean=4, bob=2, dx=-2, turn=-125,
+          ball=("between", 0.0, -1.5, 0)),                                                       # 2 pivoting
+        P(**square, near_arm=(40, 140), far_arm=(46, 134), lean=8, bob=3, dx=2, turn=45,
+          ball=("between", 0.0, -1.0, 0)),                                                       # 3 flipAt: facing the rim
+        P((60, -30, 0), (54, -34, 0), (20, 120), (26, 118), lean=18, bob=4, dx=2,
+          ball=("between", 0.0, 0.5, 0.3)),                                                      # 4 two-foot crouch
+        P((10, -4, 35), (0, -10, 40), (150, 170), (145, 165), lean=6, lift=8, dx=3,
+          ball=("between", 0.0, -3.0, 0), fx_burst=1),                                           # 5 explode up
+        P((20, -12, 25), (8, -20, 30), (190, 200), (196, 204), lean=-4, lift=16, dx=4,
+          ball=("between", -1.0, -2.5, 0), fx_burst=1),                                          # 6 cocked at the peak
+        P((40, -30, 20), (28, -40, 25), (132, 112), (126, 106), lean=12, lift=15, dx=5,
+          ball=("between", 2.0, -1.0)),                                                          # 7 dunk
+        P((50, -40, 25), (38, -50, 30), (160, 150), (156, 146), lean=10, lift=13, dx=5),        # 8 hanging on
+        P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=20, dx=5),                        # 9 land
+    ]
+
+
+def post_reverse_layup_frames():
+    """Up-and-under: pump fake high, duck under the defender, step through
+    under the rim and flip a reverse layup back over the head (green)."""
+    return [
+        P(**POST_LEGS, **CHIN, lean=14, bob=2, ball=("near", 2.5, -1.5)),                        # 0 chin it
+        P((10, -4, 0), (-6, -8, 4), (150, 170), (146, 166), lean=-2, turn=-40,
+          ball=("between", 0.0, -3.0, 0)),                                                       # 1 pump fake
+        P((50, -10, 0), (-30, -50, 20), (30, 130), (36, 126), lean=24, bob=3, dx=-2, turn=-80,
+          ball=("between", 0.0, -1.0, 0)),                                                       # 2 duck under
+        P((60, -6, 0), (-40, -60, 24), (40, 120), (30, 110), lean=20, bob=2, dx=-4, turn=-40,
+          ball=("near", 2.0, -1.5), fx_burst=-1),                                                # 3 step through
+        P((84, 0, 10), (-6, -24, 35), (172, 196), (-50, -30), lean=-10, dx=-5, lift=8,
+          ball=("near", 0.0, -4.5), arms_behind_head=True, fx_burst=-1),                         # 4 take-off, back to the rim
+        P((80, -4, 10), (-4, -24, 35), (206, 220), (-60, -40), lean=-14, dx=-6, lift=11,
+          ball=("near", -2.5, -3.5)),                                                            # 5 up and back over the head
+        P((60, -12, 10), (-4, -20, 30), (222, 240), (-50, -30), lean=-12, dx=-6, lift=9),       # 6 release off the glass
+        P((30, -10, 15), (0, -14, 20), (170, 190), (-20, 0), lean=-4, dx=-6, lift=3),           # 7 dropping
+        P((34, -10, 0), (-20, -26, 8), (40, 80), (10, 40), lean=8, dx=-6),                       # 8 land
+    ]
+
+
+def post_spin_reverse_dunk_frames():
+    """Baseline spin (a full 360 in 3D, the swirl round him), then up with
+    his back to the rim and a reverse dunk hammered back over his head."""
+    tuck = dict(near_arm=(30, 110), far_arm=(40, 120))
+    return [
+        post_up_frames()[0],                                                                     # 0 backing down
+        P((34, -6, 0), (-20, -36, 12), (26, 40), (-30, 10), lean=20, bob=2, dx=-1,
+          ball=("hip", 8, 6, 1), fx_swirl=1),                                                    # 1 plant
+        P((20, -14, 0), (-10, -22, 6), **tuck, lean=6, bob=2, dx=-2, ball=("hip", 5, 5, 1), turn=-90, fx_swirl=2),
+        P((20, -16, 0), (-14, -26, 8), (60, 100), (-20, 20), lean=10, bob=2, dx=-3, ball=("hip", 7, 6, 1),
+          turn=-180, fx_swirl=3),
+        P((14, -12, 0), (-8, -18, 4), **tuck, lean=6, bob=2, dx=-4, ball=("hip", 5, 5, 1), turn=-270, fx_swirl=4),
+        P((60, -30, 0), (54, -34, 0), (20, 120), (26, 118), lean=18, bob=4, dx=-5,
+          ball=("between", 0.0, 0.5, 0.3), turn=-345, fx_swirl=5),                               # 5 gather, two feet
+        P((10, -4, 35), (0, -10, 40), (150, 170), (145, 165), lean=-6, lift=8, dx=-6,
+          ball=("between", 0.0, -3.0, 0), fx_burst=-1),                                          # 6 up, back to the rim
+        P((60, -40, 20), (48, -50, 25), (215, 200), (222, 205), lean=-14, lift=16, dx=-7,
+          ball=("between", -2.0, -2.0, 0), fx_burst=-1),                                         # 7 arched, ball behind the head
+        P((50, -40, 25), (38, -50, 30), (238, 228), (234, 224), lean=-12, lift=15, dx=-8,
+          ball=("between", -3.0, -1.0, 0)),                                                      # 8 reverse slam
+        P((50, -40, 25), (38, -50, 30), (220, 210), (216, 206), lean=-8, lift=12, dx=-8),       # 9 hanging
+        P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=10, dx=-8),                       # 10 land
+    ]
+
+
+POST_FLASH = {"post_shimmy_fade": "purple", "post_jump_hook": "blue", "post_standing_dunk": "red",
+              "post_reverse_layup": "green", "post_spin_reverse_dunk": "yellow"}
+
+
 # ---------------------------------------------------------------- signature styles
 # Selectable per player (see animStyles.ts). Every style keeps the frame
 # count and event frames of its classic version, so the game logic is the
@@ -3855,7 +3987,9 @@ def move_spin_far_frames():
 MOVE_ANIMS = ("move_cross_up", "move_cross_down", "move_double_cross", "move_double_cross_far",
               "move_hesi_burst", "move_hesi_burst_far", "move_stepback", "move_stepback_far",
               "move_hesi_cross_up", "move_hesi_cross_down", "move_legs_triple_up", "move_legs_triple_down",
-              "move_behind_back_up", "move_behind_back_down", "move_spin", "move_spin_far")
+              "move_behind_back_up", "move_behind_back_down", "move_spin", "move_spin_far",
+              "post_shimmy_fade", "post_jump_hook", "post_standing_dunk", "post_reverse_layup",
+              "post_spin_reverse_dunk")
 FX_SPILL = 40                    # art px the take-off trail may reach past the frame edge
 SLASH = {"core": (255, 252, 214), "hot": (255, 226, 70), "mid": (255, 196, 30), "edge": (255, 132, 20)}
 # each move's effect color: slash ramp (core -> edge), after-images, speed lines
@@ -3873,7 +4007,7 @@ FX_PALETTES = {
 MOVE_COLORS = {"move_hesi_cross_up": "blue", "move_hesi_cross_down": "blue",
                "move_legs_triple_up": "red", "move_legs_triple_down": "red",
                "move_behind_back_up": "purple", "move_behind_back_down": "purple",
-               "move_spin": "green", "move_spin_far": "green"}
+               "move_spin": "green", "move_spin_far": "green", **POST_FLASH}
 
 
 def _ball_screen(info):
@@ -4212,6 +4346,8 @@ ANIM_GROUP = {
     "celebrate": "extras", "point_up": "extras", "frustrated": "extras",
     "post_up": "post", "post_hook": "post", "post_fadeaway": "post", "post_fade_one_leg": "post",
     "spin_move": "post",
+    "post_shimmy_fade": "post_flash", "post_jump_hook": "post_flash", "post_standing_dunk": "post_flash",
+    "post_reverse_layup": "post_flash", "post_spin_reverse_dunk": "post_flash",
 }
 for _n in ("crossover_up", "crossover_down", "crossover_quick_up", "crossover_quick_down", "crossover_wide_up",
            "crossover_wide_down", "crossover_double_up", "crossover_double_down", "crossover_hesi_up",
@@ -4315,6 +4451,13 @@ ANIMS = [
     ("post_fadeaway", post_fadeaway_frames, 12, False, {"flipAt": 3, "rise": 5, "release": 7}),
     ("post_fade_one_leg", post_fade_one_leg_frames, 12, False, {"gather": 0, "rise": 2, "release": 4}),
     ("spin_move", spin_move_frames, 14, False, {"flipAt": 4, "bounce": 5}),
+    ("post_shimmy_fade", post_shimmy_fade_frames, 12, False, {"fake": 1, "flipAt": 5, "rise": 7, "release": 9}),
+    ("post_jump_hook", post_jump_hook_frames, 12, False, {"gather": 0, "takeoff": 3, "release": 5}),
+    ("post_standing_dunk", post_standing_dunk_frames, 12, False,
+     {"flipAt": 3, "gather": 4, "takeoff": 5, "dunk": 7, "hangStart": 8, "hangEnd": 8}),
+    ("post_reverse_layup", post_reverse_layup_frames, 12, False, {"fake": 1, "takeoff": 4, "release": 6}),
+    ("post_spin_reverse_dunk", post_spin_reverse_dunk_frames, 14, False,
+     {"plant": 1, "spin": 2, "takeoff": 6, "dunk": 8, "hangStart": 9, "hangEnd": 9}),
     ("walk", walk_frames, 12, True, {}),
     ("walk_dribble", walk_dribble_frames, round(RUN_FRAMES / 1.05, 2), True, {"bounce": 2, "bounce2": 6, "bounce3": 10}),
     ("walk_dribble_far", walk_dribble_far_frames, round(RUN_FRAMES / 1.05, 2), True,
