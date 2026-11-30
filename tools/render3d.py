@@ -206,7 +206,9 @@ def build(pose, yaw, look):
     tdir = v_norm(comb((F, math.sin(math.radians(lean))), (U, math.cos(math.radians(lean)))))
     hip = comb((F, pose.get("dx", 0)), (U, 0.0))
     hip_w = 2.1 * b["hip_r"] / 4.5
-    sh_w = 3.7 * b["torso_r"] / 4.7
+    torso_d = b["torso_r"] * 0.82                     # half the chest's depth, front to back
+    torso_lat = 0.9 * b["torso_r"] / 4.7              # how far apart the torso's two halves sit
+    sh_w = torso_lat + torso_d + b["arm_r"] * 0.45    # shoulders just outside the chest, so the arms show
     sh_up = b["shoulder"] + pose.get("shrug", 0)
     shoulder_c = v_add(hip, v_mul(tdir, sh_up))
     neck = v_add(hip, v_mul(tdir, b["neck"]))
@@ -289,8 +291,8 @@ def build(pose, yaw, look):
         if num and fwd_ > b["torso_r"] * 0.6 and number_pixel(num, -across * 1.6, up * 1.6, (sh_up - 3.4) * 1.6):
             return "trim1"                                    # a smaller one on the front
         return shade_tag(hit["n"], "jersey0", "jersey1")
-    torso_r = b["torso_r"] * 0.82
-    lat = sh_w - torso_r * 0.55
+    torso_r = torso_d
+    lat = torso_lat
     for s in (1, -1):
         lo = v_add(hip, v_add(v_mul(tdir, 2.0), v_mul(R, s * lat * 0.85)))
         hi = v_add(hip, v_add(v_mul(tdir, sh_up - 1.0), v_mul(R, s * lat)))
@@ -326,7 +328,7 @@ def build(pose, yaw, look):
         hand = v_add(elbow, v_mul(limb_dir(F, U, spec[1]), b["fore"] * reach))
         sk = ("skin0", "skin1", "skin2") if near else ("skin1", "skin2", "skin2")
         g = "armR" if right else "armL"
-        prims.append(Sphere(s, 2.0, lambda hit: shade_tag(hit["n"], "jersey0", "jersey1"), "body"))
+        prims.append(Sphere(s, 1.55, lambda hit: shade_tag(hit["n"], "jersey0", "jersey1"), "body"))
         mark("shoulder", right)
         prims.append(Capsule(s, elbow, b["arm_r"], b["arm_r"] * 0.95,
                              lambda hit: shade_tag(hit["n"], sk[0], sk[1], sk[2]), g))
@@ -392,7 +394,10 @@ def build(pose, yaw, look):
             ball = v_add(hip, comb((F, a_), (U, -b_), (R, dep * 4.0)))
         else:
             ball = comb((F, a_), (R, dep * 4.0), (U, -100.0))     # on the floor; z fixed after placement
-    return prims, {"hc": hc, "F": F, "R": R, "U": U, "tdir": tdir, "hip": hip, "hand_r": hand_r, "hand_l": hand_l, "ankles": (ank_r, ank_l), "ball": ball,
+    side_depth = None
+    if spec and spec[0] != "lerp":
+        side_depth = spec[3] if len(spec) > 3 else G.BALL_DEPTH[spec[0]]
+    return prims, {"side_depth": side_depth, "hc": hc, "F": F, "R": R, "U": U, "tdir": tdir, "hip": hip, "hand_r": hand_r, "hand_l": hand_l, "ankles": (ank_r, ank_l), "ball": ball,
                    "ball_ground": bool(spec and spec[0] == "ground")}
 
 
@@ -495,7 +500,7 @@ def _finish(st, boots=False):
         if base.startswith("skin"):
             near = "sn" if pr.right else "sf"
             if k == "upper":
-                t = G.wear(base, "sa") if h["t"] < 0.5 else G.wear(base, "sb", near)
+                t = G.wear(base, "sa") if h["t"] < 0.55 else G.wear(base, "sb", near)
             elif k == "fore":
                 t = G.wear(base, "sb", near, "wr") if h["t"] > 0.72 else G.wear(base, "sb", near)
             elif k == "thigh":
@@ -557,15 +562,31 @@ def compose(st, hair=None, facial=None, headwear=None, boots=False, base=None):
     return {p: t for p, t in out.items() if 0 <= p[0] < FRAME_W and 0 <= p[1] < FRAME_H}
 
 
+def _ball_depth(st):
+    """ballDepth as the side view means it (+1 near the camera, in front of the
+    body; -1 far side, behind it), turned with the player: the pose's own
+    near / far side depth weighed by how much the player's right faces the
+    camera, plus in front of / behind the body by how much he faces it."""
+    info = st["info"]
+    d = info.get("side_depth")
+    if d is None:
+        return 0.0
+    F, R_ = info["F"], info["R"]
+    fwd = v_dot(v_sub(info["ball"], info["hip"]), F) if not info["ball_ground"] else 1.0
+    toward = d * (-R_[1]) + (1.0 if fwd >= 0 else -1.0) * (-F[1])
+    return round(max(-1.0, min(1.0, toward)), 2)
+
+
 def _ball(st):
     info = st["info"]
     if info["ball"] is None:
         return None
     bp = info["ball"]
+    dep = _ball_depth(st)
     if info["ball_ground"]:
-        return (bp[0] + st["ox"], GROUND + 1 - G.BALL_R, max(-1.0, min(1.0, -bp[1] / 4.0)))
+        return (bp[0] + st["ox"], GROUND + 1 - G.BALL_R, dep)
     sx, sy = _screen(st, bp)
-    return (sx, sy, max(-1.0, min(1.0, -bp[1] / 4.0)))
+    return (sx, sy, dep)
 
 
 def render(pose, yaw, look):
@@ -597,6 +618,13 @@ def render_compat(pose, yaw):
             leg_uv[q] = (h["t"] * b["thigh"] * (0.68 if pr.kind == "hem" else 1.0), v_dot(h["n"], F) * b["thigh_r"])
         elif pr.kind == "shin":
             leg_uv[q] = (b["thigh"] + h["t"] * b["shin"], v_dot(h["n"], F) * b["shin_r"])
+    # the hot dog suit's bun pants: the legs and seat in toasted bun colors
+    dog_legs = {}
+    for q, (pr, h) in st["src"].items():
+        if pr.kind in ("seat", "thigh", "hem", "shin"):
+            lt = v_dot(h["n"], LIGHT)
+            key = "crust_hi" if lt > 0.45 else ("crust" if lt > -0.2 else "crust_dk")
+            dog_legs[q] = G.HOT_DOG[key] + (255,)
     hc = info["hc"]
     neck = v_sub(hc, comb((info["U"], HEAD_UP), (F, HEAD_FWD)))
     nx, ny = _screen(st, neck)
@@ -613,7 +641,8 @@ def render_compat(pose, yaw):
         "clipped": any(not (0 <= q[0] < FRAME_W and 0 <= q[1] < FRAME_H) for q in st["tag"]),
         "head_origin": head_origin,
         "print_uv": print_uv, "leg_print_uv": leg_uv,
-        "peel_flaps": {}, "car_extras": {}, "dog_extras": {},          # costume extras: side view only for now
+        "peel_flaps": {}, "car_extras": {},                            # costume extras: side view only for now
+        "dog_extras": dog_legs,
         "restyle": lambda style, fac, hw=None: compose(st, style, fac, hw, base=bald),
         "booted": lambda: compose(st, boots=True),
     }
