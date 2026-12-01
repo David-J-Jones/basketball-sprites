@@ -643,6 +643,27 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   | `post_spin_reverse_dunk` | yellow | A full 360 baseline spin in 3D with the swirl, then up with his back to the rim for a reverse dunk | `spin: 2`, `takeoff: 6`, `dunk: 8`, `hangStart/End: 9` |
 
   The turnarounds pivot in 3D (`turn`) and flip the sprite at `flipAt`, so there's no pop. The dunks fire the dunk splash on their `dunk` frame, and every jump lands with a dust puff (`MoveFxEmitter` does both on its own). They share the `dribble_moves` page group with the other flashy moves, loaded only when one plays.
+- **Inbounds:** for passing it in after the ball goes out of bounds. The passer stands at the line and loops `inbound_hold` (ball overhead, scanning, a quick fake and a pump), plays `inbound_slap` to start the set play if you want one, then one of `INBOUND_PASSES`. Launch the ball on `release`. They all have the 3D facings, so from the baseline the passer can face up the court (`N`/`NE`) and from the sideline face across it.
+
+  | Animation | Frames | FPS | Loop | Events |
+  |---|---|---|---|---|
+  | `inbound_hold` | 8 | 6 | yes | `fake: 2`. Ball over the head with both hands |
+  | `inbound_slap` | 6 | 12 | no | `slap: 2`. Slaps the ball to start the play |
+  | `inbound_pass_chest` / `inbound_pass_bounce` | 6 | 14 | no | `step: 1`, `release: 2` |
+  | `inbound_pass_overhead` | 7 | 13 | no | `step: 2`, `release: 3`. Two-hand over the top |
+  | `inbound_lob` | 7 | 12 | no | `dip: 1`, `release: 2`. Soft, high lob |
+- **Free throws:** the shooter loops `ft_set` at the line, does a ritual (`ft_dribble`: three bounces, `ft_toss`: spins it up to himself), then shoots `ft_shot` (or `ft_underhand` for a granny shot). `FREE_THROW_ROUTINE` is the usual order. Launch on `release`; hold the follow-through by looping `holdStart`–`holdEnd` until the ball reaches the rim. Players on the lane loop `ft_lane_wait` and play `ft_lane_crash` on the shooter's `release`. These are drawn side-on, the way a free throw is seen.
+
+  | Animation | Frames | FPS | Loop | Events |
+  |---|---|---|---|---|
+  | `ft_set` | 6 | 5 | yes | Feet set, ball at the waist, a breath |
+  | `ft_dribble` | 12 | 11.43 | yes | `bounce: 2`, `bounce2: 6`, `bounce3: 10` |
+  | `ft_toss` | 6 | 10 | no | `toss: 1`, `catch: 3` |
+  | `ft_shot` | 10 | 12 | no | `gather: 0`, `rise: 2`, `release: 4`, `holdStart: 5`, `holdEnd: 7` |
+  | `ft_underhand` | 8 | 12 | no | `gather: 1`, `release: 4`, `holdStart: 5`, `holdEnd: 6` |
+  | `ft_lane_wait` / `ft_lane_crash` | 4 / 5 | 5 / 12 | yes / no | Crouched on the block; `go: 1` |
+
+  Both sets are in their own page groups (`inbounds`, `free_throws`), loaded only when a dead ball needs them.
 - **Guarding:** pass `onBall: true` in the animator input for the defender on the ball handler. When he is defending and not moving he plays `guard_on_ball` (a low, active stance with hand jabs) instead of `defense_stance`.
 - **Faces changed:** new hair and beard options were added to the seeded face generator, so an existing player id may now get a different headshot (and matching sprite) than before this update.
 - **Dunks and the rim:** position the jump so `nearHand`/`farHand` at the `dunk` frame land on the rim. For `dunk_hang`, loop frames `hangStart`–`hangEnd` while he hangs, then play the rest.

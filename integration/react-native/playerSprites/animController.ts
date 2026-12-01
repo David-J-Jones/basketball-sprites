@@ -139,6 +139,29 @@ export const FLASHY_POST_MOVES: { id: AnimName; label: string; color: string }[]
   { id: 'post_spin_reverse_dunk', label: 'Spin reverse dunk', color: 'yellow' },
 ];
 
+/**
+ * Inbounding after the ball goes out of bounds. Loop `inbound_hold` (ball
+ * overhead, scanning, a fake) until a receiver is open, optionally play
+ * `inbound_slap` to start the play, then one of the passes. Launch the ball
+ * on the pass's `release` event. These have the 3D facings, so the passer
+ * can face into the court from the baseline (N/NE) or the sideline.
+ */
+export const INBOUND_PASSES: { id: AnimName; label: string }[] = [
+  { id: 'inbound_pass_chest', label: 'Chest pass' },
+  { id: 'inbound_pass_bounce', label: 'Bounce pass' },
+  { id: 'inbound_pass_overhead', label: 'Overhead pass' },
+  { id: 'inbound_lob', label: 'Lob' },
+];
+
+/**
+ * A free-throw routine for the shooter: `ft_set` (loop) at the line, then
+ * `ft_dribble` and/or `ft_toss` as a pre-shot ritual, then `ft_shot` (or
+ * `ft_underhand` for a granny shot). Launch on `release`; the follow-through
+ * holds between `holdStart` and `holdEnd`. Players lined up on the lane loop
+ * `ft_lane_wait` and play `ft_lane_crash` when the ball is released.
+ */
+export const FREE_THROW_ROUTINE: AnimName[] = ['ft_set', 'ft_dribble', 'ft_toss', 'ft_shot'];
+
 export function opposite(face: Facing): Facing {
   return face === 'right' ? 'left' : 'right';
 }

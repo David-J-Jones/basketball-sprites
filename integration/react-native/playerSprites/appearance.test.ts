@@ -174,6 +174,28 @@ describe('sprite data', () => {
     }
   });
 
+  it('has inbound passes and a free-throw routine with their moments', () => {
+    const anim = (n: string) => SPRITES.anims[n as AnimName];
+    expect(anim('inbound_hold').loop).toBe(true);
+    expect(anim('inbound_slap').events.slap).toBeDefined();
+    for (const n of ['inbound_pass_chest', 'inbound_pass_bounce', 'inbound_pass_overhead', 'inbound_lob']) {
+      expect(anim(n).events.release).toBeGreaterThan(0);
+      expect(anim(n).group).toBe('inbounds');
+      expect(anim(n + '@N')).toBeDefined();                 // faces into the court from the baseline
+      const frames = framesOf('h4-average', n as AnimName);
+      expect(frames[0].ball).not.toBeNull();
+      expect(frames[frames.length - 1].ball).toBeNull();   // the ball has been passed
+    }
+    expect(anim('ft_set').loop).toBe(true);
+    expect(anim('ft_dribble').events.bounce).toBeLessThan(anim('ft_dribble').events.bounce3);
+    expect(anim('ft_toss').events.toss).toBeLessThan(anim('ft_toss').events.catch);
+    for (const n of ['ft_shot', 'ft_underhand']) {
+      expect(anim(n).events.release).toBeLessThan(anim(n).events.holdStart);
+      expect(anim(n).group).toBe('free_throws');
+    }
+    expect(anim('ft_lane_crash').events.go).toBeDefined();
+  });
+
   it('marks the dunk moments', () => {
     expect(SPRITES.anims.dunk_basic.events.dunk).toBeDefined();
     expect(SPRITES.anims.dunk_athletic.events.dunk).toBeDefined();

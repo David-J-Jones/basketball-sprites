@@ -26,6 +26,8 @@ export type AnimName =
   | 'celebrate' | 'point_up' | 'frustrated'
   | 'post_up' | 'post_hook' | 'post_fadeaway' | 'post_fade_one_leg' | 'spin_move'
   | 'post_shimmy_fade' | 'post_jump_hook' | 'post_standing_dunk' | 'post_reverse_layup' | 'post_spin_reverse_dunk'
+  | 'inbound_hold' | 'inbound_slap' | 'inbound_pass_chest' | 'inbound_pass_bounce' | 'inbound_pass_overhead' | 'inbound_lob'
+  | 'ft_set' | 'ft_dribble' | 'ft_toss' | 'ft_shot' | 'ft_underhand' | 'ft_lane_wait' | 'ft_lane_crash'
   | 'run_glide' | 'run_loose'
   | `dribble_${StyledDribble}` | `dribble_${StyledDribble}_far`
   | `dribble_run_${StyledDribble}` | `dribble_run_${StyledDribble}_far`
