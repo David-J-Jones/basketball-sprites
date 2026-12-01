@@ -112,7 +112,7 @@ def inbound_frames(look_sets):
                     y = (rp[1] + (floor_y - rp[1]) * (u / 0.5)) if u < 0.5 else \
                         (floor_y + (cy - floor_y) * ((u - 0.5) / 0.5))
                 pm.draw_ball(img, x, y)
-            d.text((px - 26, 368), label, fill=(255, 236, 170))
+            d.text((px + 34, 400), label, fill=(255, 236, 170))
         header(img, "INBOUNDS: hold it overhead, slap, then chest / bounce / overhead / lob (3D facings)")
         frames.append(img.convert("RGB"))
     return frames
