@@ -139,6 +139,47 @@ export const FLASHY_POST_MOVES: { id: AnimName; label: string; color: string }[]
   { id: 'post_spin_reverse_dunk', label: 'Spin reverse dunk', color: 'yellow' },
 ];
 
+/** A flashy move with a name and its effect color, for a move list or a button. */
+export type FlashyMove = { id: AnimName; label: string; color: string };
+
+/**
+ * Flashy jumpers: colored slash, after-images and a starburst on `release`.
+ * The fades drift back 5-7 art px and the step-back about 5 (move him there
+ * in the sim); the side-step hops toward the camera, so move him down the
+ * screen. `shot_turnaround_fade` starts with his back to the basket.
+ */
+export const FLASHY_SHOTS: FlashyMove[] = [
+  { id: 'shot_mid_fade', label: 'Mid-range fadeaway', color: 'purple' },
+  { id: 'shot_kick_fade', label: 'Leg-kick fade', color: 'pink' },
+  { id: 'shot_turnaround_fade', label: 'Turnaround fade', color: 'cyan' },
+  { id: 'shot_stepback_three', label: 'Step-back three', color: 'yellow' },
+  { id: 'shot_sidestep_three', label: 'Side-step three', color: 'orange' },
+];
+
+/**
+ * The flashy layup package. Launch on `release`. `layup_reverse_flash` ends
+ * facing the other way: the animator flips him at its `flipAt`.
+ */
+export const FLASHY_LAYUPS: FlashyMove[] = [
+  { id: 'layup_euro_flash', label: 'Euro step', color: 'green' },
+  { id: 'layup_spin', label: 'Spin layup', color: 'purple' },
+  { id: 'layup_double_clutch', label: 'Double clutch', color: 'blue' },
+  { id: 'layup_reverse_flash', label: 'Reverse layup', color: 'red' },
+  { id: 'layup_teardrop', label: 'Teardrop floater', color: 'cyan' },
+];
+
+/**
+ * Fancy passes, with the 3D facings so they work at any angle. Launch the
+ * ball on `release`. `pass_no_look` throws it the opposite way to his
+ * facing (`noLookFacing(passDir)` in directions.ts): he looks one way and slings it behind him.
+ */
+export const FANCY_PASSES: FlashyMove[] = [
+  { id: 'pass_behind_back', label: 'Behind the back', color: 'purple' },
+  { id: 'pass_no_look', label: 'No-look', color: 'blue' },
+  { id: 'pass_alley_oop', label: 'Alley-oop lob', color: 'yellow' },
+  { id: 'pass_whip', label: 'One-hand whip', color: 'red' },
+];
+
 /**
  * Inbounding after the ball goes out of bounds. Loop `inbound_hold` (ball
  * overhead, scanning, a fake) until a receiver is open, optionally play

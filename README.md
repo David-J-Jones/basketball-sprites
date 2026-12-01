@@ -664,6 +664,26 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   | `ft_lane_wait` / `ft_lane_crash` | 4 / 5 | 5 / 12 | yes / no | Crouched on the block; `go: 1` |
 
   Both sets are in their own page groups (`inbounds`, `free_throws`), loaded only when a dead ball needs them.
+- **Flashy shots, layups and passes:** fourteen more moves with the dribble-button effects (a colored ball slash, after-images, speed lines and dust). They also get a starburst where the ball leaves his hand on `release`, each in its own color. `FLASHY_SHOTS`, `FLASHY_LAYUPS` and `FANCY_PASSES` have the labels and colors for a move list. Call `fx.made(rimX, rimY, scale)` when the sim scores one to splash the rim like a dunk; jumps land with a dust puff on their own.
+
+  | Move | Color | What happens | Events |
+  |---|---|---|---|
+  | `shot_mid_fade` | purple | Hard jab, gather, a big fade back with the trail streaming out in front | `jab: 1`, `gather: 2`, `rise: 4`, `release: 6` |
+  | `shot_kick_fade` | pink | Fade off both feet, the near leg kicking out at the defender | `gather: 1`, `rise: 3`, `release: 5` |
+  | `shot_turnaround_fade` | cyan | Back to the basket, a 3D turnaround through the front with the swirl, then the fade | `gather: 1`, `rise: 4`, `release: 6` |
+  | `shot_stepback_three` | yellow | Jab, a big hop back behind the line, a deep jumper | `jab: 1`, `burst: 2`, `gather: 4`, `rise: 6`, `release: 8` |
+  | `shot_sidestep_three` | orange | Jab, a hop sideways toward the camera (3D), then the jumper | `jab: 1`, `burst: 2`, `gather: 4`, `rise: 6`, `release: 8` |
+  | `layup_euro_flash` | green | One long step toward the camera, back across the other way, up | `step: 1`, `step2: 2`, `takeoff: 3`, `release: 5` |
+  | `layup_spin` | purple | Plants, a full 360 in 3D with the swirl, up for the layup | `spin: 1`, `takeoff: 5`, `release: 7` |
+  | `layup_double_clutch` | blue | Up with it high, pulls it down in the air, switches to the far hand | `takeoff: 2`, `clutch: 4`, `release: 6` |
+  | `layup_reverse_flash` | red | Under the rim and flipped back over the head off the glass; ends facing the other way | `takeoff: 2`, `flipAt: 5`, `release: 5` |
+  | `layup_teardrop` | cyan | Early take-off and a soft, sky-high floater | `takeoff: 2`, `release: 4` |
+  | `pass_behind_back` | purple | Wraps it round his back and whips it out the far side | `release: 3` |
+  | `pass_no_look` | blue | Stares and turns one way, slings it behind him the other way | `look: 1`, `release: 3` |
+  | `pass_alley_oop` | yellow | Two-hand dip and a high, floating lob | `dip: 1`, `release: 3` |
+  | `pass_whip` | red | Winds it back by the hip and fires a one-hand bullet | `release: 3` |
+
+  The passes have the 3D facings, so play them at any angle. For the no-look, face him with `noLookFacing(passDir)` (the opposite way) and send the ball toward `passDir`. The shots and layups are drawn side-on, toward the basket, and they drift: the fades go 5-7 art px back, the step-back about 5 and the layups up to 5 forward, so move the player there in the sim as they play. They're in their own page group (`flash_moves`), loaded only when one plays.
 - **Guarding:** pass `onBall: true` in the animator input for the defender on the ball handler. When he is defending and not moving he plays `guard_on_ball` (a low, active stance with hand jabs) instead of `defense_stance`.
 - **Faces changed:** new hair and beard options were added to the seeded face generator, so an existing player id may now get a different headshot (and matching sprite) than before this update.
 - **Dunks and the rim:** position the jump so `nearHand`/`farHand` at the `dunk` frame land on the rim. For `dunk_hang`, loop frames `hangStart`–`hangEnd` while he hangs, then play the rest.

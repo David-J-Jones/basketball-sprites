@@ -22,6 +22,11 @@ export function facing8(vx: number, vy: number): Facing8 {
 }
 
 /** One 45-degree step from cur toward target, the short way round (cur if already there). */
+/** The facing for a no-look pass toward `passDir`: he looks the other way and slings it behind him. */
+export function noLookFacing(passDir: Facing8): Facing8 {
+  return FACINGS[(FACINGS.indexOf(passDir) + 4) % 8];
+}
+
 export function stepToward(cur: Facing8, target: Facing8): Facing8 {
   const i = FACINGS.indexOf(cur);
   const j = FACINGS.indexOf(target);

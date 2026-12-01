@@ -228,6 +228,15 @@ export class MoveFxEmitter {
     return this.spawn(`text_${kind}` as MoveFxId, x, y - 62 * scale, false, scale);
   }
 
+  /**
+   * A made bucket: the splash bursts on the rim (screen px). The emitter
+   * can't know a shot went in, so call this when the sim scores one (a
+   * flashy jumper or layup looks best with it; dunks splash by themselves).
+   */
+  made(rimX: number, rimY: number, scale: number): FxInstance | null {
+    return this.spawn('dunk_splash', rimX, rimY, false, scale);
+  }
+
   update(dt: number, s: MoveFxInput): readonly FxInstance[] {
     // age what's there
     for (const e of this.live) {

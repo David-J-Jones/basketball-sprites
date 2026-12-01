@@ -14,6 +14,7 @@ import {
 } from './moves';
 import { BODY_KEYS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from './features';
 import { BODY_LOADERS } from './bodyData';
+import { FANCY_PASSES, FLASHY_LAYUPS, FLASHY_SHOTS } from './animController';
 import { framesOf, headOverlay, SPRITE_DATA as SPRITES } from './frames';
 import type { AnimName } from './types';
 
@@ -172,6 +173,25 @@ describe('sprite data', () => {
       const frames = framesOf('h4-average', n as AnimName);
       expect(frames.some((f) => f.fx && (f.fx[0] || f.fx[1]))).toBe(true);     // the slash / trails are drawn
     }
+  });
+
+  it('has flashy shots, layups and passes with effects and a release flash', () => {
+    const all = [...FLASHY_SHOTS, ...FLASHY_LAYUPS, ...FANCY_PASSES];
+    expect(all.length).toBe(14);
+    for (const { id } of all) {
+      const a = SPRITES.anims[id];
+      expect(a.events.release).toBeGreaterThan(0);
+      expect(a.group).toBe('flash_moves');
+      const frames = framesOf('h4-average', id);
+      expect(frames[a.events.release].ball).not.toBeNull();                 // the flash is on the ball
+      const fx = frames[a.events.release].fx;
+      expect(fx && fx[1]).toBeTruthy();                                       // the starburst, in front
+      expect(frames.some((f) => f.fx && (f.fx[0] || f.fx[1]))).toBe(true);
+      expect(frames[frames.length - 1].ball).toBeNull();                    // it's gone
+    }
+    for (const p of FANCY_PASSES) expect(SPRITES.anims[`${p.id}@N` as AnimName]).toBeDefined();   // passes at any angle
+    expect(SPRITES.anims['shot_mid_fade@S' as AnimName]).toBeUndefined();                        // shots stay side-on
+    expect(SPRITES.anims.layup_reverse_flash.events.flipAt).toBe(5);
   });
 
   it('has inbound passes and a free-throw routine with their moments', () => {
