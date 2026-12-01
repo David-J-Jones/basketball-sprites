@@ -555,22 +555,109 @@ def compose(st, hair=None, facial=None, headwear=None, boots=False, base=None):
                 changed.append(q)
     out = dict(base)
     if changed:
-        # an overlay only adds its own pixels and the outlines round them;
-        # every other pixel keeps exactly what the plain frame had
-        cset = set(changed)
-        for q in changed:
-            out[q] = tag[q]
-        xs = [q[0] for q in changed]
-        ys = [q[1] for q in changed]
-        region = (min(xs) - 2, min(ys) - 2, max(xs) + 2, max(ys) + 2)
-        for q, v in _outline(depth, tag, group, (region[0] - 1, region[1] - 1, region[2] + 1, region[3] + 1)).items():
-            if q not in cset and (q not in base or base[q] == "outline" or (q in depth and q in tag)):
-                if q in base and base[q] != "outline" and q not in cset:
-                    neighbours = ((q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1))
-                    if not any(n in cset for n in neighbours):
-                        continue                              # only outline next to the overlay itself
-                out[q] = v
+        _composite_overlay(out, base, changed, depth, tag, group)
+        if HAIR_CAL is not None and (hair or facial) and not headwear:
+            _calibrate_shading(out, base, st, hair, facial)
     return {p: t for p, t in out.items() if 0 <= p[0] < FRAME_W and 0 <= p[1] < FRAME_H}
+
+
+def _composite_overlay(out, base, changed, depth, tag, group):
+    """Write an overlay's pixels into out: its own pixels and the outlines round
+    them; every other pixel keeps exactly what the plain frame had."""
+    cset = set(changed)
+    for q in changed:
+        out[q] = tag[q]
+    xs = [q[0] for q in changed]
+    ys = [q[1] for q in changed]
+    region = (min(xs) - 2, min(ys) - 2, max(xs) + 2, max(ys) + 2)
+    for q, v in _outline(depth, tag, group, (region[0] - 1, region[1] - 1, region[2] + 1, region[3] + 1)).items():
+        if q not in cset and (q not in base or base[q] == "outline" or (q in depth and q in tag)):
+            if q in base and base[q] != "outline" and q not in cset:
+                neighbours = ((q[0] + 1, q[1]), (q[0] - 1, q[1]), (q[0], q[1] + 1), (q[0], q[1] - 1))
+                if not any(n in cset for n in neighbours):
+                    continue                              # only outline next to the overlay itself
+            out[q] = v
+
+
+# ------------------------------------------------------------------ hair shading calibration
+# The game tints a hair mask with the hair colour and draws the detail layer
+# on top untinted, so light detail pixels lighten every hair colour (a grey
+# sheen on black hair) and dark ones set how much shadow it has. The 3D hair
+# shells sit a pixel proud of the skull and use more highlights and less
+# shade than the hand-drawn side view, so each style is re-balanced here to
+# the side view's measured shading (tools/calibrate_hair_shading.py writes
+# the table, tools/measure_hair_shading.py checks it):
+#   out:     alpha of the overlay's outline, drawn as hair darkened by it
+#            (tinted, so it adds no light; -1 = no outline, the base tag)
+#   keep_hi: fraction of highlight pixels kept (the best-lit ones)
+#   shade:   fraction of base pixels turned to shade (> 0, the least lit
+#            first) or of shade pixels turned to base (< 0, the most lit first)
+#   fill:    fraction of see-through (faded) hair made opaque shade, least lit
+#            first, so the hair covers the scalp as much as the side view's
+#   dim_fixed: 0..1 fraction of gold beads drawn in shaded gold, 1..2 then
+#            that fraction of those in deep gold (least lit first)
+# per body ({body: {"hair/<style>" or "facial/<style>": {...}}}): the side
+# view's own hair sits differently on each build, so each body matches its own.
+HAIR_CAL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hair_shading.json")
+try:
+    import json as _json
+    with open(HAIR_CAL_PATH) as _fh:
+        HAIR_CAL = _json.load(_fh)
+except FileNotFoundError:
+    HAIR_CAL = {}
+# tag families: base, shade, faded base, faded shade, highlight, outline prefix
+HAIR_TAGS = dict(base="hair0", shade="hair1", faded="hairF", faded_shade="hairF1", hi="hairL", out="hairO")
+FACIAL_TAGS = dict(base="fh0", shade="fh1", faded="stub", faded_shade=None, hi="fh2", out="fhO")
+SCREEN_LIGHT = (-0.6, -0.8)                 # toward the light on screen (upper left)
+FIXED_DIM = {"gold": "gold_dk", "gold_dk": "gold_deep"}   # dim_fixed: beads in shade (least lit first)
+
+
+def _calibrate_shading(out, base, st, hair, facial):
+    """Re-balance an overlay's shading tags in place (see HAIR_CAL)."""
+    hc = st["info"]["hc"]
+    cx, cy = hc[0] + st["ox"], GROUND + 1 - (hc[2] - st["oz"])
+
+    def lit(q):
+        return (q[0] - cx) * SCREEN_LIGHT[0] + (q[1] - cy) * SCREEN_LIGHT[1]
+
+    mine = [q for q, t in out.items() if base.get(q) != t]
+    for name, fam, owns_outline in ((hair, HAIR_TAGS, True), (facial, FACIAL_TAGS, not hair)):
+        if not name:
+            continue
+        p = HAIR_CAL.get(G.BODY_NAME, {}).get(("facial/" if fam is FACIAL_TAGS else "hair/") + name)
+        if not p:
+            continue
+        if p.get("fill") and fam["faded_shade"]:
+            faded = sorted((q for q in mine if out[q] == fam["faded"]), key=lit)
+            for q in faded[:int(round(p["fill"] * len(faded)))]:
+                out[q] = fam["shade"]
+        his = sorted((q for q in mine if out[q] == fam["hi"]), key=lit, reverse=True)
+        for q in his[int(round(p["keep_hi"] * len(his))):]:
+            out[q] = fam["base"]
+        sh = p["shade"]
+        if sh > 0:
+            cand = sorted((q for q in mine if out[q] == fam["base"] or
+                           (fam["faded_shade"] and out[q] == fam["faded"])), key=lit)
+            for q in cand[:int(round(sh * len(cand)))]:
+                out[q] = fam["shade"] if out[q] == fam["base"] else fam["faded_shade"]
+        elif sh < 0:
+            cand = sorted((q for q in mine if out[q] in (fam["shade"], fam["faded_shade"])), key=lit, reverse=True)
+            for q in cand[:int(round(-sh * len(cand)))]:
+                out[q] = fam["base"] if out[q] == fam["shade"] else fam["faded"]
+        dim = p.get("dim_fixed", 0.0)
+        for step in (0, 1):                       # 0..1: gold -> gold_dk, 1..2: gold_dk -> gold_deep
+            f = max(0.0, min(1.0, dim - step))
+            if f:
+                src = {k for k, v in FIXED_DIM.items() if (k == "gold") == (step == 0)}
+                beads = sorted((q for q in mine if out[q] in src), key=lit)
+                for q in beads[:int(round(f * len(beads)))]:
+                    out[q] = FIXED_DIM[out[q]]
+        if owns_outline:
+            a = p["out"]
+            fill = fam["faded"] if fam is FACIAL_TAGS else fam["base"]
+            for q in mine:
+                if out[q] == "outline":
+                    out[q] = fill if a < 0 else "%s%d" % (fam["out"], a)
 
 
 def _ball_depth(st):

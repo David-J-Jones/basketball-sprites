@@ -1,0 +1,5328 @@
+{
+ "h1-average": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.719
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.492,
+   "out": 230,
+   "shade": 0.278
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 205,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.393
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 205,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.637,
+   "out": 230,
+   "shade": 0.329
+  },
+  "hair/braids": {
+   "fill": 0.885,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.375
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.653
+  },
+  "hair/cornrows": {
+   "fill": 0.939,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.095
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 190,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.488,
+   "out": 230,
+   "shade": 0.384
+  },
+  "hair/fade": {
+   "fill": 0.565,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.402,
+   "out": 230,
+   "shade": -0.141
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.022
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.885,
+   "out": 230,
+   "shade": 0.399
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.401
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.866
+  },
+  "hair/mohawk": {
+   "fill": 0.426,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.618
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.097
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.061
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.297
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.568
+  }
+ },
+ "h1-heavy": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.611
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.132,
+   "out": 230,
+   "shade": 0.409
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 180,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.029
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 210,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.637,
+   "out": 230,
+   "shade": 0.307
+  },
+  "hair/braids": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.329
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.657
+  },
+  "hair/cornrows": {
+   "fill": 0.939,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.113
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 190,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.49,
+   "out": 230,
+   "shade": 0.374
+  },
+  "hair/fade": {
+   "fill": 0.565,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.374,
+   "out": 230,
+   "shade": -0.092
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.023
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.886,
+   "out": 230,
+   "shade": 0.399
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.438
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.867
+  },
+  "hair/mohawk": {
+   "fill": 0.427,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.591
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.078
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.056
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.302
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.568
+  }
+ },
+ "h1-lean": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.885
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.973,
+   "out": 230,
+   "shade": 0.437
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.929
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.708
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 205,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.639,
+   "out": 230,
+   "shade": 0.328
+  },
+  "hair/braids": {
+   "fill": 0.881,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.357
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.652
+  },
+  "hair/cornrows": {
+   "fill": 0.939,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.118
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 190,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.489,
+   "out": 230,
+   "shade": 0.383
+  },
+  "hair/fade": {
+   "fill": 0.565,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.431,
+   "out": 230,
+   "shade": -0.105
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.022
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.885,
+   "out": 230,
+   "shade": 0.399
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.388
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.866
+  },
+  "hair/mohawk": {
+   "fill": 0.426,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.618
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.115
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.065
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.295
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.559
+  }
+ },
+ "h1-slim": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.925
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.749,
+   "out": 230,
+   "shade": 0.167
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.9
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.719
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.639,
+   "out": 230,
+   "shade": 0.328
+  },
+  "hair/braids": {
+   "dim_fixed": 1.05,
+   "fill": 0.881,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.29
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.658
+  },
+  "hair/cornrows": {
+   "fill": 0.939,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.113
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 190,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.49,
+   "out": 230,
+   "shade": 0.383
+  },
+  "hair/fade": {
+   "fill": 0.565,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.414,
+   "out": 230,
+   "shade": -0.117
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.022
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.886,
+   "out": 230,
+   "shade": 0.399
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.866
+  },
+  "hair/mohawk": {
+   "fill": 0.423,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.618
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.125
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.058
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.292
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.568
+  }
+ },
+ "h1-solid": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.607
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.454,
+   "out": 230,
+   "shade": 0.5
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.9
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.227
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 205,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.627,
+   "out": 230,
+   "shade": 0.323
+  },
+  "hair/braids": {
+   "fill": 0.9,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.377
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.653
+  },
+  "hair/cornrows": {
+   "fill": 0.939,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.171
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 190,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.488,
+   "out": 230,
+   "shade": 0.384
+  },
+  "hair/fade": {
+   "fill": 0.565,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.421,
+   "out": 230,
+   "shade": -0.031
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.023
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.885,
+   "out": 230,
+   "shade": 0.399
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.442
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.866
+  },
+  "hair/mohawk": {
+   "fill": 0.426,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.595
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.114
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.061
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.302
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.567
+  }
+ },
+ "h2-average": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.821
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.489,
+   "out": 230,
+   "shade": 0.25
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 185,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.531
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 170,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.635,
+   "out": 230,
+   "shade": 0.324
+  },
+  "hair/braids": {
+   "fill": 0.881,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.394
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.653
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.095
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.485,
+   "out": 230,
+   "shade": 0.379
+  },
+  "hair/fade": {
+   "fill": 0.567,
+   "keep_hi": 1.0,
+   "out": 220,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.406,
+   "out": 230,
+   "shade": -0.096
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.011
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.887,
+   "out": 230,
+   "shade": 0.406
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.41
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.875
+  },
+  "hair/mohawk": {
+   "fill": 0.417,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.679
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.106
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.479
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.067
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.477
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.291
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.525
+  }
+ },
+ "h2-heavy": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.792
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.188,
+   "out": 230,
+   "shade": 0.5
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 145,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.15
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 170,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.632,
+   "out": 230,
+   "shade": 0.307
+  },
+  "hair/braids": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.317
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.652
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.095
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.484,
+   "out": 230,
+   "shade": 0.379
+  },
+  "hair/fade": {
+   "fill": 0.567,
+   "keep_hi": 1.0,
+   "out": 220,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.383,
+   "out": 230,
+   "shade": -0.09
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.02
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.886,
+   "out": 230,
+   "shade": 0.409
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.426
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.879
+  },
+  "hair/mohawk": {
+   "fill": 0.417,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.646
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.092
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.479
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.061
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.475
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.294
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.523
+  }
+ },
+ "h2-lean": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.917
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.492,
+   "out": 230,
+   "shade": 0.375
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 215,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.536
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 165,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.642,
+   "out": 230,
+   "shade": 0.325
+  },
+  "hair/braids": {
+   "fill": 0.881,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.359
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.653
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.066
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.485,
+   "out": 230,
+   "shade": 0.379
+  },
+  "hair/fade": {
+   "fill": 0.567,
+   "keep_hi": 1.0,
+   "out": 220,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.421,
+   "out": 230,
+   "shade": -0.15
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.01
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.886,
+   "out": 230,
+   "shade": 0.406
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.386
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.875
+  },
+  "hair/mohawk": {
+   "fill": 0.417,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.682
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.114
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.479
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.069
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.477
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.287
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.523
+  }
+ },
+ "h2-slim": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 220,
+   "shade": -1.0
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.492,
+   "out": 230,
+   "shade": 0.15
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 185,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.694
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 160,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.642,
+   "out": 230,
+   "shade": 0.325
+  },
+  "hair/braids": {
+   "dim_fixed": 1.1,
+   "fill": 0.878,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.32
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.653
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.071
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.485,
+   "out": 230,
+   "shade": 0.38
+  },
+  "hair/fade": {
+   "fill": 0.567,
+   "keep_hi": 1.0,
+   "out": 220,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.415,
+   "out": 230,
+   "shade": -0.141
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.01
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.887,
+   "out": 230,
+   "shade": 0.404
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.375
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.875
+  },
+  "hair/mohawk": {
+   "fill": 0.417,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.682
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.131
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.067
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.477
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.285
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.523
+  }
+ },
+ "h2-solid": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.792
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.282,
+   "out": 230,
+   "shade": 0.45
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 160,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.417
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 165,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.633,
+   "out": 230,
+   "shade": 0.323
+  },
+  "hair/braids": {
+   "fill": 0.9,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.353
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.652
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.1
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.484,
+   "out": 230,
+   "shade": 0.38
+  },
+  "hair/fade": {
+   "fill": 0.567,
+   "keep_hi": 1.0,
+   "out": 220,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.403,
+   "out": 230,
+   "shade": -0.058
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.014
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.887,
+   "out": 230,
+   "shade": 0.406
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.438
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.873
+  },
+  "hair/mohawk": {
+   "fill": 0.417,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.656
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.113
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.474
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.065
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.475
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.292
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.523
+  }
+ },
+ "h3-average": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.885
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.489,
+   "out": 230,
+   "shade": 0.214
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.75
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 180,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.631,
+   "out": 230,
+   "shade": 0.324
+  },
+  "hair/braids": {
+   "fill": 0.881,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.377
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.658
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.062
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.503,
+   "out": 230,
+   "shade": 0.377
+  },
+  "hair/fade": {
+   "fill": 0.583,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.406,
+   "out": 230,
+   "shade": -0.13
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.02
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.928,
+   "out": 230,
+   "shade": 0.41
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.398
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.883
+  },
+  "hair/mohawk": {
+   "fill": 0.419,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.605
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.094
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.477
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.066
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.308
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.531
+  }
+ },
+ "h3-heavy": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.792
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.137,
+   "out": 230,
+   "shade": 0.437
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 190,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.156
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 180,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.627,
+   "out": 230,
+   "shade": 0.317
+  },
+  "hair/braids": {
+   "fill": 0.903,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.362
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.656
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.06
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.498,
+   "out": 230,
+   "shade": 0.367
+  },
+  "hair/fade": {
+   "fill": 0.583,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.361,
+   "out": 230,
+   "shade": -0.112
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.022
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.927,
+   "out": 230,
+   "shade": 0.411
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.43
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.883
+  },
+  "hair/mohawk": {
+   "fill": 0.419,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.591
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.074
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.054
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.297
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.525
+  }
+ },
+ "h3-lean": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.875
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.437
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.786
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.75
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 180,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.636,
+   "out": 230,
+   "shade": 0.324
+  },
+  "hair/braids": {
+   "fill": 0.881,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.661
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.066
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.504,
+   "out": 230,
+   "shade": 0.373
+  },
+  "hair/fade": {
+   "fill": 0.583,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.424,
+   "out": 230,
+   "shade": -0.125
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.015
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.927,
+   "out": 230,
+   "shade": 0.41
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.393
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.883
+  },
+  "hair/mohawk": {
+   "fill": 0.417,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.625
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.112
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.477
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.067
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.306
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.531
+  }
+ },
+ "h3-slim": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.971
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.499,
+   "out": 230,
+   "shade": 0.25
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.833
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.833
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 165,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.637,
+   "out": 230,
+   "shade": 0.324
+  },
+  "hair/braids": {
+   "dim_fixed": 0.9,
+   "fill": 0.881,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.321
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.658
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.066
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.503,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/fade": {
+   "fill": 0.583,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.439,
+   "out": 230,
+   "shade": -0.115
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.014
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.928,
+   "out": 230,
+   "shade": 0.41
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.382
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.881
+  },
+  "hair/mohawk": {
+   "fill": 0.417,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.625
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.121
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.478
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.066
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.302
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.534
+  }
+ },
+ "h3-solid": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.656
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.498,
+   "out": 230,
+   "shade": 0.611
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.929
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.45
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 175,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.621,
+   "out": 230,
+   "shade": 0.321
+  },
+  "hair/braids": {
+   "fill": 0.897,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.408
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.653
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.122
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.504,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/fade": {
+   "fill": 0.583,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.407,
+   "out": 230,
+   "shade": -0.036
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.021
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.928,
+   "out": 230,
+   "shade": 0.41
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.437
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.883
+  },
+  "hair/mohawk": {
+   "fill": 0.419,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.594
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.125
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.471
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.065
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.477
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.308
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.531
+  }
+ },
+ "h4-average": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.944
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.738,
+   "out": 230,
+   "shade": 0.437
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.808
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 210,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.64,
+   "out": 230,
+   "shade": 0.318
+  },
+  "hair/braids": {
+   "fill": 0.887,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.401
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.604
+  },
+  "hair/cornrows": {
+   "fill": 0.941,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.11
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.453,
+   "out": 230,
+   "shade": 0.38
+  },
+  "hair/fade": {
+   "fill": 0.55,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.432,
+   "out": 230,
+   "shade": -0.094
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.031
+  },
+  "hair/high_top": {
+   "fill": 0.897,
+   "keep_hi": 0.831,
+   "out": 230,
+   "shade": 0.406
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.403
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.875
+  },
+  "hair/mohawk": {
+   "fill": 0.413,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.614
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.125
+  },
+  "hair/pompadour": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.521
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.066
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.544
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.285
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.469
+  }
+ },
+ "h4-heavy": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.833
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.146,
+   "out": 230,
+   "shade": 0.437
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 160,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.346
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.637,
+   "out": 230,
+   "shade": 0.291
+  },
+  "hair/braids": {
+   "fill": 0.907,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.383
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.602
+  },
+  "hair/cornrows": {
+   "fill": 0.941,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.119
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.454,
+   "out": 230,
+   "shade": 0.369
+  },
+  "hair/fade": {
+   "fill": 0.55,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.381,
+   "out": 230,
+   "shade": -0.093
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.024
+  },
+  "hair/high_top": {
+   "fill": 0.897,
+   "keep_hi": 0.831,
+   "out": 230,
+   "shade": 0.411
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.436
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.879
+  },
+  "hair/mohawk": {
+   "fill": 0.413,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.607
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.1
+  },
+  "hair/pompadour": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.523
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.059
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.287
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.464
+  }
+ },
+ "h4-lean": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -1.0
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.5
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 215,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.844
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 205,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.647,
+   "out": 230,
+   "shade": 0.319
+  },
+  "hair/braids": {
+   "fill": 0.885,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.602
+  },
+  "hair/cornrows": {
+   "fill": 0.941,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.06
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.454,
+   "out": 230,
+   "shade": 0.375
+  },
+  "hair/fade": {
+   "fill": 0.55,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.43,
+   "out": 230,
+   "shade": -0.125
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.031
+  },
+  "hair/high_top": {
+   "fill": 0.897,
+   "keep_hi": 0.83,
+   "out": 230,
+   "shade": 0.406
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.403
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.875
+  },
+  "hair/mohawk": {
+   "fill": 0.413,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.611
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.139
+  },
+  "hair/pompadour": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.521
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.069
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.525
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.284
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.46
+  }
+ },
+ "h4-slim": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.495,
+   "out": 230,
+   "shade": 0.071
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 170,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.937
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 190,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.648,
+   "out": 230,
+   "shade": 0.318
+  },
+  "hair/braids": {
+   "dim_fixed": 1.05,
+   "fill": 0.881,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.311
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.603
+  },
+  "hair/cornrows": {
+   "fill": 0.941,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.039
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.454,
+   "out": 230,
+   "shade": 0.375
+  },
+  "hair/fade": {
+   "fill": 0.55,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.419,
+   "out": 230,
+   "shade": -0.194
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.023
+  },
+  "hair/high_top": {
+   "fill": 0.897,
+   "keep_hi": 0.831,
+   "out": 230,
+   "shade": 0.406
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.37
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.875
+  },
+  "hair/mohawk": {
+   "fill": 0.413,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.618
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.133
+  },
+  "hair/pompadour": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.523
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.066
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.542
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.277
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.469
+  }
+ },
+ "h4-solid": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.808
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.24,
+   "out": 230,
+   "shade": 0.375
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 185,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 205,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.641,
+   "out": 230,
+   "shade": 0.323
+  },
+  "hair/braids": {
+   "fill": 0.903,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.379
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.603
+  },
+  "hair/cornrows": {
+   "fill": 0.941,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.068
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.452,
+   "out": 230,
+   "shade": 0.38
+  },
+  "hair/fade": {
+   "fill": 0.55,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.395,
+   "out": 230,
+   "shade": -0.09
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.024
+  },
+  "hair/high_top": {
+   "fill": 0.897,
+   "keep_hi": 0.832,
+   "out": 230,
+   "shade": 0.406
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.44
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.875
+  },
+  "hair/mohawk": {
+   "fill": 0.413,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.611
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.11
+  },
+  "hair/pompadour": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.521
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.066
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.523
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.285
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.469
+  }
+ },
+ "h5-average": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.958
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.484,
+   "out": 230,
+   "shade": 0.187
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 185,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.75
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 150,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.612,
+   "out": 230,
+   "shade": 0.316
+  },
+  "hair/braids": {
+   "fill": 0.881,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.423
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.653
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.025
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.523,
+   "out": 230,
+   "shade": 0.378
+  },
+  "hair/fade": {
+   "fill": 0.586,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.402,
+   "out": 230,
+   "shade": -0.12
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.014
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.951,
+   "out": 230,
+   "shade": 0.41
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.398
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.893
+  },
+  "hair/mohawk": {
+   "fill": 0.413,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.75
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.108
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.512
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.054
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.544
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.297
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.553
+  }
+ },
+ "h5-heavy": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.833
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.142,
+   "out": 230,
+   "shade": 0.375
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 130,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.433
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 140,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.609,
+   "out": 230,
+   "shade": 0.312
+  },
+  "hair/braids": {
+   "fill": 0.903,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.357
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.653
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.06
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.518,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/fade": {
+   "fill": 0.587,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.379,
+   "out": 230,
+   "shade": -0.065
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.015
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.952,
+   "out": 230,
+   "shade": 0.411
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.419
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.894
+  },
+  "hair/mohawk": {
+   "fill": 0.413,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.763
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.104
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.521
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.056
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.295
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.548
+  }
+ },
+ "h5-lean": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.972
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.5,
+   "out": 230,
+   "shade": 0.167
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 215,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.893
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 140,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.613,
+   "out": 230,
+   "shade": 0.315
+  },
+  "hair/braids": {
+   "fill": 0.881,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.394
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.652
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.033
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.523,
+   "out": 230,
+   "shade": 0.375
+  },
+  "hair/fade": {
+   "fill": 0.586,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.401,
+   "out": 230,
+   "shade": -0.115
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.015
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.95,
+   "out": 230,
+   "shade": 0.412
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.398
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.894
+  },
+  "hair/mohawk": {
+   "fill": 0.413,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.75
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.113
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.521
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.059
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.542
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.297
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.548
+  }
+ },
+ "h5-slim": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 215,
+   "shade": -1.0
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.489,
+   "out": 230,
+   "shade": 0.1
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.9
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.875
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 135,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.613,
+   "out": 230,
+   "shade": 0.315
+  },
+  "hair/braids": {
+   "dim_fixed": 0.5,
+   "fill": 0.875,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.346
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.653
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.048
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.523,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/fade": {
+   "fill": 0.586,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.439,
+   "out": 230,
+   "shade": -0.096
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.01
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.952,
+   "out": 230,
+   "shade": 0.41
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.377
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.893
+  },
+  "hair/mohawk": {
+   "fill": 0.413,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.767
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.133
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.522
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.054
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.548
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.295
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.554
+  }
+ },
+ "h5-solid": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.875
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.17,
+   "out": 230,
+   "shade": 0.25
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 120,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.577
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 140,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.6,
+   "out": 230,
+   "shade": 0.311
+  },
+  "hair/braids": {
+   "fill": 0.897,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.398
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.653
+  },
+  "hair/cornrows": {
+   "fill": 0.938,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.122
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 190,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.523,
+   "out": 230,
+   "shade": 0.373
+  },
+  "hair/fade": {
+   "fill": 0.586,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.401,
+   "out": 230,
+   "shade": 0.006
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.01
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.952,
+   "out": 230,
+   "shade": 0.41
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.436
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.893
+  },
+  "hair/mohawk": {
+   "fill": 0.413,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.75
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.116
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.522
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.054
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.542
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.3
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.554
+  }
+ },
+ "h6-average": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.492,
+   "out": 230,
+   "shade": 0.357
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 210,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.719
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 205,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.632,
+   "out": 230,
+   "shade": 0.323
+  },
+  "hair/braids": {
+   "fill": 0.887,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.406
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.585
+  },
+  "hair/cornrows": {
+   "fill": 0.941,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.06
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.45,
+   "out": 230,
+   "shade": 0.386
+  },
+  "hair/fade": {
+   "fill": 0.543,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.412,
+   "out": 230,
+   "shade": -0.156
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.04
+  },
+  "hair/high_top": {
+   "fill": 0.898,
+   "keep_hi": 0.838,
+   "out": 230,
+   "shade": 0.41
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.394
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.882
+  },
+  "hair/mohawk": {
+   "fill": 0.426,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.591
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.114
+  },
+  "hair/pompadour": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.542
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.056
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.525
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.294
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.442
+  }
+ },
+ "h6-heavy": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.875
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.145,
+   "out": 230,
+   "shade": 0.5
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 165,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.375
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 190,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.636,
+   "out": 230,
+   "shade": 0.311
+  },
+  "hair/braids": {
+   "fill": 0.907,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.347
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.575
+  },
+  "hair/cornrows": {
+   "fill": 0.941,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.071
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.447,
+   "out": 230,
+   "shade": 0.375
+  },
+  "hair/fade": {
+   "fill": 0.543,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.387,
+   "out": 230,
+   "shade": -0.093
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.045
+  },
+  "hair/high_top": {
+   "fill": 0.898,
+   "keep_hi": 0.826,
+   "out": 230,
+   "shade": 0.394
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.419
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.885
+  },
+  "hair/mohawk": {
+   "fill": 0.431,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.542
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.11
+  },
+  "hair/pompadour": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.521
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.054
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.525
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.281
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.442
+  }
+ },
+ "h6-lean": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.375
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 180,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.821
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.633,
+   "out": 230,
+   "shade": 0.319
+  },
+  "hair/braids": {
+   "fill": 0.885,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.388
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.58
+  },
+  "hair/cornrows": {
+   "fill": 0.941,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.081
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.45,
+   "out": 230,
+   "shade": 0.385
+  },
+  "hair/fade": {
+   "fill": 0.543,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.442,
+   "out": 230,
+   "shade": -0.094
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.04
+  },
+  "hair/high_top": {
+   "fill": 0.898,
+   "keep_hi": 0.837,
+   "out": 230,
+   "shade": 0.411
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.389
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.885
+  },
+  "hair/mohawk": {
+   "fill": 0.427,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.583
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.148
+  },
+  "hair/pompadour": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.544
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.061
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.525
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.292
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.442
+  }
+ },
+ "h6-slim": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.494,
+   "out": 230,
+   "shade": 0.167
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 205,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.958
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 185,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.632,
+   "out": 230,
+   "shade": 0.319
+  },
+  "hair/braids": {
+   "dim_fixed": 0.9,
+   "fill": 0.881,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.329
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.578
+  },
+  "hair/cornrows": {
+   "fill": 0.941,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.037
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.451,
+   "out": 230,
+   "shade": 0.382
+  },
+  "hair/fade": {
+   "fill": 0.543,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.425,
+   "out": 230,
+   "shade": -0.194
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.039
+  },
+  "hair/high_top": {
+   "fill": 0.898,
+   "keep_hi": 0.838,
+   "out": 230,
+   "shade": 0.41
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.885
+  },
+  "hair/mohawk": {
+   "fill": 0.427,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.583
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.14
+  },
+  "hair/pompadour": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.544
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.061
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.523
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.285
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.442
+  }
+ },
+ "h6-solid": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.864
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.241,
+   "out": 230,
+   "shade": 0.409
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 155,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.464
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 185,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.624,
+   "out": 230,
+   "shade": 0.32
+  },
+  "hair/braids": {
+   "fill": 0.903,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.387
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.58
+  },
+  "hair/cornrows": {
+   "fill": 0.941,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.093
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.446,
+   "out": 230,
+   "shade": 0.382
+  },
+  "hair/fade": {
+   "fill": 0.543,
+   "keep_hi": 1.0,
+   "out": 225,
+   "shade": -1.0
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.411,
+   "out": 230,
+   "shade": -0.056
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.039
+  },
+  "hair/high_top": {
+   "fill": 0.898,
+   "keep_hi": 0.839,
+   "out": 230,
+   "shade": 0.409
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.437
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.882
+  },
+  "hair/mohawk": {
+   "fill": 0.427,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.562
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.122
+  },
+  "hair/pompadour": {
+   "fill": 0.906,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.543
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.054
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.525
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.282
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.447
+  }
+ },
+ "h7-average": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 220,
+   "shade": -1.0
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.491,
+   "out": 230,
+   "shade": 0.125
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 185,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.944
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 155,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.615,
+   "out": 230,
+   "shade": 0.32
+  },
+  "hair/braids": {
+   "fill": 0.885,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.421
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.621
+  },
+  "hair/cornrows": {
+   "fill": 0.939,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.021
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.518,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/fade": {
+   "fill": 0.595,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.955
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.411,
+   "out": 230,
+   "shade": -0.098
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.007
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.912,
+   "out": 230,
+   "shade": 0.399
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.407
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.9
+  },
+  "hair/mohawk": {
+   "fill": 0.409,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.65
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.124
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.054
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.295
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.518
+  }
+ },
+ "h7-heavy": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.893
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.23,
+   "out": 230,
+   "shade": 0.45
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 145,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.594
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 150,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.608,
+   "out": 230,
+   "shade": 0.314
+  },
+  "hair/braids": {
+   "fill": 0.903,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.375
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.623
+  },
+  "hair/cornrows": {
+   "fill": 0.939,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.066
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.517,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/fade": {
+   "fill": 0.595,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.961
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.378,
+   "out": 230,
+   "shade": -0.068
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.007
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.913,
+   "out": 230,
+   "shade": 0.401
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.427
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.898
+  },
+  "hair/mohawk": {
+   "fill": 0.409,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.65
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.113
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.054
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.295
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.518
+  }
+ },
+ "h7-lean": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 220,
+   "shade": -1.0
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.488,
+   "out": 230,
+   "shade": 0.071
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 205,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.967
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 155,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.618,
+   "out": 230,
+   "shade": 0.319
+  },
+  "hair/braids": {
+   "fill": 0.881,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.399
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.62
+  },
+  "hair/cornrows": {
+   "fill": 0.939,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.013
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.519,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/fade": {
+   "fill": 0.597,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.955
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.416,
+   "out": 230,
+   "shade": -0.13
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.008
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.91,
+   "out": 230,
+   "shade": 0.407
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.411
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.902
+  },
+  "hair/mohawk": {
+   "fill": 0.409,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.65
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.132
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.059
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.295
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.5
+  }
+ },
+ "h7-slim": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 190,
+   "shade": -1.0
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.481,
+   "out": 230,
+   "shade": 0.167
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.833
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.972
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 140,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.62,
+   "out": 230,
+   "shade": 0.323
+  },
+  "hair/braids": {
+   "fill": 0.875,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": 0.34
+  },
+  "hair/buzz": {
+   "fill": 0.975,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.621
+  },
+  "hair/cornrows": {
+   "fill": 0.939,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.013
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 200,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.518,
+   "out": 230,
+   "shade": 0.366
+  },
+  "hair/fade": {
+   "fill": 0.597,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.961
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.43,
+   "out": 230,
+   "shade": -0.119
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.007
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.912,
+   "out": 230,
+   "shade": 0.401
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.384
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.9
+  },
+  "hair/mohawk": {
+   "fill": 0.411,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.618
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.143
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.056
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.289
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.518
+  }
+ },
+ "h7-solid": {
+  "facial/beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.9
+  },
+  "facial/chinstrap": {
+   "fill": 0.0,
+   "keep_hi": 0.445,
+   "out": 230,
+   "shade": 0.25
+  },
+  "facial/goatee": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 155,
+   "shade": -1.0
+  },
+  "facial/long_beard": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.711
+  },
+  "facial/mustache": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 145,
+   "shade": -1.0
+  },
+  "facial/stubble": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": -1,
+   "shade": 0.0
+  },
+  "hair/afro": {
+   "fill": 0.0,
+   "keep_hi": 0.607,
+   "out": 230,
+   "shade": 0.321
+  },
+  "hair/braids": {
+   "fill": 0.897,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.397
+  },
+  "hair/buzz": {
+   "fill": 0.974,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.625
+  },
+  "hair/cornrows": {
+   "fill": 0.939,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.068
+  },
+  "hair/crew": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 195,
+   "shade": -1.0
+  },
+  "hair/curly": {
+   "fill": 0.0,
+   "keep_hi": 0.518,
+   "out": 230,
+   "shade": 0.372
+  },
+  "hair/fade": {
+   "fill": 0.595,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.961
+  },
+  "hair/flow": {
+   "fill": 0.0,
+   "keep_hi": 0.409,
+   "out": 230,
+   "shade": -0.011
+  },
+  "hair/frohawk": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.007
+  },
+  "hair/high_top": {
+   "fill": 0.894,
+   "keep_hi": 0.914,
+   "out": 230,
+   "shade": 0.399
+  },
+  "hair/locs": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.432
+  },
+  "hair/man_bun": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.898
+  },
+  "hair/mohawk": {
+   "fill": 0.409,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.65
+  },
+  "hair/mullet": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.114
+  },
+  "hair/pompadour": {
+   "fill": 0.902,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/side_part": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.054
+  },
+  "hair/spiky": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": -0.5
+  },
+  "hair/twists": {
+   "fill": 0.0,
+   "keep_hi": 1.0,
+   "out": 230,
+   "shade": 0.295
+  },
+  "hair/waves": {
+   "fill": 0.0,
+   "keep_hi": 0.0,
+   "out": 230,
+   "shade": -0.518
+  }
+ }
+}

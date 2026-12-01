@@ -67,7 +67,7 @@ FIXED = {
     "smear": (255, 255, 255, 150),
     # hats (park mode)
     "hat_band": (176, 30, 44, 255), "fed_band": (40, 34, 30, 255),
-    "gold": (255, 206, 64, 255), "gold_hi": (255, 244, 170, 255), "gold_dk": (204, 146, 30, 255),
+    "gold": (255, 206, 64, 255), "gold_hi": (255, 244, 170, 255), "gold_dk": (204, 146, 30, 255), "gold_deep": (150, 104, 22, 255),
     "pink_in": (245, 140, 170, 255),
     "goat_w": (238, 234, 222, 255), "goat_s": (196, 190, 176, 255), "goat_horn": (156, 134, 104, 255),
     "goat_horn_d": (110, 92, 70, 255), "goat_iris": (240, 196, 70, 255), "goat_eye": (24, 20, 18, 255),
@@ -113,6 +113,7 @@ TINTED = {  # tag -> (slot, shading overlay drawn over the flat tint, mask alpha
     "fh1": ("facial", (0, 0, 0, 95), 255),
     "fh2": ("facial", (255, 255, 255, 64), 255),        # strand highlight, so dark beards show on dark skin
     "stub": ("facial", None, 105),       # stubble: see-through hair color
+    "hairF1": ("hair", (0, 0, 0, 95), 140),           # faded and in shade (360 hair, see render3d.HAIR_CAL)
     # outfit: always tinted, so park-mode cosmetics can recolor them. The
     # league defaults (DEFAULT_OUTFIT) reproduce black shorts, white socks
     # and grey shoes.
@@ -124,6 +125,10 @@ TINTED = {  # tag -> (slot, shading overlay drawn over the flat tint, mask alpha
     "shoe0": ("shoe", None, 255),
     "shoe1": ("shoe", (0, 0, 0, 64), 255),
     "sole": ("sole", None, 255),
+    # 360 hair outlines: hair darkened by a per-style alpha, tinted so they
+    # add no light (render3d.HAIR_CAL); "hairO230" and so on
+    **{"%sO%d" % (t, a_): (slot_, (0, 0, 0, a_), 255) for t, slot_ in (("hair", "hair"), ("fh", "facial"))
+       for a_ in range(0, 256, 5)},
     "hw0": ("headwear", None, 255),
     "hw1": ("headwear", (0, 0, 0, 80), 255),
     "hw2": ("headwear", (255, 255, 255, 80), 255),     # hat highlight
@@ -190,11 +195,13 @@ def _make_body(h, w):
 BODIES = {"h%d-%s" % (h, w): _make_body(h, w) for h in HEIGHT_CLASSES for w in WEIGHT_CLASSES}
 MID_BODY = "h4-average"
 B = BODIES[MID_BODY]
+BODY_NAME = MID_BODY
 
 
 def use_body(name):
-    global B
+    global B, BODY_NAME
     B = BODIES[name]
+    BODY_NAME = name
 
 
 def vec(deg, length=1.0):
