@@ -4160,12 +4160,271 @@ def move_spin_far_frames():
     return [swap_sides(p) for p in move_spin_frames()]
 
 
+# ---------------------------------------------------------------- flashy shots, layups and passes
+# More moves with the dribble-button effects (a colored ball slash, after-
+# images, speed lines), each in its own color (SHOT_FLASH), plus a starburst
+# where the ball leaves his hand (fx_flash). fx_dir turns the take-off trail
+# (degrees off the facing) for steps toward or away from the camera.
+
+def _shot_tail(base, leans, dxs, flash_at=2, burst=(0, 1), kick=None):
+    """The jumper from rise to landing (shoot_frames 2..7) with new leans and drift."""
+    out = []
+    for i, (lean, dx) in enumerate(zip(leans, dxs)):
+        p = dict(base[2 + i], lean=lean, dx=dx)
+        if i in burst:
+            p["fx_burst"] = -1 if dx < 0 else 1
+        if i == flash_at:
+            p["fx_flash"] = 1
+        if kick and i in kick:
+            p["near_leg"] = kick[i]
+        out.append(p)
+    return out
+
+
+def shot_mid_fade_frames():
+    """Mid-range fadeaway: hard jab, gather, and rise leaning way back,
+    drifting away from the basket with the trail streaming out in front."""
+    base = shoot_frames()
+    return [
+        dict(DRIBBLE_POSE),
+        P((58, -12, 0), (-20, -40, 14), (40, 50), (40, 80), lean=28, bob=2, ball=("hip", 13, 9, 1)),   # 1 jab
+        dict(base[0], dx=-1),                                                                     # 2 gather
+        dict(base[1], dx=-1),                                                                     # 3 dip
+    ] + _shot_tail(base, (-10, -18, -24, -20, -12, -4), (-2, -3, -5, -6, -7, -7),
+                   kick={4: (26, 10, 10)})                                                        # rise 4, release 6
+
+
+def shot_kick_fade_frames():
+    """Leg-kick fade: up off both feet, fading back, the near leg kicking
+    out at the defender as the ball goes."""
+    base = shoot_frames()
+    return [
+        dict(DRIBBLE_POSE),
+        dict(base[0]),                                                                            # 1 gather
+        dict(base[1]),                                                                            # 2 dip
+    ] + _shot_tail(base, (-8, -14, -20, -16, -10, -4), (-1, -2, -3, -4, -5, -5),
+                   kick={1: (70, -20, 10), 2: (88, -4, 5), 3: (84, -6, 5)})                       # rise 3, release 5
+
+
+def shot_turnaround_fade_frames():
+    """Back to the basket on the dribble, a 3D turnaround through the front
+    (spinning to face the rim) and a fadeaway out of it."""
+    base = shoot_frames()
+    return [
+        P((22, -14, 0), (-14, -34, 12), (30, 70), (40, 90), lean=12, turn=180,
+          ball=("near", 1.5, 4.5, 1)),                                                            # 0 backing in
+        dict(base[0], turn=230, lean=-4),                                                         # 1 gather, pivot
+        dict(base[0], turn=280, lean=-8, fx_swirl=2),                                             # 2 round through the front
+        dict(base[1], turn=330, dx=-1, fx_swirl=4),                                               # 3 squared up, dip
+    ] + _shot_tail(base, (-10, -16, -22, -18, -10, -4), (-2, -3, -4, -5, -6, -6))                # rise 4, release 6
+
+
+def shot_stepback_three_frames():
+    """Step-back three: jab, a big hop back behind the line, gather and a
+    deep jumper. Drifts about 5 art px back (move him there in the sim)."""
+    base = shoot_frames()
+    return [
+        dict(DRIBBLE_POSE),
+        P((58, -12, 0), (-20, -40, 14), (40, 50), (40, 80), lean=28, bob=2, ball=("hip", 13, 9, 1)),   # 1 jab
+        P((36, -30, 0), (-4, -22, 6), (20, 120), (30, 110), lean=-6, bob=-2, dx=-2,
+          ball=("near", 2.5, 0.0), fx_burst=-1),                                                  # 2 hop back
+        P((24, -24, 0), (6, -16, 4), (20, 135), (28, 120), lean=-4, bob=-3, dx=-4,
+          ball=("near", 3.0, -1.0), fx_burst=-1),                                                 # 3 flying back
+        dict(base[0], dx=-5),                                                                     # 4 land, gather
+        dict(base[1], dx=-5),                                                                     # 5 dip
+    ] + _shot_tail(base, (-4, 0, 0, 0, -2, -12), (-5, -5, -5, -5, -5, -5), burst=())             # rise 6, release 8
+
+
+def shot_sidestep_three_frames():
+    """Side-step three: jab, a big hop sideways (toward the camera, 3D) to
+    get off the defender, then the jumper."""
+    base = shoot_frames()
+    return [
+        dict(DRIBBLE_POSE),
+        P((58, -12, 0), (-20, -40, 14), (40, 50), (40, 80), lean=26, bob=2, turn=20,
+          ball=("hip", 13, 9, 1)),                                                                # 1 jab
+        P((30, -40, 10), (-30, -40, 10), (20, 120), (30, 110), lean=2, bob=-3, turn=-60,
+          ball=("near", 2.5, 0.0), fx_burst=1, fx_dir=-90),                                       # 2 hop sideways
+        P((20, -30, 6), (-22, -34, 8), (20, 135), (28, 120), lean=0, bob=-2, turn=-40,
+          ball=("near", 3.0, -1.0), fx_burst=1, fx_dir=-90),                                      # 3 landing wide
+        dict(base[0], turn=-15),                                                                  # 4 gather, square up
+        dict(base[1]),                                                                            # 5 dip
+    ] + _shot_tail(base, (-4, 0, 0, 0, -2, -12), (0, 0, 0, 0, 0, 0), burst=())                   # rise 6, release 8
+
+
+def layup_euro_flash_frames():
+    """Big euro step: one long step toward the camera, then back across
+    the other way (3D), and up for the layup."""
+    lay = layup_frames()
+    return [
+        dict(lay[0]),                                                                             # 0 gather
+        P((50, 20, -8), (-30, -56, 34), (15, 140), (25, 125), lean=12, turn=-45, dx=1,
+          ball=("near", 3.0, -1.5, 0.6), fx_burst=1, fx_dir=-90),                                 # 1 step one way
+        P((-26, -50, 30), (56, 24, -10), (40, 120), (10, 130), lean=20, bob=1, turn=40, dx=2,
+          ball=("far", 3.0, -1.0, -0.6), fx_burst=1, fx_dir=90),                                  # 2 back across
+        dict(lay[2], dx=3, fx_burst=1),                                                           # 3 take-off
+        dict(lay[3], dx=4),
+        dict(lay[4], dx=4, fx_flash=1),                                                           # 5 release
+        dict(lay[6], dx=4),
+        dict(lay[7], dx=4),
+    ]
+
+
+def layup_spin_frames():
+    """Spin layup: plants, a full 360 in 3D with the swirl, and up."""
+    lay = layup_frames()
+    tuck = dict(near_arm=(30, 120), far_arm=(40, 125))
+    return [
+        dict(lay[0]),                                                                             # 0 gather
+        P((40, -10, 0), (-20, -40, 14), **tuck, lean=10, bob=2, dx=1, ball=("near", 3.0, -1.0), fx_swirl=1),  # 1 plant
+        P((20, -14, 0), (-10, -22, 6), **tuck, lean=6, bob=2, dx=2, turn=-90, ball=("near", 3.0, -1.0), fx_swirl=2),
+        P((20, -16, 0), (-14, -26, 8), **tuck, lean=6, bob=2, dx=3, turn=-180, ball=("near", 3.0, -1.0), fx_swirl=3),
+        P((14, -12, 0), (-8, -18, 4), **tuck, lean=6, bob=2, dx=3, turn=-270, ball=("near", 3.0, -1.0), fx_swirl=4),
+        dict(lay[2], dx=4, fx_swirl=5),                                                           # 5 take-off
+        dict(lay[3], dx=5),
+        dict(lay[4], dx=5, fx_flash=1),                                                           # 7 release
+        dict(lay[6], dx=5),
+        dict(lay[7], dx=5),
+    ]
+
+
+def layup_double_clutch_frames():
+    """Double clutch: up with the ball high, pulls it down in the air as
+    the shot blocker flies by, switches to the far hand and lays it in."""
+    lay = layup_frames()
+    return [
+        dict(lay[0]), dict(lay[1]),                                                               # 0 gather, 1 step
+        dict(lay[2], fx_burst=1),                                                                 # 2 take-off
+        P((88, 5, 5), (-4, -24, 35), (150, 175), (100, 150), lean=-2, lift=9, dx=1,
+          ball=("near", 1.0, -5.0), fx_burst=1),                                                  # 3 ball up high (fake)
+        P((84, 0, 10), (-6, -26, 30), (30, 140), (40, 130), lean=8, lift=12, dx=2,
+          ball=("between", 1.5, -0.5, 0)),                                                        # 4 clutch: pulled down
+        P((80, 0, 10), (-4, -26, 30), (40, 110), (90, 150), lean=4, lift=12, dx=2,
+          ball=("far", 2.0, -2.0, -0.8)),                                                         # 5 switch hands
+        P((70, -6, 10), (-4, -24, 30), (60, 90), (130, 155), lean=0, lift=10, dx=3,
+          ball=("far", 2.0, -4.0, -0.8), fx_flash=1),                                             # 6 release, far hand
+        P((40, -8, 15), (4, -16, 20), (50, 80), (110, 120), lean=2, lift=5, dx=3),
+        dict(lay[7], dx=3),
+    ]
+
+
+def layup_reverse_flash_frames():
+    """Reverse layup: under the rim in 3D and flipped back up over the head
+    off the glass. Ends facing the other way (flipAt: the turn finishes
+    mirrored)."""
+    lay = layup_frames()
+    return [
+        dict(lay[0]), dict(lay[1]),                                                               # 0 gather, 1 step
+        dict(lay[2], dx=2, turn=-30, fx_burst=1),                                                 # 2 take-off
+        P((86, 0, 10), (-6, -24, 35), (172, 196), (-50, -30), lean=-8, dx=4, lift=9, turn=-70,
+          ball=("near", 0.0, -4.5), arms_behind_head=True, fx_burst=1),                           # 3 floating under
+        P((80, -4, 10), (-4, -24, 35), (206, 220), (-60, -40), lean=-12, dx=5, lift=11, turn=-110,
+          ball=("near", -2.5, -3.5)),                                                             # 4 up and back over the head
+        # 5 on: drawn facing the new way (flipAt)
+        P((60, -12, 10), (-4, -20, 30), (222, 240), (-50, -30), lean=-10, dx=-5, lift=10, turn=-30,
+          ball=("near", -3.0, -4.0), fx_flash=1, fx_reset=1),                                     # 5 release off the glass
+        P((30, -10, 15), (0, -14, 20), (170, 190), (-20, 0), lean=-4, dx=-5, lift=4, turn=-10),
+        P((34, -10, 0), (-20, -26, 8), (40, 80), (10, 40), lean=8, dx=-5),                        # 7 land
+    ]
+
+
+def layup_teardrop_frames():
+    """Teardrop floater: early one-foot take-off and a soft, sky-high
+    push off the fingertips."""
+    lay = layup_frames()
+    return [
+        dict(lay[0]), dict(lay[1]),                                                               # 0 gather, 1 step
+        P((60, -10, 10), (-12, -20, 30), (90, 150), (80, 140), lean=2, lift=3, ball=("near", 1.5, -3.5),
+          fx_burst=1),                                                                            # 2 take-off, early
+        P((70, -6, 10), (-8, -22, 30), (150, 172), (110, 150), lean=-2, lift=7, dx=1,
+          ball=("near", 0.5, -5.0)),                                                              # 3 ball up soft
+        P((70, -6, 10), (-8, -22, 30), (165, 178), (110, 150), lean=-4, lift=8, dx=1,
+          ball=("near", 0.5, -6.0), fx_flash=1),                                                  # 4 release, fingertips
+        P((50, -10, 10), (0, -20, 25), (160, 150), (90, 120), lean=-2, lift=6, dx=2),             # 5 wrist flicked
+        dict(lay[6], dx=2),
+        dict(lay[7], dx=2),
+    ]
+
+
+def pass_behind_back_frames():
+    """Behind-the-back pass: wraps the ball round his back and whips it out
+    the far side, ahead of him."""
+    return [
+        P((22, -6, 0), (-12, -26, 8), (20, 100), (30, 110), lean=12, ball=("near", 2.5, 0.5)),   # 0 ball at the hip
+        P((30, -10, 0), (-18, -36, 12), (-50, 10), (30, 80), lean=14, bob=1,
+          ball=("hip", -10, 5, 0.3)),                                                             # 1 swing it back
+        P((34, -10, 0), (-22, -40, 14), (-50, -20), (20, 60), lean=16, bob=1,
+          ball=("hip", -6, 9, -0.6), fx_behind=1),                                                # 2 round the back
+        P((36, -8, 0), (-22, -42, 16), (-30, -60), (30, 60), lean=18, bob=1,
+          ball=("hip", 10, 6, -1), fx_behind=1, fx_flash=1),                                      # 3 whipped out: release
+        P((30, -8, 0), (-18, -36, 12), (-20, -70), (40, 70), lean=16),                            # 4 hand wrapped round
+        P((22, -6, 0), (-12, -26, 8), (10, 60), (20, 60), lean=10),
+        dict(IDLE_POSE),
+    ]
+
+
+def pass_no_look_frames():
+    """No-look: he stares and turns one way, sells it with his head and
+    shoulders, and slings it back the other way across his body. The ball
+    goes opposite to his facing (behind him)."""
+    return [
+        P((20, -5, 0), (-10, -22, 8), (15, 140), (25, 125), lean=10, ball=("near", 3.0, -1.5)),  # 0 hold
+        P((34, 8, -4), (-16, -36, 16), (60, 120), (50, 110), lean=16, turn=25, head_dx=2,
+          ball=("near", 3.5, -1.5)),                                                              # 1 the look: all in one way
+        P((34, 8, -4), (-16, -36, 16), (30, 100), (40, 100), lean=14, turn=20, head_dx=2,
+          ball=("near", 1.0, 0.0)),                                                               # 2 ball dropping to the hip
+        P((30, 6, -4), (-14, -34, 14), (-50, -20), (40, 90), lean=12, turn=15, head_dx=2,
+          ball=("hip", -12, 3, 0.4), fx_flash=1),                                                 # 3 slung back: release
+        P((28, 4, -4), (-12, -30, 12), (-60, -40), (40, 90), lean=12, turn=10, head_dx=2),        # 4 follow-through, still looking away
+        P((22, -4, 0), (-10, -24, 8), (10, 50), (20, 60), lean=8, head_dx=1),
+        dict(IDLE_POSE),
+    ]
+
+
+def pass_alley_oop_frames():
+    """Alley-oop lob: dips with two hands and floats it high toward the rim."""
+    return [
+        P((20, -5, 0), (-10, -22, 8), (15, 140), (25, 125), lean=10, ball=("between", 1.5, -1.0, 0)),  # 0 hold
+        P((44, -16, 0), (36, -22, 0), (20, 60), (26, 60), lean=16, bob=2, ball=("between", 1.0, 1.5, 0)),  # 1 dip
+        P((14, -6, 0), (6, -10, 0), (110, 150), (104, 146), lean=0, ball=("between", 1.5, -4.0, 0)),  # 2 lift
+        P((8, -4, 0), (4, -6, 0), (150, 170), (146, 166), lean=-4, ball=("between", 2.5, -6.0, 0),
+          fx_flash=1),                                                                            # 3 release, high
+        P((8, -4, 0), (4, -6, 0), (150, 160), (146, 156), lean=-4),                               # 4 follow-through
+        P((14, -6, 0), (6, -10, 0), (60, 90), (56, 86), lean=0, head_dy=-1),                       # 5 watching it
+        dict(IDLE_POSE),
+    ]
+
+
+def pass_whip_frames():
+    """One-hand whip: winds it back by the hip and fires a bullet."""
+    return [
+        P((20, -5, 0), (-10, -22, 8), (15, 140), (25, 125), lean=10, ball=("near", 3.0, -1.5)),  # 0 hold
+        P((22, -8, 0), (-12, -26, 8), (-40, 30), (40, 110), lean=6, ball=("hip", -9, 2, 1)),     # 1 wind it back
+        P((46, -4, 0), (-20, -40, 16), (50, 80), (30, 60), lean=18, dx=1,
+          ball=("near", 4.0, -0.5), fx_burst=1),                                                  # 2 step and fire
+        P((48, -2, 0), (-22, -44, 18), (88, 92), (20, 40), lean=22, dx=1,
+          ball=("near", 6.0, -1.0), fx_flash=1, fx_burst=1),                                      # 3 release
+        P((48, -2, 0), (-22, -44, 18), (96, 80), (10, 30), lean=24, dx=1),                        # 4 follow-through
+        P((30, -6, 0), (-14, -30, 10), (40, 60), (20, 50), lean=12),
+        dict(IDLE_POSE),
+    ]
+
+
+SHOT_FLASH = {"shot_mid_fade": "purple", "shot_kick_fade": "pink", "shot_turnaround_fade": "cyan",
+              "shot_stepback_three": "yellow", "shot_sidestep_three": "orange",
+              "layup_euro_flash": "green", "layup_spin": "purple", "layup_double_clutch": "blue",
+              "layup_reverse_flash": "red", "layup_teardrop": "cyan",
+              "pass_behind_back": "purple", "pass_no_look": "blue", "pass_alley_oop": "yellow",
+              "pass_whip": "red"}
+FANCY_PASSES = ("pass_behind_back", "pass_no_look", "pass_alley_oop", "pass_whip")
+
+
 MOVE_ANIMS = ("move_cross_up", "move_cross_down", "move_double_cross", "move_double_cross_far",
               "move_hesi_burst", "move_hesi_burst_far", "move_stepback", "move_stepback_far",
               "move_hesi_cross_up", "move_hesi_cross_down", "move_legs_triple_up", "move_legs_triple_down",
               "move_behind_back_up", "move_behind_back_down", "move_spin", "move_spin_far",
               "post_shimmy_fade", "post_jump_hook", "post_standing_dunk", "post_reverse_layup",
-              "post_spin_reverse_dunk")
+              "post_spin_reverse_dunk") + tuple(SHOT_FLASH)
 FX_SPILL = 40                    # art px the take-off trail may reach past the frame edge
 SLASH = {"core": (255, 252, 214), "hot": (255, 226, 70), "mid": (255, 196, 30), "edge": (255, 132, 20)}
 # each move's effect color: slash ramp (core -> edge), after-images, speed lines
@@ -4179,11 +4438,17 @@ FX_PALETTES = {
                    ghost=((200, 110, 255), (130, 60, 220)), line=((250, 240, 255), (200, 130, 255))),
     "green": dict(core=(236, 255, 236), hot=(120, 255, 140), mid=(40, 210, 90), edge=(16, 130, 60),
                   ghost=((100, 240, 130), (40, 180, 80)), line=((236, 255, 236), (110, 240, 140))),
+    "pink": dict(core=(255, 236, 248), hot=(255, 140, 210), mid=(250, 70, 170), edge=(170, 20, 110),
+                 ghost=((255, 120, 200), (220, 60, 150)), line=((255, 240, 250), (255, 140, 210))),
+    "cyan": dict(core=(232, 255, 255), hot=(110, 250, 240), mid=(20, 210, 210), edge=(10, 120, 140),
+                 ghost=((90, 240, 230), (30, 180, 190)), line=((232, 255, 255), (110, 240, 235))),
+    "orange": dict(core=(255, 244, 228), hot=(255, 180, 80), mid=(255, 120, 20), edge=(190, 60, 10),
+                   ghost=((255, 160, 60), (230, 100, 20)), line=((255, 246, 232), (255, 170, 80))),
 }
 MOVE_COLORS = {"move_hesi_cross_up": "blue", "move_hesi_cross_down": "blue",
                "move_legs_triple_up": "red", "move_legs_triple_down": "red",
                "move_behind_back_up": "purple", "move_behind_back_down": "purple",
-               "move_spin": "green", "move_spin_far": "green", **POST_FLASH}
+               "move_spin": "green", "move_spin_far": "green", **POST_FLASH, **SHOT_FLASH}
 
 
 def _ball_screen(info):
@@ -4208,7 +4473,7 @@ def move_fx(history, palette="yellow", yaw=0):
     behind = (info["ball_depth"] or 0) < -0.2 and (pose.get("fx_behind") or False)
     slash = back if behind else front
     pts = [p_ for p_ in pts if p_]
-    if len(pts) >= 2 and math.dist(pts[-2], pts[-1]) > 3:
+    if info["ball"] and len(pts) >= 2 and math.dist(pts[-2], pts[-1]) > 3:
         # smooth the path (Catmull-Rom through the ball positions) and sample it
         ctrl = [pts[0]] + pts + [pts[-1]]
         path = []
@@ -4247,7 +4512,7 @@ def move_fx(history, palette="yellow", yaw=0):
     d = pose.get("fx_burst")
     if d:
         sil = {p_ for p_, t_ in grid.items() if split_tag(t_)[0] != "smear"}
-        yr = math.radians(yaw)
+        yr = math.radians(yaw + pose.get("fx_dir", 0))
         fwd = (math.cos(yr), -math.sin(yr) * 0.55)          # screen direction of travel (side view: +x)
         n_ = math.hypot(*fwd) or 1.0
         bk = (-d * fwd[0] / n_, -d * fwd[1] / n_)          # unit vector pointing behind him
@@ -4292,6 +4557,19 @@ def move_fx(history, palette="yellow", yaw=0):
                        (bx + math.cos(ang) * r1, by + math.sin(ang) * r1), 1.2, pal["hot"] if j % 2 else pal["mid"])
         for xx in range(int(bx) - 9, int(bx) + 10):            # a hot streak along the floor
             front[(xx, int(by) + 4)] = (pal["core"] if abs(xx - bx) < 4 else pal["mid"]) + (230,)
+    # ---- a starburst where the ball leaves his hand (shots, layups, passes)
+    if pose.get("fx_flash") and info["ball"]:
+        bx, by = _ball_screen(info)
+        for j in range(12):
+            ang = j * math.pi / 6 + 0.26
+            r0, r1 = 4.5, (12.0 if j % 2 == 0 else 8.5)
+            _glow_line(front, (bx + math.cos(ang) * r0, by + math.sin(ang) * r0),
+                       (bx + math.cos(ang) * r1, by + math.sin(ang) * r1), 1.1, pal["hot"] if j % 2 else pal["mid"])
+        for t in range(40):                                       # a ring round the ball
+            ang = t / 40 * 2 * math.pi
+            front[(int(bx + math.cos(ang) * 6.5), int(by + math.sin(ang) * 6.5))] = pal["core"] + (230,)
+        for (sx, sy) in ((-9, -8), (10, -6), (7, 9)):               # sparkles
+            _star(front, bx + sx, by + sy, 2.2, pal["hot"], pal["core"])
     # ---- swirl rings round the body while he spins
     if pose.get("fx_swirl"):
         hip = info["hip"]
@@ -4531,6 +4809,7 @@ for _n in ("crossover_up", "crossover_down", "crossover_quick_up", "crossover_qu
            "screen_contact", "pass", "steal", "steal_success", "stripped"):
     ANIM_GROUP[_n] = "moves"
 ANIM_GROUP.update({n: "dribble_moves" for n in MOVE_ANIMS})
+ANIM_GROUP.update({n: "flash_moves" for n in SHOT_FLASH})   # shots, layups and passes: their own pages
 ANIM_GROUP.update({n: "defense_reactions" for n in DEF_ANIMS})
 for _n in ("shoot", "shoot_pullup", "shoot_fade", "block", "rebound"):
     ANIM_GROUP[_n] = "finish"
@@ -4639,6 +4918,23 @@ ANIMS = [
     ("ft_underhand", ft_underhand_frames, 12, False, {"gather": 1, "release": 4, "holdStart": 5, "holdEnd": 6}),
     ("ft_lane_wait", ft_lane_wait_frames, 5, True, {}),
     ("ft_lane_crash", ft_lane_crash_frames, 12, False, {"go": 1}),
+    ("shot_mid_fade", shot_mid_fade_frames, 12, False, {"jab": 1, "gather": 2, "rise": 4, "release": 6}),
+    ("shot_kick_fade", shot_kick_fade_frames, 12, False, {"gather": 1, "rise": 3, "release": 5}),
+    ("shot_turnaround_fade", shot_turnaround_fade_frames, 12, False, {"gather": 1, "rise": 4, "release": 6}),
+    ("shot_stepback_three", shot_stepback_three_frames, 13, False,
+     {"jab": 1, "burst": 2, "gather": 4, "rise": 6, "release": 8}),
+    ("shot_sidestep_three", shot_sidestep_three_frames, 13, False,
+     {"jab": 1, "burst": 2, "gather": 4, "rise": 6, "release": 8}),
+    ("layup_euro_flash", layup_euro_flash_frames, 12, False, {"gather": 0, "step": 1, "step2": 2, "takeoff": 3, "release": 5}),
+    ("layup_spin", layup_spin_frames, 13, False, {"gather": 0, "spin": 1, "takeoff": 5, "release": 7}),
+    ("layup_double_clutch", layup_double_clutch_frames, 12, False,
+     {"gather": 0, "takeoff": 2, "clutch": 4, "release": 6}),
+    ("layup_reverse_flash", layup_reverse_flash_frames, 12, False, {"gather": 0, "takeoff": 2, "flipAt": 5, "release": 5}),
+    ("layup_teardrop", layup_teardrop_frames, 12, False, {"gather": 0, "takeoff": 2, "release": 4}),
+    ("pass_behind_back", pass_behind_back_frames, 14, False, {"release": 3}),
+    ("pass_no_look", pass_no_look_frames, 13, False, {"look": 1, "release": 3}),
+    ("pass_alley_oop", pass_alley_oop_frames, 12, False, {"dip": 1, "release": 3}),
+    ("pass_whip", pass_whip_frames, 14, False, {"release": 3}),
     ("post_shimmy_fade", post_shimmy_fade_frames, 12, False, {"fake": 1, "flipAt": 5, "rise": 7, "release": 9}),
     ("post_jump_hook", post_jump_hook_frames, 12, False, {"gather": 0, "takeoff": 3, "release": 5}),
     ("post_standing_dunk", post_standing_dunk_frames, 12, False,
@@ -5096,7 +5392,7 @@ DIR_YAW = {"E": 0, "SE": -45, "S": -90, "NE": 45, "N": 90}
 _DIRECTIONAL = re.compile(r"^(idle|walk(_dribble(_far)?)?|run(_(start|stop))?|backpedal|guard_on_ball"
                           r"|defense_(stance|slide|hands_up)|dribble(_run)?(_far)?"
                           r"|crossover_(up|down)|behind_back_(up|down)|between_legs_(up|down)"
-                          r"|hesitation(_far)?|inside_out(_far)?|move_\w+|inbound_\w+)$")
+                          r"|hesitation(_far)?|inside_out(_far)?|move_\w+|inbound_\w+|pass_(behind_back|no_look|alley_oop|whip))$")
 DIRECTIONAL = [n for n, *_ in ANIMS if _DIRECTIONAL.match(n)]
 ANIMS += [("%s@%s" % (n, d), fn, fps, loop, ev) for (n, fn, fps, loop, ev) in list(ANIMS) if n in DIRECTIONAL
           for d in DIR_DRAWN]
