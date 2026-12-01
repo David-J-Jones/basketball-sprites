@@ -12,7 +12,7 @@ export {
   CROSSOVER_STYLES, dribbleMoveAnim, burstDirection, DRIBBLE_BUTTON_MOVES, DRIBBLE_MOVE_COLORS, defenderReaction,
 } from './moves';
 export type { BallHand, HandSwitchMove, DribbleButtonMove, BeatenLevel } from './moves';
-export { PlayerAnimator, DEFAULT_ANIMATOR_OPTIONS, POST_MOVES, FLASHY_POST_MOVES, INBOUND_PASSES, FREE_THROW_ROUTINE, FLASHY_SHOTS, FLASHY_LAYUPS, FANCY_PASSES, opposite } from './animController';
+export { PlayerAnimator, DEFAULT_ANIMATOR_OPTIONS, POST_MOVES, FLASHY_POST_MOVES, INBOUND_PASSES, FREE_THROW_ROUTINE, FLASHY_SHOTS, FLASHY_LAYUPS, FANCY_PASSES, ALLEY_OOP_PASSES, ALLEY_OOP_DUNKS, catchDelay, opposite } from './animController';
 export type { FlashyMove } from './animController';
 export type { Facing, AnimatorInput, AnimatorOutput, AnimatorOptions } from './animController';
 export { SPRITES } from './spriteData';

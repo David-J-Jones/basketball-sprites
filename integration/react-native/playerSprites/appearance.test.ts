@@ -14,7 +14,7 @@ import {
 } from './moves';
 import { BODY_KEYS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from './features';
 import { BODY_LOADERS } from './bodyData';
-import { FANCY_PASSES, FLASHY_LAYUPS, FLASHY_SHOTS } from './animController';
+import { ALLEY_OOP_DUNKS, ALLEY_OOP_PASSES, catchDelay, FANCY_PASSES, FLASHY_LAYUPS, FLASHY_SHOTS } from './animController';
 import { framesOf, headOverlay, SPRITE_DATA as SPRITES } from './frames';
 import type { AnimName } from './types';
 
@@ -177,7 +177,7 @@ describe('sprite data', () => {
 
   it('has flashy shots, layups and passes with effects and a release flash', () => {
     const all = [...FLASHY_SHOTS, ...FLASHY_LAYUPS, ...FANCY_PASSES];
-    expect(all.length).toBe(14);
+    expect(all.length).toBe(16);
     for (const { id } of all) {
       const a = SPRITES.anims[id];
       expect(a.events.release).toBeGreaterThan(0);
@@ -192,6 +192,21 @@ describe('sprite data', () => {
     for (const p of FANCY_PASSES) expect(SPRITES.anims[`${p.id}@N` as AnimName]).toBeDefined();   // passes at any angle
     expect(SPRITES.anims['shot_mid_fade@S' as AnimName]).toBeUndefined();                        // shots stay side-on
     expect(SPRITES.anims.layup_reverse_flash.events.flipAt).toBe(5);
+  });
+
+  it('has alley-oop lobs and finishes caught in the air', () => {
+    for (const p of ALLEY_OOP_PASSES) expect(SPRITES.anims[p].events.release).toBeGreaterThan(0);
+    for (const { id } of ALLEY_OOP_DUNKS) {
+      const ev = SPRITES.anims[id].events;
+      expect(ev.takeoff).toBeLessThan(ev.catch!);
+      expect(ev.catch).toBeLessThan(ev.dunk!);
+      const frames = framesOf('h4-average', id);
+      expect(frames.slice(0, ev.catch).every((f) => f.ball === null)).toBe(true);   // no ball till the lob gets there
+      expect(frames[ev.catch!].ball).not.toBeNull();
+      expect(frames[ev.catch!].fx?.[1]).toBeTruthy();                                // the catch flash
+      expect(catchDelay(id)).toBeCloseTo(ev.catch! / SPRITES.anims[id].fps);
+      expect(SPRITES.anims[id].group).toBe('flash_moves');
+    }
   });
 
   it('has inbound passes and a free-throw routine with their moments', () => {

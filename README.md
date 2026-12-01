@@ -664,7 +664,7 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   | `ft_lane_wait` / `ft_lane_crash` | 4 / 5 | 5 / 12 | yes / no | Crouched on the block; `go: 1` |
 
   Both sets are in their own page groups (`inbounds`, `free_throws`), loaded only when a dead ball needs them.
-- **Flashy shots, layups and passes:** fourteen more moves with the dribble-button effects (a colored ball slash, after-images, speed lines and dust). They also get a starburst where the ball leaves his hand on `release`, each in its own color. `FLASHY_SHOTS`, `FLASHY_LAYUPS` and `FANCY_PASSES` have the labels and colors for a move list. Call `fx.made(rimX, rimY, scale)` when the sim scores one to splash the rim like a dunk; jumps land with a dust puff on their own.
+- **Flashy shots, layups and passes:** sixteen more moves with the dribble-button effects (a colored ball slash, after-images, speed lines and dust). They also get a starburst where the ball leaves his hand on `release`, each in its own color. `FLASHY_SHOTS`, `FLASHY_LAYUPS` and `FANCY_PASSES` have the labels and colors for a move list. Call `fx.made(rimX, rimY, scale)` when the sim scores one to splash the rim like a dunk; jumps land with a dust puff on their own.
 
   | Move | Color | What happens | Events |
   |---|---|---|---|
@@ -682,6 +682,18 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   | `pass_no_look` | blue | Stares and turns one way, slings it behind him the other way | `look: 1`, `release: 3` |
   | `pass_alley_oop` | yellow | Two-hand dip and a high, floating lob | `dip: 1`, `release: 3` |
   | `pass_whip` | red | Winds it back by the hip and fires a one-hand bullet | `release: 3` |
+
+  | `pass_oop_flip` | orange | One-hand flip lob on the move, scooped up off the hip | `release: 3` |
+  | `pass_oop_glass` | cyan | A hard two-hand throw over the top, off the backboard | `step: 2`, `release: 3` |
+
+- **Alley-oops:** a lob (`ALLEY_OOP_PASSES`: `pass_alley_oop`, `pass_oop_flip`, `pass_oop_glass`) and a finish caught in the air (`ALLEY_OOP_DUNKS`). The finisher runs in without the ball, explodes up at `takeoff` with the trail behind him, catches it at `catch` with a flash on the ball, and throws it down at `dunk`, where the dunk splash fires by itself. Start the finish `catchDelay(anim)` seconds before the lob arrives, so the catch lands on the ball.
+
+  | Finish | Color | What happens | Events |
+  |---|---|---|---|
+  | `oop_dunk_one_hand` | yellow | One hand way above the rim, cocked back and flushed | `takeoff: 2`, `catch: 3`, `dunk: 5`, `hangStart/End: 6` |
+  | `oop_dunk_two_hand` | red | Two hands on the catch, back behind the head, hammered down | `takeoff: 2`, `catch: 3`, `dunk: 5`, `hangStart/End: 6` |
+  | `oop_dunk_windmill` | purple | Catches it high, a full windmill, slam | `takeoff: 2`, `catch: 3`, `dunk: 7` |
+  | `oop_dunk_360` | green | Catches it, spins a full 360 in the air in 3D with the swirl, throws it down | `takeoff: 2`, `catch: 3`, `spin: 4`, `dunk: 7`, `hangStart/End: 8` |
 
   The passes have the 3D facings, so play them at any angle. For the no-look, face him with `noLookFacing(passDir)` (the opposite way) and send the ball toward `passDir`. The shots and layups are drawn side-on, toward the basket, and they drift: the fades go 5-7 art px back, the step-back about 5 and the layups up to 5 forward, so move the player there in the sim as they play. They're in their own page group (`flash_moves`), loaded only when one plays.
 - **Guarding:** pass `onBall: true` in the animator input for the defender on the ball handler. When he is defending and not moving he plays `guard_on_ball` (a low, active stance with hand jabs) instead of `defense_stance`.

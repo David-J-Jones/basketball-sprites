@@ -178,7 +178,31 @@ export const FANCY_PASSES: FlashyMove[] = [
   { id: 'pass_no_look', label: 'No-look', color: 'blue' },
   { id: 'pass_alley_oop', label: 'Alley-oop lob', color: 'yellow' },
   { id: 'pass_whip', label: 'One-hand whip', color: 'red' },
+  { id: 'pass_oop_flip', label: 'One-hand oop flip', color: 'orange' },
+  { id: 'pass_oop_glass', label: 'Oop off the glass', color: 'cyan' },
 ];
+
+/** The lob passes that set up an alley-oop. */
+export const ALLEY_OOP_PASSES: AnimName[] = ['pass_alley_oop', 'pass_oop_flip', 'pass_oop_glass'];
+
+/**
+ * Alley-oop finishes. The finisher runs in without the ball, takes off at
+ * `takeoff`, catches it at `catch` (a flash on the ball) and throws it down
+ * at `dunk` (the dunk splash fires by itself). Start the finish so `catch`
+ * lands when the lob arrives: `catchDelay(anim)` seconds after play().
+ */
+export const ALLEY_OOP_DUNKS: FlashyMove[] = [
+  { id: 'oop_dunk_one_hand', label: 'One-hand oop', color: 'yellow' },
+  { id: 'oop_dunk_two_hand', label: 'Two-hand oop', color: 'red' },
+  { id: 'oop_dunk_windmill', label: 'Windmill oop', color: 'purple' },
+  { id: 'oop_dunk_360', label: '360 oop', color: 'green' },
+];
+
+/** Seconds from the start of an animation to its `catch` frame (0 if it has none). */
+export function catchDelay(anim: AnimName): number {
+  const a = ANIMS[anim];
+  return a && a.events.catch !== undefined ? a.events.catch / a.fps : 0;
+}
 
 /**
  * Inbounding after the ball goes out of bounds. Loop `inbound_hold` (ball

@@ -4419,6 +4419,118 @@ SHOT_FLASH = {"shot_mid_fade": "purple", "shot_kick_fade": "pink", "shot_turnaro
 FANCY_PASSES = ("pass_behind_back", "pass_no_look", "pass_alley_oop", "pass_whip")
 
 
+# ---- alley-oops: a lob pass and a finish caught in the air. The finisher
+# runs in without the ball, catches it at `catch` (a flash on the ball) and
+# throws it down at `dunk` (the app's dunk splash). Time the lob to land in
+# his hands on the catch frame.
+OOP_UP = dict(arms_behind_head=True, reach=1.3, shrug=3)
+
+
+def _oop_rise(burst_color_frames=True):
+    """Run in, plant on two feet and explode up with both arms reaching (no ball yet)."""
+    return [
+        P(RUN_LEG[0], RUN_LEG[4], RUN_ARM[0], RUN_ARM[4], lean=16),                               # 0 running in
+        P((64, -18, 0), (58, -22, 0), (-30, 10), (-36, 6), lean=26, bob=1, dx=1),                  # 1 plant, arms back
+        P((6, -2, 45), (-4, -8, 50), (140, 165), (136, 160), lean=6, lift=4, dx=2, fx_burst=1),   # 2 explode up, reaching
+    ]
+
+
+def oop_dunk_one_hand_frames():
+    """Catches it one-handed way above the rim, cocks it back and flushes it."""
+    return _oop_rise() + [
+        P((30, -20, 25), (18, -28, 30), (176, 182), (130, 150), lean=-2, lift=13, dx=3,
+          ball=("near", 0.5, -5.0), fx_flash=1, fx_burst=1, **OOP_UP),                            # 3 catch
+        P((50, -40, 20), (38, -50, 25), (215, 200), (120, 140), lean=-8, lift=16, dx=4,
+          ball=("near", -2.0, -2.5, 0.3), **OOP_UP),                                              # 4 cocked back
+        P((50, -40, 25), (38, -50, 30), (130, 110), (100, 110), lean=8, lift=15, dx=5, head_dx=-1,
+          ball=("near", 3.0, -1.0)),                                                              # 5 flush
+        P((50, -40, 25), (38, -50, 30), (160, 150), (100, 110), lean=6, lift=13, dx=5),            # 6 hanging
+        P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=20, dx=5),                          # 7 land
+    ]
+
+
+def oop_dunk_two_hand_frames():
+    """Two hands on the catch, brought back behind the head and hammered down."""
+    return _oop_rise() + [
+        P((30, -20, 25), (18, -28, 30), (172, 186), (178, 190), lean=-2, lift=13, dx=3,
+          ball=("between", 0.0, -4.5, 0), fx_flash=1, fx_burst=1, **OOP_UP),                      # 3 catch
+        P((60, -50, 20), (48, -60, 25), (215, 200), (222, 205), lean=-10, lift=16, dx=4,
+          ball=("between", -2.0, -2.5, 0), **OOP_UP),                                             # 4 cocked behind the head
+        P((50, -40, 25), (38, -50, 30), (132, 112), (126, 106), lean=10, lift=15, dx=5, head_dx=-1,
+          ball=("between", 2.0, -1.0)),                                                           # 5 hammer
+        P((50, -40, 25), (38, -50, 30), (160, 150), (156, 146), lean=8, lift=13, dx=5),            # 6 hanging on
+        P((62, -20, 0), (56, -26, 0), (40, 70), (30, 60), lean=22, dx=5),                          # 7 land
+    ]
+
+
+def oop_dunk_windmill_frames():
+    """Catches it high, brings it down and round in a full windmill, slams it."""
+    return _oop_rise() + [
+        P((30, -20, 25), (18, -28, 30), (176, 182), (130, 150), lean=-2, lift=13, dx=3,
+          ball=("near", 0.5, -5.0), fx_flash=1, fx_burst=1, **OOP_UP),                            # 3 catch
+        P((40, -30, 20), (28, -40, 25), (90, 95), (130, 150), lean=2, lift=15, dx=3,
+          ball=("near", 3.5, -0.5)),                                                              # 4 down in front
+        P((50, -30, 20), (36, -40, 25), (-50, -30), (130, 150), lean=2, lift=16, dx=4,
+          ball=("near", -1.0, 2.0)),                                                              # 5 round the bottom
+        P((50, -30, 20), (36, -40, 25), (235, 225), (150, 160), lean=0, lift=16, dx=4,
+          ball=("near", -1.5, -2.0, 0.2), **OOP_UP),                                              # 6 over the top
+        P((50, -40, 25), (38, -50, 30), (130, 110), (100, 110), lean=6, lift=15, dx=5, head_dx=-1,
+          ball=("near", 3.0, -1.0)),                                                              # 7 slam
+        P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=20, dx=5),                          # 8 land
+    ]
+
+
+def oop_dunk_360_frames():
+    """Catches it with two hands, spins a full 360 in the air (3D, the swirl)
+    and throws it down."""
+    spin = dict(near_arm=(150, 170), far_arm=(146, 166), lift=15, **OOP_UP)
+    return _oop_rise() + [
+        P((30, -20, 25), (18, -28, 30), (172, 186), (178, 190), lean=-2, lift=13, dx=3,
+          ball=("between", 0.0, -4.5, 0), fx_flash=1, fx_burst=1, **OOP_UP),                      # 3 catch
+        P((40, -30, 20), (28, -40, 25), lean=0, dx=3, turn=-90, ball=("between", 0.0, -4.0, 0), fx_swirl=1, **spin),
+        P((40, -30, 20), (28, -40, 25), lean=0, dx=4, turn=-180, ball=("between", 0.0, -4.0, 0), fx_swirl=3, **spin),
+        P((40, -30, 20), (28, -40, 25), lean=0, dx=4, turn=-270, ball=("between", 0.0, -4.0, 0), fx_swirl=5, **spin),
+        P((50, -40, 25), (38, -50, 30), (132, 112), (126, 106), lean=10, lift=15, dx=5, head_dx=-1,
+          ball=("between", 2.0, -1.0)),                                                           # 7 slam, all the way round
+        P((50, -40, 25), (38, -50, 30), (160, 150), (156, 146), lean=8, lift=13, dx=5),            # 8 hanging on
+        P((62, -20, 0), (56, -26, 0), (40, 70), (30, 60), lean=22, dx=5),                          # 9 land
+    ]
+
+
+def pass_oop_flip_frames():
+    """One-hand flip lob on the move: scooped up off the hip and floated."""
+    return [
+        P((20, -5, 0), (-10, -22, 8), (15, 140), (25, 125), lean=10, ball=("near", 3.0, -1.5)),  # 0 hold
+        P((40, -6, 0), (-20, -40, 14), (10, 40), (30, 90), lean=16, bob=1, ball=("near", 2.0, 3.0)),  # 1 down to the hip
+        P((36, -6, 0), (-18, -36, 12), (90, 130), (30, 80), lean=10, ball=("near", 2.5, -2.0)),  # 2 scoop up
+        P((30, -6, 0), (-16, -32, 10), (150, 168), (30, 70), lean=4, ball=("near", 1.5, -5.0),
+          fx_flash=1),                                                                            # 3 release, floated
+        P((26, -6, 0), (-14, -28, 8), (160, 176), (30, 60), lean=2),                              # 4 follow-through
+        P((22, -6, 0), (-12, -26, 8), (60, 80), (20, 60), lean=6, head_dy=-1),
+        dict(IDLE_POSE),
+    ]
+
+
+def pass_oop_glass_frames():
+    """Off the glass: a hard two-hand throw over the top, aimed at the backboard."""
+    return [
+        P((20, -5, 0), (-10, -22, 8), (15, 140), (25, 125), lean=10, ball=("between", 1.5, -1.0, 0)),  # 0 hold
+        P((20, -10, 0), (-6, -12, 4), (176, 200), (172, 196), lean=-8, ball=("between", -1.0, -5.0, 0)),  # 1 cocked overhead
+        P((44, -6, 0), (-22, -40, 16), (160, 170), (156, 166), lean=6, dx=1,
+          ball=("between", 1.5, -5.5, 0), fx_burst=1),                                            # 2 step into it
+        P((48, -4, 0), (-22, -44, 18), (130, 140), (126, 136), lean=16, dx=1,
+          ball=("between", 3.5, -4.5, 0), fx_flash=1, fx_burst=1),                                # 3 release, hard
+        P((48, -4, 0), (-22, -44, 18), (100, 100), (96, 96), lean=20, dx=1),                       # 4 follow-through
+        P((30, -6, 0), (-14, -30, 10), (40, 60), (30, 50), lean=10),
+        dict(IDLE_POSE),
+    ]
+
+
+OOP_FLASH = {"oop_dunk_one_hand": "yellow", "oop_dunk_two_hand": "red", "oop_dunk_windmill": "purple",
+             "oop_dunk_360": "green", "pass_oop_flip": "orange", "pass_oop_glass": "cyan"}
+SHOT_FLASH.update(OOP_FLASH)
+
+
 MOVE_ANIMS = ("move_cross_up", "move_cross_down", "move_double_cross", "move_double_cross_far",
               "move_hesi_burst", "move_hesi_burst_far", "move_stepback", "move_stepback_far",
               "move_hesi_cross_up", "move_hesi_cross_down", "move_legs_triple_up", "move_legs_triple_down",
@@ -4935,6 +5047,15 @@ ANIMS = [
     ("pass_no_look", pass_no_look_frames, 13, False, {"look": 1, "release": 3}),
     ("pass_alley_oop", pass_alley_oop_frames, 12, False, {"dip": 1, "release": 3}),
     ("pass_whip", pass_whip_frames, 14, False, {"release": 3}),
+    ("pass_oop_flip", pass_oop_flip_frames, 13, False, {"release": 3}),
+    ("pass_oop_glass", pass_oop_glass_frames, 14, False, {"step": 2, "release": 3}),
+    ("oop_dunk_one_hand", oop_dunk_one_hand_frames, 12, False,
+     {"plant": 1, "takeoff": 2, "catch": 3, "dunk": 5, "hangStart": 6, "hangEnd": 6}),
+    ("oop_dunk_two_hand", oop_dunk_two_hand_frames, 12, False,
+     {"plant": 1, "takeoff": 2, "catch": 3, "dunk": 5, "hangStart": 6, "hangEnd": 6}),
+    ("oop_dunk_windmill", oop_dunk_windmill_frames, 13, False, {"plant": 1, "takeoff": 2, "catch": 3, "dunk": 7}),
+    ("oop_dunk_360", oop_dunk_360_frames, 13, False,
+     {"plant": 1, "takeoff": 2, "catch": 3, "spin": 4, "dunk": 7, "hangStart": 8, "hangEnd": 8}),
     ("post_shimmy_fade", post_shimmy_fade_frames, 12, False, {"fake": 1, "flipAt": 5, "rise": 7, "release": 9}),
     ("post_jump_hook", post_jump_hook_frames, 12, False, {"gather": 0, "takeoff": 3, "release": 5}),
     ("post_standing_dunk", post_standing_dunk_frames, 12, False,
@@ -5392,7 +5513,7 @@ DIR_YAW = {"E": 0, "SE": -45, "S": -90, "NE": 45, "N": 90}
 _DIRECTIONAL = re.compile(r"^(idle|walk(_dribble(_far)?)?|run(_(start|stop))?|backpedal|guard_on_ball"
                           r"|defense_(stance|slide|hands_up)|dribble(_run)?(_far)?"
                           r"|crossover_(up|down)|behind_back_(up|down)|between_legs_(up|down)"
-                          r"|hesitation(_far)?|inside_out(_far)?|move_\w+|inbound_\w+|pass_(behind_back|no_look|alley_oop|whip))$")
+                          r"|hesitation(_far)?|inside_out(_far)?|move_\w+|inbound_\w+|pass_(behind_back|no_look|alley_oop|whip|oop_flip|oop_glass))$")
 DIRECTIONAL = [n for n, *_ in ANIMS if _DIRECTIONAL.match(n)]
 ANIMS += [("%s@%s" % (n, d), fn, fps, loop, ev) for (n, fn, fps, loop, ev) in list(ANIMS) if n in DIRECTIONAL
           for d in DIR_DRAWN]
