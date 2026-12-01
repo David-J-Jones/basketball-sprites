@@ -27,7 +27,9 @@ Run:  python3 tools/generate_sprites.py
 """
 import hashlib
 import re
+import collections
 import json
+import pickle
 import multiprocessing
 import zlib
 import math
@@ -157,6 +159,9 @@ DEFAULT_OUTFIT = {"shorts": "#3E3E46", "sock": "#F2F2F6", "shoe": "#AAACB4", "so
 WEAR_REGIONS = ["sa", "sb", "sn", "sf", "wr", "tl", "sh", "pl"]
 WEAR_NAMES = {"sa": "sleeveShort", "sb": "sleeveLong", "sn": "armSleeveNear", "sf": "armSleeveFar",
               "wr": "wristband", "tl": "shortsLong", "sh": "sockTall", "pl": "pantsLong"}
+# the game's wear slots end with two legacy cowboy-boot regions nothing draws
+# any more (the boots are their own layer): exported as empty slots
+WEAR_LEGACY = ["bootShaft", "bootTop"]
 _SPLIT = {}
 
 
@@ -1255,6 +1260,32 @@ def legprint_hot_dog(u, v):
 
 # pants layers drawn over the outline/shading layer (they bring their own edges)
 LEG_PRINTS_OVER = {"rocket_car", "hot_dog"}
+
+# Court-collection designs, painted on the shorts and the sneakers (the game's
+# own store items, 2k-league tools/sprites/generate_store.py): (base, accent,
+# light). Shorts: the accent band down the outer 23% of each leg, light to
+# 36%, base after (Sunset adds an accent stripe every 6 rows). Sneakers: light
+# at the toe end past 74%, the accent band 30-60%, base elsewhere.
+COURT_COLLECTIONS = {
+    "sunset": ((0x27, 0x21, 0x3E), (0xF2, 0x77, 0x62), (0xFF, 0xC8, 0x75)),
+    "glacier": ((0x16, 0x3F, 0x51), (0x47, 0xC7, 0xD4), (0xDD, 0xFA, 0xF4)),
+    "after_hours": ((0x18, 0x1C, 0x32), (0xB3, 0xF4, 0x5B), (0x93, 0x81, 0xE8)),
+}
+
+
+def court_shorts_colour(design, f, row):
+    """f: 0 at the outer side of the leg .. 1 at the inner side; row: art px row."""
+    base, accent, light = COURT_COLLECTIONS[design]
+    if f < 0.23 or (design == "sunset" and row % 6 == 0):
+        return accent
+    return light if f < 0.36 else base
+
+
+def court_shoe_colour(design, t):
+    """t: 0 at the heel .. 1 at the toe."""
+    base, accent, light = COURT_COLLECTIONS[design]
+    return light if t > 0.74 else accent if 0.3 <= t <= 0.6 else base
+
 
 LEG_PRINTS = {
     "parachute": ("Parachute pants", legprint_parachute),
@@ -4947,11 +4978,93 @@ for _s in SHOT_STYLES:
         ANIM_GROUP[_n % _s] = "shot_" + _s
 
 
+# Load units: one family of animations at one facing ("shots@SE"), each a
+# small set of pages (about 0.5-2 MB decoded per body), so the game decodes
+# only the families and facings on screen. CLASSIC_GROUP maps a family to the
+# classic pack's group of the same anims.
+FAMILY = {}
+for _fam, _names in {
+    "idle": ("idle", "idle_hips", "idle_knees"),
+    "walk_run": ("walk", "run", "run_start", "run_stop"),
+    "turns": ("turn", "turn_run", "turn_dribble"),
+    "dribble": ("dribble", "dribble_far"),
+    "dribble_run": ("dribble_run", "dribble_run_far"),
+    "walk_dribble": ("walk_dribble", "walk_dribble_far"),
+    "defense": ("defense_stance", "defense_slide", "defense_hands_up", "guard_on_ball", "backpedal"),
+    "shots": ("shoot", "shoot_fade", "shoot_pullup"),
+    "plays": ("block", "rebound", "steal"),
+    "pass": ("pass",),
+    "screens": ("screen_set", "screen_hold", "screen_contact"),
+    "layups": ("layup", "layup_finger_roll", "layup_floater"),
+    "layups_2": ("layup_euro", "layup_reverse", "layup_scoop"),
+    "dunks": ("dunk_basic", "dunk_two_hand", "dunk_athletic", "dunk_hang"),
+    "dunks_2": ("dunk_windmill", "dunk_tomahawk", "dunk_reverse", "dunk_cradle"),
+    "post": ("post_up", "post_hook", "post_fadeaway", "post_fade_one_leg", "spin_move"),
+    "post_moves": tuple(POST_FLASH),
+    "moves": ("crossover_up", "crossover_down", "behind_back_up", "behind_back_down", "between_legs_up",
+              "between_legs_down", "hesitation", "hesitation_far"),
+    "moves_double": ("crossover_double_up", "crossover_double_down"),
+    "moves_hesi": ("crossover_hesi_up", "crossover_hesi_down"),
+    "moves_inout": ("inside_out", "inside_out_far"),
+    "moves_quick": ("crossover_quick_up", "crossover_quick_down"),
+    "moves_wide": ("crossover_wide_up", "crossover_wide_down"),
+    "moves_steal": ("steal_success", "stripped"),
+    "defense_reactions": DEF_ANIMS,
+    "extras": ("celebrate", "point_up", "frustrated"),
+    "celebrations": tuple(CELEBRATIONS),
+    "inbounds": INBOUND_ANIMS,
+    "free_throws": FREE_THROW_ANIMS,
+    "flash_shots": tuple(n for n in SHOT_FLASH if n.startswith("shot_")),
+    "flash_layups": tuple(n for n in SHOT_FLASH if n.startswith("layup_")),
+    "flash_passes": tuple(n for n in SHOT_FLASH if n.startswith("pass_")),
+    "oops": tuple(n for n in SHOT_FLASH if n.startswith("oop_")),
+}.items():
+    for _n in _names:
+        FAMILY[_n] = _fam
+for _s in ("upright", "power", "bounce", "glide", "loose"):
+    FAMILY["run_" + _s] = "run_" + _s
+for _s in DRIBBLE_STYLES:
+    for _n in ("dribble_%s", "dribble_%s_far", "dribble_run_%s", "dribble_run_%s_far"):
+        FAMILY[_n % _s] = "dribble_" + _s
+for _s in SHOT_STYLES:
+    for _n in ("shoot_%s", "shoot_%s_pullup", "shoot_%s_fade"):
+        FAMILY[_n % _s] = "shot_" + _s
+for _n in MOVE_ANIMS:                                # the dribble-button moves: one family per move
+    if _n.startswith("move_"):
+        FAMILY[_n] = _n[:-4] if _n.endswith("_far") else _n.rsplit("_", 1)[0] if _n.endswith(("_up", "_down")) \
+            else _n
+CLASSIC_GROUP = {
+    "idle": "core", "walk_run": "core", "turns": "core", "dribble": "core", "dribble_run": "core",
+    "walk_dribble": "core", "defense": "core", "shots": "finish", "plays": "finish", "pass": "moves",
+    "screens": "moves", "layups": "layups", "layups_2": "layups", "dunks": "dunks", "dunks_2": "dunks",
+    "post": "post", "moves": "moves", "extras": "extras", "celebrations": "celebrations",
+    **{g: g for g in ("moves_double", "moves_hesi", "moves_inout", "moves_quick", "moves_wide", "moves_steal")},
+    **{"run_" + _s: "run_" + _s for _s in ("upright", "power", "bounce", "glide", "loose")},
+    **{"dribble_" + _s: "dribble_" + _s for _s in DRIBBLE_STYLES},
+    **{"shot_" + _s: "shot_" + _s for _s in SHOT_STYLES},
+}
+_CLASSIC_STEAL = {"steal": "moves"}                  # steal is in "moves" in the classic pack, "plays" here
+
+
+def anim_family(name):
+    base = name.partition("@")[0]
+    if base not in FAMILY:
+        raise KeyError("no load family for %s" % base)
+    return FAMILY[base]
+
+
+def anim_facing(name):
+    return name.partition("@")[2] or "E"
+
+
 def anim_group(name):
-    if "@" in name:                                   # a direction of a 360 animation: its own pages
-        base, d = name.split("@")
-        return ANIM_GROUP.get(base, "core") + "@" + d
-    return ANIM_GROUP.get(name, "core")
+    """The anim's load unit: "<family>@<facing>"."""
+    return "%s@%s" % (anim_family(name), anim_facing(name))
+
+
+def classic_group(name):
+    base = name.partition("@")[0]
+    return _CLASSIC_STEAL.get(base) or CLASSIC_GROUP.get(FAMILY.get(base))
 
 
 ANIMS = [
@@ -5250,6 +5363,47 @@ def cut_piece(pixels, kind):
     return key, img.size, x0, y0, zlib.compress(raw, 1)
 
 
+def _skyline_spot(sky, w, h, limit):
+    """Bottom-left skyline packing: the (x, y) where a w x h box sits lowest
+    (then leftmost) on the skyline [(x, width, y)...], or None if it won't fit."""
+    best = None
+    for i, (sx, _, _) in enumerate(sky):
+        if sx + w > limit:
+            break
+        top, cov, j = 0, 0, i
+        while cov < w and j < len(sky):
+            top = max(top, sky[j][2])
+            cov = sky[j][0] + sky[j][1] - sx
+            j += 1
+        if cov < w or top + h > limit:
+            continue
+        if best is None or top < best[1] or (top == best[1] and sx < best[0]):
+            best = (sx, top)
+    return best
+
+
+def _skyline_add(sky, x, w, top):
+    """Raise the skyline over [x, x + w) to top (in place)."""
+    out = []
+    for (a, b, c) in sky:
+        e = a + b
+        if e <= x or a >= x + w:
+            out.append((a, b, c))
+            continue
+        if a < x:
+            out.append((a, x - a, c))
+        if e > x + w:
+            out.append((x + w, e - x - w, c))
+    out.append((x, w, top))
+    out.sort()
+    sky[:] = []
+    for seg in out:
+        if sky and sky[-1][2] == seg[2] and sky[-1][0] + sky[-1][1] == seg[0]:
+            sky[-1] = (sky[-1][0], sky[-1][1] + seg[1], seg[2])
+        else:
+            sky.append(seg)
+
+
 class Atlas:
     """Detail pieces are stored at 1x and upscaled to SCALE (nearest) when
     packed; mask pieces are stored at MASK_RES and drawn scaled up by the
@@ -5276,34 +5430,35 @@ class Atlas:
         return self.index[k]
 
     def pack(self):
-        """Shelf-pack pieces into pages. Returns (pages, page groups, page
+        """Skyline-pack pieces into pages (bottom-left; tighter than shelves). Returns (pages, page groups, page
         scales, rects): pages is a PackedPages that draws one page at a time
         (all of them at once no longer fit in memory); a page scale says how
         many frame pixels one page pixel covers."""
         rects = [None] * len(self.sizes)
         pages, page_groups, page_scales = [], [], []
+        members = collections.defaultdict(list)
+        for i, g in enumerate(self.keys):
+            members[g].append(i)
         for group, kind in dict.fromkeys(self.keys):
             limit = PAGE_PX // self.UPSCALE[kind]
-            order = sorted((i for i, g in enumerate(self.keys) if g == (group, kind)),
-                           key=lambda i: -self.sizes[i][1])
-            page = None
-            x = y = shelf_h = 0
+            order = sorted(members[(group, kind)], key=lambda i: (-self.sizes[i][1], -self.sizes[i][0]))
+            sky = None
             for i in order:
                 w, h = self.sizes[i]
-                if page is not None and x + w + PAD > limit:
-                    x, y, shelf_h = PAD, y + shelf_h + PAD, 0
-                if page is None or y + h + PAD > limit:
+                spot = None if sky is None else _skyline_spot(sky, w + PAD, h + PAD, limit)
+                if spot is None:
                     page = len(pages)
                     pages.append([0, 0, kind, []])
                     page_groups.append(group)
                     page_scales.append(SCALE / (self.PER_UNIT[kind] * self.UPSCALE[kind]))
-                    x, y, shelf_h = PAD, PAD, 0
+                    sky = [(PAD, limit - PAD, PAD)]
+                    spot = _skyline_spot(sky, w + PAD, h + PAD, limit)
+                x, y = spot
+                _skyline_add(sky, x, w + PAD, y + h + PAD)
                 rects[i] = (page, x, y, w, h)
                 pages[page][3].append(i)
                 pages[page][0] = max(pages[page][0], x + w + PAD)
                 pages[page][1] = max(pages[page][1], y + h + PAD)
-                x += w + PAD
-                shelf_h = max(shelf_h, h)
         ups = [self.UPSCALE[kind] for _, _, kind, _ in pages]
         out_rects = [[p, px * ups[p], py * ups[p], w * ups[p], h * ups[p]] for p, px, py, w, h in rects]
         return PackedPages(self, pages, rects, ups), page_groups, page_scales, out_rects
@@ -5496,8 +5651,8 @@ def _pt(p):
 
 STAND_POSE = P((0, 0, 0), (0, 0, 0), (0, 0), (0, 0), lean=0)
 FRAME_FIELDS = ["skin", "jersey", "trim", "detail", "head", "nearHand", "farHand", "ball", "ballDepth", "lift",
-                "shorts", "sock", "shoe", "sole", "wear", "prints", "legPrints", "boots",
-                "uniforms", "fx"]
+                "shorts", "sock", "shoe", "sole", "wear", "prints", "shirtHem", "shortsPrints", "shoePrints",
+                "legPrints", "boots", "uniforms", "fx"]
 
 
 def frame_obj(bodies, body, anim, i):
@@ -5513,17 +5668,19 @@ UNIT = {"detail": 1, "mask": MASK_RES}
 # reactions and celebrations stay side-on: players face the basket for those.
 DIR_DRAWN = ("SE", "S", "NE", "N")
 DIR_YAW = {"E": 0, "SE": -45, "S": -90, "NE": 45, "N": 90}
-# Only the classic version of each movement gets the extra facings; signature
-# variants (run styles, dribble styles, crossover variants, idle variants) use
-# their classic version at an angle (DIR_FALLBACK in frames.ts), to keep the
-# atlas about twice today's size instead of four times.
-_DIRECTIONAL = re.compile(r"^(idle|walk(_dribble(_far)?)?|run(_(start|stop))?|backpedal|guard_on_ball"
-                          r"|defense_(stance|slide|hands_up)|dribble(_run)?(_far)?"
-                          r"|crossover_(up|down)|behind_back_(up|down)|between_legs_(up|down)"
-                          r"|hesitation(_far)?|inside_out(_far)?|move_\w+|inbound_\w+|pass_(behind_back|no_look|alley_oop|whip|oop_flip|oop_glass))$")
-DIRECTIONAL = [n for n, *_ in ANIMS if _DIRECTIONAL.match(n)]
-ANIMS += [("%s@%s" % (n, d), fn, fps, loop, ev) for (n, fn, fps, loop, ev) in list(ANIMS) if n in DIRECTIONAL
-          for d in DIR_DRAWN]
+# Every animation is drawn at all 5 facings (W, SW, NW are mirrors): E is the
+# plain name (also exported as "<anim>@E"), the rest "<anim>@<dir>".
+# Celebrations and moods only need E and S (the camera side).
+MOODS = set(CELEBRATIONS) | {"celebrate", "frustrated"}
+
+
+def dirs_for(name):
+    return ("S",) if name in MOODS else DIR_DRAWN
+
+
+DIRECTIONAL = [n for n, *_ in ANIMS]
+ANIMS += [("%s@%s" % (n, d), fn, fps, loop, ev) for (n, fn, fps, loop, ev) in list(ANIMS)
+          for d in dirs_for(n)]
 
 
 def build_body(body):
@@ -5551,6 +5708,7 @@ def build_body(body):
         group = "%s/%s" % (body, anim_group(name))
         base_name, _, d = name.partition("@")
         yaw = DIR_YAW[d or "E"]
+        fac = d or "E"
         out = []
         history = []
         for i, pose in enumerate(fn()):
@@ -5570,7 +5728,7 @@ def build_body(body):
             rec["prints"] = []
             for pname, (_, pfn) in PRINTS.items():
                 pix = {p_: pfn(u_, v_) + (255,) for p_, (u_, v_) in info["print_uv"].items()}
-                rec["prints"].append(ref(to_mask_res(pix, opaque), "mask", "%s/print_%s" % (body, pname)))
+                rec["prints"].append(ref(to_mask_res(pix, opaque), "mask", "%s/print_%s@%s" % (body, pname, fac)))
             rec["legPrints"] = []
             for pname, (_, pfn) in LEG_PRINTS.items():
                 pix = {}
@@ -5585,29 +5743,40 @@ def build_body(body):
                 if pname == "hot_dog":
                     pix.update(info["dog_extras"])                   # bun and sausage
                 rec["legPrints"].append(ref(to_mask_res(pix, set() if pname in LEG_PRINTS_OVER else opaque), "mask",
-                                            "%s/legprint_%s" % (body, pname)))
+                                            "%s/legprint_%s@%s" % (body, pname, fac)))
+            rec["shirtHem"] = ref(to_mask_res({p_: WHITE for p_ in info["hem_px"]}, opaque), "mask", group)
+            rec["shortsPrints"] = [ref(to_mask_res({p_: court_shorts_colour(cn, f_, p_[1]) + (255,)
+                                                    for p_, f_ in info["shorts_design"].items()}, opaque),
+                                       "mask", "%s/court_%s@%s" % (body, cn, fac)) for cn in COURT_COLLECTIONS]
+            rec["shoePrints"] = [ref(to_mask_res({p_: court_shoe_colour(cn, t_) + (255,)
+                                                  for p_, t_ in info["shoe_design"].items()}, opaque),
+                                     "mask", "%s/court_%s@%s" % (body, cn, fac)) for cn in COURT_COLLECTIONS]
             rec["detail"] = ref(detail, "detail", group)
             rec["fx"] = [ref(fx[0], "detail", group), ref(fx[1], "detail", group)] if fx else [None, None]
             rec["uniforms"] = []
             for pname, (a_, b_) in zip(UNIFORM_PATTERNS, uniform_layers(info, bald)):
                 for m_ in (a_, b_):
-                    rec["uniforms"].append(ref(to_mask_res(m_, opaque), "mask", "%s/uniform_%s" % (body, pname)))
+                    rec["uniforms"].append(ref(to_mask_res(m_, opaque), "mask", "%s/uniform_%s@%s" % (body, pname, fac)))
             bm, bd = boot_layers(bald, info["booted"](), where)
-            rec["boots"] = [ref(m_, "mask", "%s/boots" % body) for m_ in bm] + [ref(bd, "detail", "%s/boots" % body)]
+            rec["boots"] = [ref(m_, "mask", "%s/boots@%s" % (body, fac)) for m_ in bm] + \
+                [ref(bd, "detail", "%s/boots@%s" % (body, fac))]
             head = info["head_origin"]
             overlays = []
             for style in HAIR_STYLES:
                 m, d = overlay_layers(bald, info["restyle"](style, None), "hair", where + "/" + style)
-                overlays.append((ref(m, "mask", "hair/" + style, head), ref(d, "detail", "hair/" + style, head)))
+                overlays.append((ref(m, "mask", "hair/%s@%s" % (style, fac), head),
+                                 ref(d, "detail", "hair/%s@%s" % (style, fac), head)))
             for kind in FACIAL_HAIR:
                 m, d = overlay_layers(bald, info["restyle"](None, kind), "facial", where + "/" + kind)
-                overlays.append((ref(m, "mask", "facial/" + kind, head), ref(d, "detail", "facial/" + kind, head)))
+                overlays.append((ref(m, "mask", "facial/%s@%s" % (kind, fac), head),
+                                 ref(d, "detail", "facial/%s@%s" % (kind, fac), head)))
             for kind in HEADWEAR:
                 if kind in STATIC_HEADWEAR and not pose.get("mirror"):
                     m, d = static_overlay(kind, head)
                 else:
                     m, d = overlay_layers(bald, info["restyle"](None, None, kind), "headwear", where + "/" + kind)
-                overlays.append((ref(m, "mask", "headwear/" + kind, head), ref(d, "detail", "headwear/" + kind, head)))
+                overlays.append((ref(m, "mask", "headwear/%s@%s" % (kind, fac), head),
+                                 ref(d, "detail", "headwear/%s@%s" % (kind, fac), head)))
             rec["overlays"] = overlays
             rec["headOrigin"] = head
             rec["nearHand"] = _pt(info["near_hand"])
@@ -5620,90 +5789,199 @@ def build_body(body):
     return body, standing, pieces, frames
 
 
+SHARED_KINDS = ("hair", "facial", "headwear")      # overlay pieces: shared by every body
+
+
+def _is_shared(group):
+    return group.split("/")[0] in SHARED_KINDS
+
+
+def _build_body_to_disk(job):
+    """Worker: build one body and park the result on disk (the main process
+    finishes one body at a time, so the whole set never sits in memory)."""
+    body, tmp = job
+    result = build_body(body)
+    path = os.path.join(tmp, body + ".pickle")
+    with open(path, "wb") as fh:
+        pickle.dump(result, fh, protocol=pickle.HIGHEST_PROTOCOL)
+    return body, path
+
+
+def _draw_page(job):
+    """Worker: draw one atlas page from its compressed pieces and save it."""
+    path, pw, ph, u, members = job
+    img = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    for px, py, w, h, z in members:
+        img.paste(Image.frombytes("RGBA", (w, h), zlib.decompress(z)), (px, py))
+    if u != 1:
+        img = img.resize((pw * u, ph * u), Image.NEAREST)
+    img.save(path, optimize=True)
+    return path
+
+
+class PageWriter:
+    """Hands out page numbers and writes pages as they are packed."""
+
+    def __init__(self, atlas_dir, pool):
+        self.dir, self.pool = atlas_dir, pool
+        self.sizes, self.groups, self.scales = [], [], []
+
+    def add(self, atlas):
+        """Pack an Atlas and write its pages. Returns piece rects in page pixels
+        (with game-wide page numbers), indexed like the atlas's pieces."""
+        packed, groups, scales, rects = atlas.pack()
+        base = len(self.sizes)
+        jobs = []
+        for i, (pw, ph, _, members) in enumerate(packed.specs):
+            u = packed.ups[i]
+            jobs.append((os.path.join(self.dir, "page%d.png" % (base + i)), pw, ph, u,
+                         [(packed.rects[j][1], packed.rects[j][2], packed.rects[j][3], packed.rects[j][4],
+                           atlas.zdata[j]) for j in members]))
+            self.sizes.append([pw * u, ph * u])
+        self.groups += groups
+        self.scales += scales
+        for _ in self.pool.imap_unordered(_draw_page, jobs, chunksize=4):
+            pass
+        return [None if r is None else [r[0] + base] + list(r[1:]) for r in rects]
+
+
+class LazyBodies(dict):
+    """bodies/<body>.json read back on use (a few at a time), for the previews."""
+
+    def __init__(self, names, body_dir):
+        super().__init__((n, None) for n in names)
+        self._dir, self._cache = body_dir, {}
+
+    def __getitem__(self, k):
+        if k not in self:
+            raise KeyError(k)
+        if k not in self._cache:
+            if len(self._cache) > 2:
+                self._cache.clear()
+            with open(os.path.join(self._dir, k + ".json")) as fh:
+                self._cache[k] = json.load(fh)
+        return self._cache[k]
+
+    def values(self):
+        return (self[k] for k in self)
+
+    def items(self):
+        return ((k, self[k]) for k in self)
+
+
 def build_all():
+    """Build every body, pack and write the atlas pages and body files one
+    body at a time, then the shared head pieces. Returns (spriteData, bodies,
+    pages): bodies reads the written body files back on use; pages has the
+    written pages' count and sizes."""
+    import tempfile
+    atlas_dir = os.path.join(RN_DIR, "atlas")
+    body_dir = os.path.join(RN_DIR, "bodies")
+    for d_ in (atlas_dir, body_dir):
+        shutil.rmtree(d_, ignore_errors=True)
+        os.makedirs(d_)
+    tmp = tempfile.mkdtemp(prefix="sprites_build_")
+    order = list(BODIES)
+    paths = {}
     with multiprocessing.Pool() as pool:
-        results = []
-        for r in pool.imap(build_body, BODIES):
-            print("built", r[0], flush=True)
-            results.append(r)
-    atlas = Atlas()
-    idx = {}
-    for _, _, pieces, _ in results:
-        for (group, kind, key), (size, z) in pieces.items():
-            idx[(group, kind, key)] = atlas.put(group, kind, key, size, z)
+        for body, path in pool.imap(_build_body_to_disk, [(b_, tmp) for b_ in order]):
+            print("built", body, flush=True)
+            paths[body] = path
 
-    def conv(r):
-        if r is None:
-            return None
-        group, kind, key, x0, y0 = r
-        k = SCALE / UNIT[kind]
-        return [idx[(group, kind, key)], round(x0 * k, 2), round(y0 * k, 2)]
-
-    # hair / facial overlays: each unique [mask, detail] pair is stored once,
-    # and an overlay set lists one pair index per style (-1 = nothing drawn)
+    shared = Atlas()                                  # hair / facial hair / headwear, every body
     pairs, overlay_sets = {}, {}
-    frames, standing = {}, {}
+    standing, frame_counts = {}, {}
 
     def rnd(pt):
         return None if pt is None else [round(pt[0]), round(pt[1])]
 
-    for body, stand_h, _, fr in results:
-        standing[body] = stand_h
-        frames[body] = {}
-        for name, recs in fr.items():
-            out = []
-            for rec in recs:
-                ids = []
-                for pair in rec["overlays"]:
-                    pair = tuple(tuple(conv(r)) if r else None for r in pair)
-                    ids.append(-1 if pair == (None, None) else pairs.setdefault(pair, len(pairs)))
-                oi = overlay_sets.setdefault(tuple(ids), len(overlay_sets))
-                hx, hy = rec["headOrigin"]
-                # compact record; see FRAME_FIELDS for the order
-                wear_refs = [conv(r) for r in rec["wear"]]
-                out.append([conv(rec["skin"]), conv(rec["jersey"]), conv(rec["trim"]), conv(rec["detail"]),
-                            [oi, hx * SCALE, hy * SCALE], rnd(rec["nearHand"]), rnd(rec["farHand"]),
-                            rnd(rec["ball"]), rec["ballDepth"], rec["lift"],
-                            conv(rec["shorts"]), conv(rec["sock"]), conv(rec["shoe"]), conv(rec["sole"]),
-                            wear_refs if any(wear_refs) else None,
-                            [conv(r) for r in rec["prints"]] if any(rec["prints"]) else None,
-                            [conv(r) for r in rec["legPrints"]] if any(rec["legPrints"]) else None,
-                            [conv(r) for r in rec["boots"]] if any(rec["boots"]) else None,
-                            [conv(r) for r in rec["uniforms"]] if any(rec["uniforms"]) else None,
-                            [conv(r) for r in rec["fx"]] if any(rec["fx"]) else None])
-            frames[body][name] = out
-    pages, page_groups, page_scales, rects = atlas.pack()
+    with multiprocessing.Pool() as wpool:
+        writer = PageWriter(atlas_dir, wpool)
+        for body in order:
+            with open(paths[body], "rb") as fh:
+                _, stand_h, pieces, fr = pickle.load(fh)
+            os.remove(paths[body])
+            standing[body] = stand_h
+            atlas, idx = Atlas(), {}
+            for (group, kind, key), (size, z) in pieces.items():
+                if _is_shared(group):
+                    idx[(group, kind, key)] = ("S", shared.put(group, kind, key, size, z))
+                else:
+                    idx[(group, kind, key)] = ("B", atlas.put(group, kind, key, size, z))
+            del pieces
+            rects = writer.add(atlas)
+            del atlas
+            local = {}
 
-    # Piece tables: overlay pieces (hair, facial hair, headwear) are shared by
-    # every body; each body's own pieces go in its own file, loaded only when
-    # a player with that body is drawn. Refs are indices into those tables.
-    shared = {}
+            def conv(r):
+                """A body piece ref -> [local piece, x, y] in frame px."""
+                if r is None:
+                    return None
+                group, kind, key, x0, y0 = r
+                k = SCALE / UNIT[kind]
+                _, i = idx[(group, kind, key)]
+                return [local.setdefault(i, len(local)), round(x0 * k, 2), round(y0 * k, 2)]
+
+            def conv_shared(r):
+                if r is None:
+                    return None
+                group, kind, key, x0, y0 = r
+                k = SCALE / UNIT[kind]
+                _, i = idx[(group, kind, key)]
+                return (i, round(x0 * k, 2), round(y0 * k, 2))
+
+            out_frames = {}
+            for name, recs in fr.items():
+                out = []
+                for rec in recs:
+                    ids = []
+                    for pair in rec["overlays"]:
+                        pair = tuple(conv_shared(r_) for r_ in pair)
+                        ids.append(-1 if pair == (None, None) else pairs.setdefault(pair, len(pairs)))
+                    oi = overlay_sets.setdefault(tuple(ids), len(overlay_sets))
+                    hx, hy = rec["headOrigin"]
+                    wear_refs = [conv(r_) for r_ in rec["wear"]] + [None] * len(WEAR_LEGACY)
+                    lst = lambda key: [conv(r_) for r_ in rec[key]] if any(rec[key]) else None  # noqa: E731
+                    # compact record; see FRAME_FIELDS for the order
+                    out.append([conv(rec["skin"]), conv(rec["jersey"]), conv(rec["trim"]), conv(rec["detail"]),
+                                [oi, hx * SCALE, hy * SCALE], rnd(rec["nearHand"]), rnd(rec["farHand"]),
+                                rnd(rec["ball"]), rec["ballDepth"], rec["lift"],
+                                conv(rec["shorts"]), conv(rec["sock"]), conv(rec["shoe"]), conv(rec["sole"]),
+                                wear_refs if any(wear_refs) else None,
+                                lst("prints"), conv(rec["shirtHem"]), lst("shortsPrints"), lst("shoePrints"),
+                                lst("legPrints"), lst("boots"), lst("uniforms"), lst("fx")])
+                out_frames[name] = out
+            del fr
+            for name in list(out_frames):
+                if "@" not in name:                   # "<anim>@E": the plain (E) frames under the facing name
+                    out_frames[name + "@E"] = out_frames[name]
+            if body == MID_BODY:
+                frame_counts = {n: len(v) for n, v in out_frames.items()}
+            table = [None] * len(local)
+            for i, li in local.items():
+                table[li] = rects[i]
+            with open(os.path.join(body_dir, body + ".json"), "w") as fh:
+                json.dump({"pieces": table, "frames": out_frames}, fh, separators=(",", ":"))
+            del out_frames, table, rects, local, idx
+            print("wrote", body, "(%d pages so far)" % len(writer.sizes), flush=True)
+        srects = writer.add(shared)
+    shutil.rmtree(tmp, ignore_errors=True)
+
+    # shared piece table: in order of first use by an overlay pair
+    stable = {}
 
     def to_shared(r):
         if r is None:
             return None
-        return [shared.setdefault(r[0], len(shared)), r[1], r[2]]
-    pair_list = [[to_shared(list(r) if r else None) for r in pair] for pair in pairs]
-    bodies = {}
-    for body, fr in frames.items():
-        local = {}
+        return [stable.setdefault(r[0], len(stable)), r[1], r[2]]
+    pair_list = [[to_shared(r_) for r_ in pair] for pair in pairs]
+    shared_pieces = [None] * len(stable)
+    for i, si in stable.items():
+        shared_pieces[si] = srects[i]
 
-        def to_local(r):
-            if r is None:
-                return None
-            return [local.setdefault(r[0], len(local)), r[1], r[2]]
-        out = {}
-        for name, recs in fr.items():
-            out[name] = []
-            for rec in recs:
-                rec = list(rec)
-                for k in (0, 1, 2, 3, 10, 11, 12, 13):
-                    rec[k] = to_local(rec[k])
-                for k in (14, 15, 16, 17, 18, 19):
-                    if rec[k]:
-                        rec[k] = [to_local(r) for r in rec[k]]
-                out[name].append(rec)
-        bodies[body] = {"pieces": [rects[g] for g in sorted(local, key=local.get)], "frames": out}
+    class _Pages(list):
+        sizes = writer.sizes
+    pages = _Pages([None] * len(writer.sizes))
     data = {
         "_comment": "AUTO-GENERATED by tools/generate_sprites.py. All positions are frame pixels.",
         "scale": SCALE,
@@ -5711,10 +5989,10 @@ def build_all():
         "frameHeight": FRAME_H * SCALE,
         "anchorX": ANCHOR_X * SCALE,
         "anchorY": ANCHOR_Y * SCALE,
-        "pages": pages.sizes,
-        "pageGroups": page_groups,
-        "pageScale": page_scales,
-        "pieces": [rects[g] for g in sorted(shared, key=shared.get)],
+        "pages": writer.sizes,
+        "pageGroups": writer.groups,
+        "pageScale": writer.scales,
+        "pieces": shared_pieces,
         "hairStyles": list(HAIR_STYLES),
         "facialHair": list(FACIAL_HAIR),
         "headwear": list(HEADWEAR),
@@ -5723,34 +6001,28 @@ def build_all():
         "legPrintsOver": sorted(LEG_PRINTS_OVER),
         "uniformPatterns": [{"id": k, "label": v[0]} for k, v in UNIFORM_PATTERNS.items()],
         "headwearHides": HEADWEAR_HIDES,
-        "wearRegions": [WEAR_NAMES[r] for r in WEAR_REGIONS],
+        "wearRegions": [WEAR_NAMES[r] for r in WEAR_REGIONS] + WEAR_LEGACY,
+        "courtCollections": list(COURT_COLLECTIONS),
         "defaultOutfit": DEFAULT_OUTFIT,
         "frameFields": FRAME_FIELDS,
         "overlayPairs": pair_list,
         "overlays": [list(o) for o in overlay_sets],
         "standingHeight": standing,
-        "anims": {name: {"fps": fps, "loop": loop, "frameCount": len(frames[MID_BODY][name]),
-                         "group": anim_group(name), "events": ev}
-                  for name, _, fps, loop, ev in ANIMS},
+        "anims": {nm: {"fps": fps, "loop": loop, "frameCount": frame_counts[name],
+                       "group": anim_group(nm), "family": anim_family(nm), "facing": anim_facing(nm),
+                       "classicGroup": classic_group(nm), "events": ev}
+                  for name, _, fps, loop, ev in ANIMS
+                  for nm in ((name, name + "@E") if "@" not in name else (name,))},
     }
-    return data, bodies, pages
+    return data, LazyBodies(order, body_dir), pages
 
 
 def write_rn(data, bodies, pages):
+    """spriteData.json and spriteData.ts (the pages and body files are
+    written by build_all as it goes)."""
     os.makedirs(RN_DIR, exist_ok=True)
-    atlas_dir = os.path.join(RN_DIR, "atlas")
-    shutil.rmtree(atlas_dir, ignore_errors=True)
-    os.makedirs(atlas_dir)
-    for i, p in enumerate(pages):
-        p.save(os.path.join(atlas_dir, "page%d.png" % i), optimize=True)
     with open(os.path.join(RN_DIR, "spriteData.json"), "w") as f:
         json.dump(data, f, separators=(",", ":"))
-    body_dir = os.path.join(RN_DIR, "bodies")
-    shutil.rmtree(body_dir, ignore_errors=True)
-    os.makedirs(body_dir)
-    for body, bd in bodies.items():
-        with open(os.path.join(body_dir, body + ".json"), "w") as f:
-            json.dump(bd, f, separators=(",", ":"))
     lines = [
         "// AUTO-GENERATED by tools/generate_sprites.py - do not edit by hand.",
         "import type { ImageSourcePropType } from 'react-native';",

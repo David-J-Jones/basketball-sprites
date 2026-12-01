@@ -714,6 +714,39 @@ def render_compat(pose, yaw):
             leg_uv[q] = (h["t"] * b["thigh"] * (0.68 if pr.kind == "hem" else 1.0), v_dot(h["n"], F) * b["thigh_r"])
         elif pr.kind == "shin":
             leg_uv[q] = (b["thigh"] + h["t"] * b["shin"], v_dot(h["n"], F) * b["shin_r"])
+    # the game's own layers (2k-league tools/sprites/generate_store.py, here in 3D):
+    # shirt hem = trim / shorts pixels 0..2.6 art px up the torso from the hip;
+    # court designs on the shorts (across each leg's span on screen, from its
+    # outer edge, like the side view's) and on the sneakers (heel to toe)
+    hem_px, shorts_px, shoe_px, leg_rows = set(), {}, {}, {}
+    for q, (pr, h) in st["src"].items():
+        t_ = st["tag"].get(q)
+        if t_ is None:
+            continue
+        base_t = G.split_tag(t_)[0]
+        if pr.kind == "seat" and base_t in ("trim0", "shorts0", "shorts1"):
+            if 0.0 <= v_dot(v_sub(h["p"], hip), tdir) <= 2.6:
+                hem_px.add(q)
+        if pr.kind in ("seat", "thigh", "hem") and base_t in ("shorts0", "shorts1", "shorts2"):
+            right = pr.right if pr.kind != "seat" else v_dot(v_sub(h["p"], hip), R_) >= 0
+            leg_rows.setdefault((right, q[1]), []).append(q[0])
+        if pr.kind == "shoe" and base_t in ("shoe0", "shoe1"):
+            shoe_px[q] = h["t"]                               # 0 = heel, 1 = toe
+    # shorts: per leg and row, how far in from the leg's outer edge on screen
+    # (the side away from the other leg), as a fraction of the leg's width there
+    centre = {}
+    for (right, _), xs in leg_rows.items():
+        c_ = centre.setdefault(right, [0.0, 0])
+        c_[0] += sum(xs)
+        c_[1] += len(xs)
+    centre = {k: v[0] / v[1] for k, v in centre.items()}
+    for (right, row), xs in leg_rows.items():
+        x0, x1 = min(xs), max(xs)
+        other = centre.get(not right)
+        out_right = (centre[right] >= other) if other is not None else (R_[0] >= 0) == right
+        w_ = max(1, x1 - x0 + 1)
+        for x in xs:
+            shorts_px[(x, row)] = ((x1 - x) if out_right else (x - x0)) / w_
     # the hot dog suit's bun pants: the legs and seat in toasted bun colors
     dog_legs = {}
     for q, (pr, h) in st["src"].items():
@@ -721,6 +754,8 @@ def render_compat(pose, yaw):
             lt = v_dot(h["n"], LIGHT)
             key = "crust_hi" if lt > 0.45 else ("crust" if lt > -0.2 else "crust_dk")
             dog_legs[q] = G.HOT_DOG[key] + (255,)
+    peel_flaps = _peel_flaps(st)
+    car_extras = _car_extras(st, pose)
     hc = info["hc"]
     neck = v_sub(hc, comb((info["U"], HEAD_UP), (F, HEAD_FWD)))
     nx, ny = _screen(st, neck)
@@ -737,12 +772,212 @@ def render_compat(pose, yaw):
         "clipped": any(not (0 <= q[0] < FRAME_W and 0 <= q[1] < FRAME_H) for q in st["tag"]),
         "head_origin": head_origin,
         "print_uv": print_uv, "leg_print_uv": leg_uv,
-        "peel_flaps": {}, "car_extras": {},                            # costume extras: side view only for now
+        "peel_flaps": peel_flaps, "car_extras": car_extras,
         "dog_extras": dog_legs,
+        "hem_px": hem_px, "shorts_design": shorts_px, "shoe_design": shoe_px,
         "restyle": lambda style, fac, hw=None: compose(st, style, fac, hw, base=bald),
         "booted": lambda: compose(st, boots=True),
     }
     return bald, out
+
+
+
+# ------------------------------------------------------------------ costume extras in 3D
+def _splatter(st):
+    """A depth-tested pixel writer for extras: put(p3, colour, over) draws a 3D
+    point where it isn't hidden by the body; over(q) says which body pixels
+    it may cover when it is nearer (default: any)."""
+    depth, out, zbuf = st["depth"], {}, {}
+
+    def put(p3, col, over=None):
+        sx, sy = _screen(st, p3)
+        q = (int(math.floor(sx)), int(math.floor(sy)))
+        if not (0 <= q[0] < FRAME_W and 0 <= q[1] < FRAME_H):
+            return
+        d = p3[1]
+        if q in depth and (d > depth[q] - 0.3 or (over and not over(q))):
+            return                                            # behind the body, or a part it must not cover
+        if q in zbuf and zbuf[q] <= d:
+            return
+        zbuf[q] = d
+        out[q] = col
+    return put, out, zbuf
+
+
+def _ring(out, depth, col):
+    """A dark outline round extras where they stick out into empty space."""
+    for (x, y) in list(out):
+        for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if n not in out and n not in depth and 0 <= n[0] < FRAME_W and 0 <= n[1] < FRAME_H:
+                out[n] = col
+
+
+def _peel_flaps(st):
+    """Banana-peel flaps: four strips that hang from the waist all round the
+    body and curl outward past the legs (never over the arms or torso)."""
+    info, b = st["info"], G.B
+    F, R_, tdir, hip = info["F"], info["R"], info["tdir"], info["hip"]
+    BAN = G.BANANA
+    put, out, _ = _splatter(st)
+
+    def legs_only(q):
+        pr = st["src"].get(q)
+        return pr is not None and (pr[0].kind in ("thigh", "hem", "shin", "shoe", "seat"))
+    waist = v_add(hip, v_mul(tdir, 1.6))
+    flap_r, length = b["hip_r"] + 0.4, b["thigh"] * 1.25
+    for a_deg in (25, 155, 215, 335):
+        a = math.radians(a_deg)
+        radial = comb((F, math.cos(a)), (R_, math.sin(a)))
+        tang = comb((F, -math.sin(a)), (R_, math.cos(a)))
+        outside = radial[1] < 0                               # we see the strip's outer (peel) face
+        steps = int(length * 3)
+        for k in range(steps + 1):
+            t = k / steps
+            centre = comb((waist, 1.0), (radial, flap_r + 3.6 * t * t), (tdir, -t * length))
+            w = 1.8 * (1 - 0.45 * t)
+            for jj in range(-int(w * 2), int(w * 2) + 1):
+                j_ = jj / 2
+                curl = abs(j_) >= w - 0.8                     # the edges curl out and show the inside
+                p3 = v_add(centre, v_add(v_mul(tang, j_), v_mul(radial, 0.5 if curl else 0.0)))
+                if t > 0.86:
+                    col = BAN["end"]
+                elif (curl and t > 0.15) or not outside:
+                    col = BAN["inner"]
+                elif jj == 0:
+                    col = BAN["peel_ridge"]
+                else:
+                    lit = v_dot(radial, LIGHT) + 0.3 * j_ * v_dot(tang, LIGHT)
+                    col = BAN["peel_hi"] if lit > 0.05 else BAN["peel"]
+                put(p3, col + (255,), legs_only)
+    _ring(out, st["depth"], (60, 36, 10, 255))
+    return out
+
+
+def _car_extras(st, pose):
+    """The rocket car: a box standing on its tail round the torso (windows and
+    roof on the back, the skirt on the front), wheels at the feet and at the
+    hands (the spokes turn with the legs), and a boost flame out of the tail."""
+    info, b = st["info"], G.B
+    F, R_, tdir, hip = info["F"], info["R"], info["tdir"], info["hip"]
+    depth = st["depth"]
+    put, out, zbuf = _splatter(st)
+    top_u, bot_u, half, wide = b["neck"] + 2.0, -b["thigh"] * 0.9, 7.0, 4.2
+    # ---- the body: ray-cast the box (the camera looks along +Y)
+    corners = [comb((hip, 1.0), (tdir, u_), (F, v_), (R_, w_)) for u_ in (bot_u, top_u) for v_ in (-half, half)
+               for w_ in (-wide, wide)]
+    sxs = [_screen(st, c_)[0] for c_ in corners]
+    sys_ = [_screen(st, c_)[1] for c_ in corners]
+    axes = ((tdir, bot_u, top_u), (F, -half, half), (R_, -wide, wide))
+    body = {}
+    for py in range(max(0, int(min(sys_)) - 1), min(FRAME_H, int(max(sys_)) + 2)):
+        for px in range(max(0, int(min(sxs)) - 1), min(FRAME_W, int(max(sxs)) + 2)):
+            o = (px + 0.5 - st["ox"], -100.0, GROUND + 1 - (py + 0.5) + st["oz"])
+            rel = v_sub(o, hip)
+            t0, t1, face = -1e9, 1e9, None
+            for k_, (ax, lo, hi) in enumerate(axes):
+                o_, d_ = v_dot(rel, ax), ax[1]
+                if abs(d_) < 1e-9:
+                    if not (lo <= o_ <= hi):
+                        t0 = 1e9
+                    continue
+                ta, tb = (lo - o_) / d_, (hi - o_) / d_
+                side = -1 if ta < tb else 1
+                if ta > tb:
+                    ta, tb = tb, ta
+                if ta > t0:
+                    t0, face = ta, (k_, side)
+                t1 = min(t1, tb)
+            if t0 > t1 or face is None:
+                continue
+            hit = v_add(o, (0.0, t0, 0.0))
+            r_ = v_sub(hit, hip)
+            u_, v_, w_ = v_dot(r_, tdir), v_dot(r_, F), v_dot(r_, R_)
+            q = (px, py)
+            if q in depth and hit[1] > depth[q] - 0.3:
+                continue                                      # an arm (or the ball) in front of the car
+            k_, sd = face
+            if k_ == 2:                                       # the doors: as the side view draws them
+                if 2.0 < u_ < top_u and -6.2 < v_ < -2.2:
+                    col = (18, 60, 150) if 6.0 < u_ < 6.9 else \
+                        ((170, 215, 250) if math.floor(u_ * 0.8 - v_) % 4 == 0 else (44, 64, 98))
+                elif v_ < -6.2:
+                    col = (110, 170, 255)
+                elif v_ > 6.0:
+                    col = (24, 24, 30)
+                elif 2.3 < v_ < 3.5 and u_ < 9.0:
+                    col = (255, 140, 30)
+                elif 3.5 <= v_ < 4.0 and u_ < 9.0:
+                    col = (245, 245, 250)
+                elif abs(v_ - 0.6) < 0.5 and -1 < u_ < 8:
+                    col = (18, 60, 150)
+                elif u_ < bot_u + 1.2:
+                    col = (24, 24, 30)
+                else:
+                    col = (30, 100, 230)
+            elif k_ == 1:                                     # roof (back) / underside (front)
+                if sd < 0:
+                    col = ((44, 64, 98) if 2.0 < u_ < top_u - 1.0 and abs(w_) < wide - 1.0 else (110, 170, 255))
+                else:                                         # the chassis: a centre rib and two axles
+                    col = (44, 46, 56) if (abs(w_) < 0.6 or abs(u_ - (bot_u + 2.0)) < 0.5
+                                           or abs(u_ - (top_u - 4.0)) < 0.5) else (24, 24, 30)
+            else:                                             # the nose (top) and the tail bumper
+                col = (30, 100, 230) if sd > 0 else (24, 24, 30)
+            body[q] = (col + (255,), hit[1])
+    for q, (col, d) in body.items():
+        out[q], zbuf[q] = col, d
+    for (x, y) in list(body):                                 # crisp dark edge (drawn over the outlines)
+        if any(n not in body and (n not in depth or depth[n] > body[(x, y)][1])
+               for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))):
+            out[(x, y)] = (20, 20, 26, 255)
+    # ---- boost flame out of the tail, down and back
+    spin = math.radians(pose["near_leg"][0] * 3 + pose["far_leg"][0] * 2)
+    noz = comb((hip, 1.0), (tdir, bot_u + 0.5), (F, -4.0))
+    fdir = v_norm(comb((tdir, -0.85), (F, -0.55)))
+    fl_len = 8.0 + 1.5 * math.sin(spin * 3)
+    for k in range(int(fl_len * 3)):
+        t = k / (fl_len * 3)
+        c_ = v_add(noz, v_mul(fdir, t * fl_len))
+        w = 2.2 * (1 - t) + 0.4
+        col = (255, 250, 210) if t < 0.25 else (255, 200, 60) if t < 0.55 else (255, 120, 30) if t < 0.8 \
+            else (220, 50, 30)
+        for jj in range(-2, 3):
+            for kk in range(-2, 3):
+                p3 = comb((c_, 1.0), (F, jj * w / 4), (R_, kk * w / 4))
+                q = tuple(int(math.floor(v)) for v in _screen(st, p3))
+                if q not in out:
+                    put(p3, col + (255,))
+    # ---- wheels: discs facing sideways, at the feet and at the hands
+    CAR = {"tire": (28, 28, 34, 255), "wall": (64, 64, 72, 255), "rim": (196, 202, 214, 255),
+           "hub": (112, 118, 130, 255), "spoke": (60, 64, 74, 255)}
+    ank_r, ank_l = info["ankles"]
+    for c_, r in ((ank_l, 3.0), (ank_r, 3.2), (info["hand_l"], 3.1), (info["hand_r"], 3.4)):
+        steps = int(r / 0.3) + 1
+        for i in range(steps + 1):
+            rr = r * i / steps
+            n_t = max(8, int(2 * math.pi * rr / 0.3))
+            for k in range(n_t):
+                th = 2 * math.pi * k / n_t
+                if rr > r - 1.0:
+                    col = CAR["tire"]
+                elif rr > r - 1.7:
+                    col = CAR["wall"]
+                elif rr < 0.8:
+                    col = CAR["hub"]
+                else:
+                    col = CAR["spoke"] if (th - spin) % (math.pi / 2) < 0.45 else CAR["rim"]
+                for w_ in (-0.6, 0.0, 0.6):
+                    p3 = comb((c_, 1.0), (tdir, math.cos(th) * rr), (F, math.sin(th) * rr), (R_, w_))
+                    sx, sy = _screen(st, p3)
+                    q = (int(math.floor(sx)), int(math.floor(sy)))
+                    if not (0 <= q[0] < FRAME_W and 0 <= q[1] < FRAME_H):
+                        continue
+                    if q in zbuf and zbuf[q] <= p3[1]:
+                        continue
+                    if q in depth and p3[1] > depth[q] - 0.3:
+                        continue
+                    zbuf[q], out[q] = p3[1], col
+    _ring(out, depth, (20, 20, 26, 255))
+    return out
 
 
 def mirror(pixels, ball):

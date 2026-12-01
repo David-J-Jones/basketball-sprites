@@ -57,7 +57,7 @@ describe('outfits', () => {
       const a = SPRITES.anims[v];
       expect(a.loop).toBe(false);
       expect(a.events.hold).toBe(a.frameCount - 1);
-      expect(a.group).toBe('celebrations');
+      expect(a.group).toBe('celebrations@E');
     }
   });
 });
@@ -170,7 +170,7 @@ describe('hats, parachute pants, cowboy boots, air guitar', () => {
   it('has an air guitar celebration', () => {
     const a = SPRITES.anims.air_guitar;
     expect(a.loop).toBe(true);
-    expect(a.group).toBe('celebrations');
+    expect(a.group).toBe('celebrations@E');
   });
 });
 

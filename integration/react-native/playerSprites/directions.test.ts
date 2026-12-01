@@ -30,20 +30,31 @@ describe('8-way facings', () => {
         expect(SPRITES.anims[`${a}@${d}` as AnimName].frameCount).toBe(SPRITES.anims[a as AnimName].frameCount);
       }
     }
-    expect(hasFacings('shoot')).toBe(false);
+    expect(hasFacings('shoot')).toBe(true);                                 // everything is 3D now
     expect(spriteAnim('run', 'SW')).toEqual({ anim: 'run@SE', flip: true });
     expect(spriteAnim('run', 'N')).toEqual({ anim: 'run@N', flip: false });
     expect(spriteAnim('run', 'W')).toEqual({ anim: 'run', flip: true });
   });
 
-  it('gives signature variants their classic version at an angle, and keeps the rest side-on', () => {
-    expect(classicFor('run_power')).toBe('run');
-    expect(classicFor('dribble_run_low_far')).toBe('dribble_run_far');
-    expect(classicFor('crossover_wide_up')).toBe('crossover_up');
-    expect(spriteAnim('run_glide', 'NE')).toEqual({ anim: 'run@NE', flip: false });
-    expect(spriteAnim('run_glide', 'E').anim).toBe('run_glide');           // its own style from the side
-    expect(spriteAnim('shoot', 'SW')).toEqual({ anim: 'shoot', flip: true });
-    expect(spriteAnim('shoot', 'S', true)).toEqual({ anim: 'shoot', flip: true });
+  it('draws every animation, signature variants included, at its own facings', () => {
+    expect(classicFor('run_power')).toBe('run');                           // the old fallback, still there
+    expect(spriteAnim('run_glide', 'NE')).toEqual({ anim: 'run_glide@NE', flip: false });
+    expect(spriteAnim('run_glide', 'E').anim).toBe('run_glide');
+    expect(spriteAnim('shoot', 'SW')).toEqual({ anim: 'shoot@SE', flip: true });
+    expect(spriteAnim('dunk_windmill', 'N')).toEqual({ anim: 'dunk_windmill@N', flip: false });
+    expect(spriteAnim('move_spin', 'S')).toEqual({ anim: 'move_spin@S', flip: false });
+    expect(spriteAnim('def_bite', 'NE')).toEqual({ anim: 'def_bite@NE', flip: false });
+    // celebrations: E and S only (S toward the camera, side-on away from it)
+    expect(spriteAnim('victory_flex', 'SE')).toEqual({ anim: 'victory_flex@S', flip: false });
+    expect(spriteAnim('victory_flex', 'N', true)).toEqual({ anim: 'victory_flex', flip: true });
+    expect(SPRITES.anims['victory_flex@N' as AnimName]).toBeUndefined();
+  });
+
+  it('also names the side-on facing <anim>@E, the same frames as the plain name', () => {
+    for (const a of ['shoot', 'idle', 'dunk_windmill', 'celebrate', 'move_spin']) {
+      expect(SPRITES.anims[`${a}@E` as AnimName].frameCount).toBe(SPRITES.anims[a as AnimName].frameCount);
+      expect(framesOf('h4-average', `${a}@E` as AnimName)).toEqual(framesOf('h4-average', a as AnimName));
+    }
   });
 
   it('has every facing for every body', () => {

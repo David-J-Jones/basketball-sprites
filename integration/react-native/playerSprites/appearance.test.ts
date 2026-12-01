@@ -109,12 +109,24 @@ describe('sprite data', () => {
 
   it('keeps each animation group on its own pages', () => {
     const groups = new Set(SPRITES.pageGroups);
-    expect(groups.has('h4-average/core')).toBe(true);
-    expect(groups.has('h4-average/run_power')).toBe(true);
-    expect(groups.has('hair/afro')).toBe(true);
-    expect(SPRITES.anims.dunk_windmill.group).toBe('dunks');
-    expect(SPRITES.anims.shoot_kick_fade.group).toBe('shot_kick');
-    expect(SPRITES.anims.walk.group).toBe('core');
+    // a load unit is one family of animations at one facing
+    expect(groups.has('h4-average/walk_run@E')).toBe(true);
+    expect(groups.has('h4-average/run_power@S')).toBe(true);
+    expect(groups.has('h4-average/print_camo@NE')).toBe(true);
+    expect(groups.has('h4-average/uniform_classic@N')).toBe(true);
+    expect(groups.has('hair/afro@SE')).toBe(true);
+    expect(SPRITES.anims.dunk_windmill.group).toBe('dunks_2@E');
+    expect(SPRITES.anims['dunk_windmill@N' as AnimName].group).toBe('dunks_2@N');
+    expect(SPRITES.anims.shoot_kick_fade.group).toBe('shot_kick@E');
+    expect(SPRITES.anims.walk.group).toBe('walk_run@E');
+    expect(SPRITES.anims.shoot.group).toBe('shots@E');
+    expect(SPRITES.anims.pass.group).toBe('pass@E');
+    // and the classic pack's group for the same animation
+    expect(SPRITES.anims.walk.classicGroup).toBe('core');
+    expect(SPRITES.anims.dunk_windmill.classicGroup).toBe('dunks');
+    expect(SPRITES.anims.shoot.classicGroup).toBe('finish');
+    expect(SPRITES.anims.steal.classicGroup).toBe('moves');
+    expect(SPRITES.anims.stripped.classicGroup).toBe('moves_steal');
   });
 
   it('crossovers move the ball across the body', () => {
@@ -169,7 +181,7 @@ describe('sprite data', () => {
     expect(ev('post_spin_reverse_dunk').spin).toBeLessThan(ev('post_spin_reverse_dunk').dunk);
     for (const n of ['post_shimmy_fade', 'post_jump_hook', 'post_standing_dunk', 'post_reverse_layup',
       'post_spin_reverse_dunk']) {
-      expect(SPRITES.anims[n as AnimName].group).toBe('dribble_moves');   // loaded with the other flashy moves
+      expect(SPRITES.anims[n as AnimName].group).toBe('post_moves@E');    // their own load unit
       const frames = framesOf('h4-average', n as AnimName);
       expect(frames.some((f) => f.fx && (f.fx[0] || f.fx[1]))).toBe(true);     // the slash / trails are drawn
     }
@@ -181,7 +193,7 @@ describe('sprite data', () => {
     for (const { id } of all) {
       const a = SPRITES.anims[id];
       expect(a.events.release).toBeGreaterThan(0);
-      expect(a.group).toBe('flash_moves');
+      expect(a.group).toMatch(/^(flash_shots|flash_layups|flash_passes)@E$/);
       const frames = framesOf('h4-average', id);
       expect(frames[a.events.release].ball).not.toBeNull();                 // the flash is on the ball
       const fx = frames[a.events.release].fx;
@@ -190,7 +202,7 @@ describe('sprite data', () => {
       expect(frames[frames.length - 1].ball).toBeNull();                    // it's gone
     }
     for (const p of FANCY_PASSES) expect(SPRITES.anims[`${p.id}@N` as AnimName]).toBeDefined();   // passes at any angle
-    expect(SPRITES.anims['shot_mid_fade@S' as AnimName]).toBeUndefined();                        // shots stay side-on
+    expect(SPRITES.anims['shot_mid_fade@S' as AnimName]).toBeDefined();                          // every facing now
     expect(SPRITES.anims.layup_reverse_flash.events.flipAt).toBe(5);
   });
 
@@ -205,7 +217,7 @@ describe('sprite data', () => {
       expect(frames[ev.catch!].ball).not.toBeNull();
       expect(frames[ev.catch!].fx?.[1]).toBeTruthy();                                // the catch flash
       expect(catchDelay(id)).toBeCloseTo(ev.catch! / SPRITES.anims[id].fps);
-      expect(SPRITES.anims[id].group).toBe('flash_moves');
+      expect(SPRITES.anims[id].group).toBe('oops@E');
     }
   });
 
@@ -215,7 +227,7 @@ describe('sprite data', () => {
     expect(anim('inbound_slap').events.slap).toBeDefined();
     for (const n of ['inbound_pass_chest', 'inbound_pass_bounce', 'inbound_pass_overhead', 'inbound_lob']) {
       expect(anim(n).events.release).toBeGreaterThan(0);
-      expect(anim(n).group).toBe('inbounds');
+      expect(anim(n).group).toBe('inbounds@E');
       expect(anim(n + '@N')).toBeDefined();                 // faces into the court from the baseline
       const frames = framesOf('h4-average', n as AnimName);
       expect(frames[0].ball).not.toBeNull();
@@ -226,7 +238,7 @@ describe('sprite data', () => {
     expect(anim('ft_toss').events.toss).toBeLessThan(anim('ft_toss').events.catch);
     for (const n of ['ft_shot', 'ft_underhand']) {
       expect(anim(n).events.release).toBeLessThan(anim(n).events.holdStart);
-      expect(anim(n).group).toBe('free_throws');
+      expect(anim(n).group).toBe('free_throws@E');
     }
     expect(anim('ft_lane_crash').events.go).toBeDefined();
   });

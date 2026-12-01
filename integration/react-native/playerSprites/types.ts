@@ -105,7 +105,7 @@ export type PantsStyle = 'parachute' | 'banana_peel' | 'rocket_car' | 'hot_dog';
 /** Skin areas an outfit can cover, in the order of FrameData.wear. */
 export type WearRegion =
   | 'sleeveShort' | 'sleeveLong' | 'armSleeveNear' | 'armSleeveFar' | 'wristband' | 'shortsLong' | 'sockTall'
-  | 'pantsLong';
+  | 'pantsLong' | 'bootShaft' | 'bootTop';
 
 export type FrameData = {
   skin: PlacedPiece | null;
@@ -120,6 +120,15 @@ export type FrameData = {
   wear: (PlacedPiece | null)[] | null;
   /** one full-color piece per shirt print (SpriteData.prints order): torso and short sleeves */
   prints: (PlacedPiece | null)[] | null;
+  /**
+   * the waist cloth just under the jersey (a mask, tinted with the shirt
+   * colour), so a tee reads as untucked over the shorts' waistband
+   */
+  shirtHem: PlacedPiece | null;
+  /** one full-color piece per court collection (SpriteData.courtCollections order), over the shorts */
+  shortsPrints: (PlacedPiece | null)[] | null;
+  /** one full-color piece per court collection, over the sneakers */
+  shoePrints: (PlacedPiece | null)[] | null;
   /** one full-color detail piece per pants style (SpriteData.legPrints order), drawn over the pants */
   legPrints: (PlacedPiece | null)[] | null;
   /** cowboy boots: [foot mask, shaft mask, heel/sole mask, detail], drawn over the legs */
@@ -155,6 +164,7 @@ export type CompactFrame = [
   ball: [number, number] | null, ballDepth: number | null, lift: number,
   shorts: PieceRef | null, sock: PieceRef | null, shoe: PieceRef | null, sole: PieceRef | null,
   wear: (PieceRef | null)[] | null, prints: (PieceRef | null)[] | null,
+  shirtHem: PieceRef | null, shortsPrints: (PieceRef | null)[] | null, shoePrints: (PieceRef | null)[] | null,
   legPrints: (PieceRef | null)[] | null,
   boots: [PieceRef | null, PieceRef | null, PieceRef | null, PieceRef | null] | null,
   uniforms: (PieceRef | null)[] | null,
@@ -171,8 +181,14 @@ export type AnimInfo = {
   fps: number;
   loop: boolean;
   frameCount: number;
-  /** atlas page group: core, moves, finish, extras, or a run style */
+  /** load unit: "<family>@<facing>", e.g. "shots@SE" (a small set of pages per body) */
   group: string;
+  /** the animation family ("shots", "core" families are idle, walk_run, dribble...) */
+  family?: string;
+  /** N, NE, E, SE or S (W, SW, NW are mirrors) */
+  facing?: string;
+  /** the classic side-on pack's group for the same animation (null for 360-only ones) */
+  classicGroup?: string | null;
   /** named frame indices, e.g. { release: 4 } */
   events: Record<string, number>;
 };
@@ -205,6 +221,8 @@ export type SpriteData = {
   /** uniform patterns, in FrameData.uniforms order (two masks each: accent, accent2) */
   uniformPatterns: { id: UniformPattern; label: string }[];
   wearRegions: WearRegion[];
+  /** court-collection designs, the order of each frame's shortsPrints / shoePrints */
+  courtCollections: string[];
   prints: { id: ShirtPrint; label: string }[];
   /** league colors for shorts, socks, shoes and soles */
   defaultOutfit: { shorts: string; sock: string; shoe: string; sole: string };
