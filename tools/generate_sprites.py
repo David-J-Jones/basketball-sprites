@@ -3237,6 +3237,182 @@ def spin_move_frames():
     ]
 
 
+# ---------------------------------------------------------------- inbounds
+# Inbounding after the ball goes out: these turn with the player (8 facings),
+# so from the near sideline you see his back as he faces the court, from the
+# far sideline his front, and from the baseline his side.
+IB_FEET = dict(near_leg=(16, -6, 0), far_leg=(-10, -6, 0))          # staggered, standing on the line
+IB_UP = dict(near_arm=(174, 180), far_arm=(170, 178))              # ball held overhead with both hands, arms straight
+
+
+def inbound_hold_frames():
+    """Ball overhead, scanning the court, with a pass fake each way (loops)."""
+    up = ("between", 0.0, -6.0, 0)
+    return [
+        P(**IB_FEET, **IB_UP, lean=0, ball=up),
+        P(**IB_FEET, **IB_UP, lean=-2, head_dx=-1, ball=up),                                   # look one way
+        P(**IB_FEET, near_arm=(140, 160), far_arm=(136, 156), lean=8, bob=1, ball=("between", 1.5, -5.0, 0)),  # fake
+        P(**IB_FEET, **IB_UP, lean=2, ball=up),
+        P(**IB_FEET, **IB_UP, lean=0, head_dx=1, ball=up),                                     # look the other way
+        P(**IB_FEET, near_arm=(176, 186), far_arm=(172, 182), lean=-4, ball=("between", -1.0, -6.5, 0)),  # pump high
+        P(**IB_FEET, **IB_UP, lean=-1, ball=up),
+        P(**IB_FEET, **IB_UP, lean=0, bob=1, ball=up),
+    ]
+
+
+def inbound_slap_frames():
+    """Slap the ball to start the play, then up into the overhead hold."""
+    return [
+        P(**IB_FEET, near_arm=(40, 140), far_arm=(48, 140), lean=4, ball=("between", 1.0, -0.5, 0)),   # ball at the chest
+        P(**IB_FEET, near_arm=(150, 200), far_arm=(40, 120), lean=0, ball=("far", 1.5, -1.0, -0.2)),    # hand up to slap
+        P(**IB_FEET, near_arm=(70, 80), far_arm=(40, 120), lean=8, bob=1, ball=("far", 1.5, -1.0, -0.2),
+          smear=[(150, 200), (110, 140)]),                                                              # SLAP
+        P(**IB_FEET, near_arm=(50, 110), far_arm=(42, 124), lean=6, ball=("between", 1.0, -0.5, 0)),
+        P(**IB_FEET, near_arm=(120, 165), far_arm=(116, 160), lean=2, ball=("between", 0.5, -1.5, 0)),
+        P(**IB_FEET, **IB_UP, lean=0, ball=("between", 0.0, -6.0, 0)),                                  # = inbound_hold 0
+    ]
+
+
+def inbound_pass_chest_frames():
+    """Step in and snap a two-hand chest pass."""
+    return [
+        P(**IB_FEET, near_arm=(40, 140), far_arm=(48, 140), lean=4, ball=("between", 1.0, -0.5, 0)),
+        P((40, -6, 0), (-16, -20, 6), (30, 150), (36, 150), lean=8, bob=1, ball=("between", 0.5, -0.5, 0)),  # step, ball in
+        P((46, -4, 0), (-20, -24, 8), (84, 96), (80, 92), lean=14, ball=("between", 3.0, 0.0, 0)),  # push: release
+        P((46, -4, 0), (-20, -24, 8), (92, 84), (88, 80), lean=16),                                 # thumbs down, follow-through
+        P((34, -8, 0), (-14, -18, 6), (60, 70), (56, 66), lean=10),
+        P(**IB_FEET, near_arm=(22, 50), far_arm=(-14, 20), lean=4),
+    ]
+
+
+def inbound_pass_bounce_frames():
+    """Step in low and bounce it in past the defender's feet."""
+    return [
+        P(**IB_FEET, near_arm=(40, 140), far_arm=(48, 140), lean=4, ball=("between", 1.0, -0.5, 0)),
+        P((48, -14, 0), (-20, -30, 10), (30, 120), (36, 120), lean=18, bob=2, ball=("between", 1.0, 0.5, 0)),  # crouch
+        P((52, -10, 0), (-24, -34, 12), (60, 55), (56, 50), lean=26, bob=2, ball=("between", 3.0, 2.0, 0)),  # push down: release
+        P((52, -10, 0), (-24, -34, 12), (56, 40), (52, 36), lean=28, bob=2),
+        P((36, -10, 0), (-16, -24, 8), (40, 50), (36, 46), lean=16, bob=1),
+        P(**IB_FEET, near_arm=(22, 50), far_arm=(-14, 20), lean=4),
+    ]
+
+
+def inbound_pass_overhead_frames():
+    """From the overhead hold: cock it behind the head, step and fire it in."""
+    return [
+        P(**IB_FEET, **IB_UP, lean=0, ball=("between", 0.0, -6.0, 0)),                        # = inbound_hold 0
+        P(**IB_FEET, near_arm=(196, 214), far_arm=(192, 210), lean=-8, ball=("between", -2.0, -2.0, 0)),   # cock it back
+        P((36, -6, 0), (-18, -22, 8), (186, 204), (182, 200), lean=-2, ball=("between", -1.0, -2.5, 0)),   # step
+        P((44, -4, 0), (-22, -26, 8), (136, 140), (132, 136), lean=12, ball=("between", 3.0, -2.5, 0)),    # fire: release
+        P((44, -4, 0), (-22, -26, 8), (104, 96), (100, 92), lean=18),                                      # follow-through
+        P((32, -8, 0), (-14, -18, 6), (60, 70), (56, 66), lean=10),
+        P(**IB_FEET, near_arm=(22, 50), far_arm=(-14, 20), lean=4),
+    ]
+
+
+def inbound_lob_frames():
+    """Dip and loft a high lob over the defense."""
+    return [
+        P(**IB_FEET, **IB_UP, lean=0, ball=("between", 0.0, -6.0, 0)),                        # = inbound_hold 0
+        P((26, -20, 0), (-10, -22, 8), (110, 150), (106, 146), lean=4, bob=2, ball=("between", 1.0, -0.5, 0)),  # dip
+        P((14, -6, 0), (-8, -8, 4), (150, 165), (146, 160), lean=-6, ball=("between", 1.5, -2.5, 0)),         # rise: release
+        P((12, -4, 0), (-6, -6, 4), (172, 178), (168, 174), lean=-8, head_dx=-1),                              # arms high, watching it
+        P((12, -4, 0), (-6, -6, 4), (176, 182), (172, 178), lean=-6, head_dx=-1),
+        P(**IB_FEET, near_arm=(60, 90), far_arm=(40, 70), lean=0),
+        P(**IB_FEET, near_arm=(22, 50), far_arm=(-14, 20), lean=4),
+    ]
+
+
+INBOUND_ANIMS = ("inbound_hold", "inbound_slap", "inbound_pass_chest", "inbound_pass_bounce", "inbound_pass_overhead",
+                 "inbound_lob")
+
+
+# ---------------------------------------------------------------- free throws
+# At the line, facing the basket (side-on, like the jumpers).
+FT_FEET = dict(near_leg=(12, -8, 0), far_leg=(4, -10, 0))           # feet set, knees soft
+
+
+def ft_set_frames():
+    """At the line, ball at the waist, breathing before the shot (loops)."""
+    return [P(**FT_FEET, near_arm=(30 - b, 120 + b * 4), far_arm=(36 - b, 116 + b * 4), lean=2, shrug=b // 2,
+              bob=0 if b < 2 else -0, ball=("between", 1.5, 1.0 - b * 0.3, 0)) for b in (0, 1, 2, 2, 1, 0)]
+
+
+def ft_dribble_frames():
+    """The routine: three low bounces (bounce, bounce2, bounce3)."""
+    arm = [(28, 62), (30, 42), (32, 38), (30, 52)]
+    ball = [("near", 1.0, 4.0, 0.6), ("hip", 9, 9, 0.6), ("ground", 8, 0, 0.6), ("hip", 9, 9, 0.6)]
+    out = []
+    for k in range(12):
+        j = k % 4
+        out.append(P((20, -14, 0), (8, -18, 0), arm[j], (36, 70), lean=16, bob=1 if j in (1, 2) else 0, ball=ball[j]))
+    return out
+
+
+def ft_toss_frames():
+    """A little toss-and-catch in the hands, spinning it to find the seams."""
+    return [
+        P(**FT_FEET, near_arm=(36, 130), far_arm=(42, 126), lean=4, ball=("between", 1.5, -0.5, 0)),
+        P(**FT_FEET, near_arm=(50, 150), far_arm=(54, 146), lean=2, ball=("between", 1.5, -4.0, 0)),   # up it goes
+        P(**FT_FEET, near_arm=(40, 136), far_arm=(44, 132), lean=2, head_dy=-1, ball=("between", 1.5, -8.0, 0)),  # top of the toss
+        P(**FT_FEET, near_arm=(50, 150), far_arm=(54, 146), lean=2, ball=("between", 1.5, -2.0, 0)),   # caught
+        P(**FT_FEET, near_arm=(36, 130), far_arm=(42, 126), lean=4, ball=("between", 1.5, -0.5, 0)),
+        P(**FT_FEET, near_arm=(30, 120), far_arm=(36, 116), lean=2, ball=("between", 1.5, 1.0, 0)),    # = ft_set 0
+    ]
+
+
+def ft_shot_frames():
+    """The free throw: set, dip, rise onto the toes, release, and hold the
+    follow-through (hold frames) while it's in the air. Never leaves the floor."""
+    base = shoot_frames()
+    hold = P((10, -4, 30), (0, -10, 34), (124, 138), (100, 126), lean=0, head_dx=-1)       # gooseneck held
+    return [
+        P(**FT_FEET, near_arm=(20, 140), far_arm=(30, 120), lean=-6, ball=("near", 3.0, -1.5)),    # 0 set at the chest
+        P((40, -14, 0), (32, -18, 0), (14, 134), (24, 116), lean=-12, bob=2, ball=("near", 3.2, -1.5)),  # 1 dip
+        P((20, -8, 20), (10, -12, 24), (70, 160), (58, 148), lean=-4, head_dx=-2, ball=("near", 1.0, -4.5)),  # 2 rise
+        P((10, -4, 30), (0, -10, 34), (88, 178), (80, 168), lean=0, head_dx=-2, ball=("near", 0.5, -4.5)),  # 3 set point
+        P((10, -4, 30), (0, -10, 34), base[4]["near_arm"], (96, 150), lean=0, head_dx=-1, ball=("near", 2.0, -4.0)),  # 4 release
+        dict(hold), dict(hold), dict(hold),                                                       # 5-7 hold it
+        P((14, -6, 10), (4, -10, 12), (90, 100), (60, 80), lean=0),                              # 8 arm comes down
+        P(**FT_FEET, near_arm=(30, 60), far_arm=(20, 50), lean=2),                               # 9 back on the heels
+    ]
+
+
+def ft_underhand_frames():
+    """The underhand (granny) free throw: swing it up from between the knees."""
+    low = dict(near_leg=(36, -24, 0), far_leg=(30, -26, 0))
+    return [
+        P(**FT_FEET, near_arm=(30, 120), far_arm=(36, 116), lean=2, ball=("between", 1.5, 1.0, 0)),
+        P(**low, near_arm=(4, 10), far_arm=(0, 6), lean=26, bob=3, ball=("between", 0.0, 2.0, 0)),     # ball between the knees
+        P(**low, near_arm=(-10, -4), far_arm=(-14, -8), lean=28, bob=3, ball=("between", -1.0, 2.0, 0)),  # swing back
+        P((20, -10, 10), (14, -12, 12), (60, 70), (56, 66), lean=10, bob=1, ball=("between", 2.0, 0.5, 0)),  # swing through
+        P((10, -4, 26), (2, -8, 30), (130, 140), (126, 136), lean=-4, ball=("between", 2.5, -2.5, 0)),  # release
+        P((10, -4, 26), (2, -8, 30), (150, 156), (146, 152), lean=-6, head_dx=-1),                    # follow-through
+        P((10, -4, 26), (2, -8, 30), (150, 156), (146, 152), lean=-6, head_dx=-1),
+        P(**FT_FEET, near_arm=(30, 60), far_arm=(20, 50), lean=2),
+    ]
+
+
+def ft_lane_wait_frames():
+    """Lined up on the lane: crouched, hands on the knees, ready (loops)."""
+    return [P((40, -24, 0), (-6, -40, 14), (30 + b, 10 + b), (26 + b, 6 + b), lean=30, bob=2 + b % 2)
+            for b in (0, 1, 2, 1)]
+
+
+def ft_lane_crash_frames():
+    """On the release: step into the lane, arm bar out, box out (go: 1)."""
+    return [
+        P((40, -24, 0), (-6, -40, 14), (30, 10), (26, 6), lean=30, bob=2),
+        P((52, -8, 0), (-30, -50, 22), (50, 80), (-40, -10), lean=26, bob=2, dx=2),               # go: first step
+        P((-20, -40, 20), (50, -12, 0), (80, 110), (-60, -40), lean=20, bob=2, dx=4),              # cross over, arm bar
+        P((30, -10, 0), (-20, -30, 10), (90, 120), (100, 130), lean=16, bob=3, dx=5),              # wide, arms up for the board
+        P((28, -12, 0), (-22, -32, 10), (100, 140), (104, 146), lean=12, bob=3, dx=5),
+    ]
+
+
+FREE_THROW_ANIMS = ("ft_set", "ft_dribble", "ft_toss", "ft_shot", "ft_underhand", "ft_lane_wait", "ft_lane_crash")
+
+
 # ---------------------------------------------------------------- flashy post moves
 # Five post moves with the dribble-button moves' effects (move_fx: the ball's
 # colored slash, after-images and speed lines on take-off, the swirl round a
@@ -4346,6 +4522,7 @@ ANIM_GROUP = {
     "celebrate": "extras", "point_up": "extras", "frustrated": "extras",
     "post_up": "post", "post_hook": "post", "post_fadeaway": "post", "post_fade_one_leg": "post",
     "spin_move": "post",
+    **{n: "inbounds" for n in INBOUND_ANIMS}, **{n: "free_throws" for n in FREE_THROW_ANIMS},
 }
 for _n in ("crossover_up", "crossover_down", "crossover_quick_up", "crossover_quick_down", "crossover_wide_up",
            "crossover_wide_down", "crossover_double_up", "crossover_double_down", "crossover_hesi_up",
@@ -4449,6 +4626,19 @@ ANIMS = [
     ("post_fadeaway", post_fadeaway_frames, 12, False, {"flipAt": 3, "rise": 5, "release": 7}),
     ("post_fade_one_leg", post_fade_one_leg_frames, 12, False, {"gather": 0, "rise": 2, "release": 4}),
     ("spin_move", spin_move_frames, 14, False, {"flipAt": 4, "bounce": 5}),
+    ("inbound_hold", inbound_hold_frames, 6, True, {"fake": 2}),
+    ("inbound_slap", inbound_slap_frames, 12, False, {"slap": 2}),
+    ("inbound_pass_chest", inbound_pass_chest_frames, 14, False, {"step": 1, "release": 2}),
+    ("inbound_pass_bounce", inbound_pass_bounce_frames, 14, False, {"step": 1, "release": 2}),
+    ("inbound_pass_overhead", inbound_pass_overhead_frames, 13, False, {"step": 2, "release": 3}),
+    ("inbound_lob", inbound_lob_frames, 12, False, {"dip": 1, "release": 2}),
+    ("ft_set", ft_set_frames, 5, True, {}),
+    ("ft_dribble", ft_dribble_frames, round(4 / 0.35, 2), True, {"bounce": 2, "bounce2": 6, "bounce3": 10}),
+    ("ft_toss", ft_toss_frames, 10, False, {"toss": 1, "catch": 3}),
+    ("ft_shot", ft_shot_frames, 12, False, {"gather": 0, "rise": 2, "release": 4, "holdStart": 5, "holdEnd": 7}),
+    ("ft_underhand", ft_underhand_frames, 12, False, {"gather": 1, "release": 4, "holdStart": 5, "holdEnd": 6}),
+    ("ft_lane_wait", ft_lane_wait_frames, 5, True, {}),
+    ("ft_lane_crash", ft_lane_crash_frames, 12, False, {"go": 1}),
     ("post_shimmy_fade", post_shimmy_fade_frames, 12, False, {"fake": 1, "flipAt": 5, "rise": 7, "release": 9}),
     ("post_jump_hook", post_jump_hook_frames, 12, False, {"gather": 0, "takeoff": 3, "release": 5}),
     ("post_standing_dunk", post_standing_dunk_frames, 12, False,
@@ -4906,7 +5096,7 @@ DIR_YAW = {"E": 0, "SE": -45, "S": -90, "NE": 45, "N": 90}
 _DIRECTIONAL = re.compile(r"^(idle|walk(_dribble(_far)?)?|run(_(start|stop))?|backpedal|guard_on_ball"
                           r"|defense_(stance|slide|hands_up)|dribble(_run)?(_far)?"
                           r"|crossover_(up|down)|behind_back_(up|down)|between_legs_(up|down)"
-                          r"|hesitation(_far)?|inside_out(_far)?|move_\w+)$")
+                          r"|hesitation(_far)?|inside_out(_far)?|move_\w+|inbound_\w+)$")
 DIRECTIONAL = [n for n, *_ in ANIMS if _DIRECTIONAL.match(n)]
 ANIMS += [("%s@%s" % (n, d), fn, fps, loop, ev) for (n, fn, fps, loop, ev) in list(ANIMS) if n in DIRECTIONAL
           for d in DIR_DRAWN]
