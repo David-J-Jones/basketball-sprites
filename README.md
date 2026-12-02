@@ -167,6 +167,21 @@ import { CoachPopup, coachMessage } from './coach';
 
 To change his look, edit `tools/generate_coach.py` and run it. It rewrites the images and `previews/coach*.png` / `.gif`.
 
+## Media members (post-game interviews)
+
+![reporters](previews/media_reporters.png)
+
+15 reporters for the post-game press room, drawn like the coach: front-view headshots with the same five mouth frames (closed, small, open, wide, blink), so `coachFrame()` makes them talk while their question types out. There are TV sideline reporters with station mics, a TV anchor, radio hosts in headsets, a podcaster and a call-in host in headphones, beat writers and columnists, a stats analyst, a blogger, a magazine writer and an international correspondent. They're men and women, young and old, with every skin tone and a spread of hair, beards, glasses and clothes. Colours are baked in.
+
+```tsx
+import { ReporterPortrait, pickReporters, coachFrame } from '...';
+const panel = pickReporters(gameId, 3);          // the same 3 faces for the same game
+<ReporterPortrait id={panel[0].id} size={120} frame={coachFrame(t, talking)} />
+<Text>{panel[0].name}, {panel[0].outlet}</Text>
+```
+
+`REPORTERS` lists id, name, outlet and role. Regenerate with `python3 tools/generate_media.py` (writes `integration/react-native/media/<id>.png`, `reporters.json`, `images.ts` and `previews/media_reporters.png`, `previews/media_talking.gif`).
+
 ## Files
 
 Everything the app needs is in **`integration/react-native/playerSprites/`**, plus **`integration/react-native/ballTrails/`** for the ball effects.
