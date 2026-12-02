@@ -22,6 +22,11 @@ export function facing8(vx: number, vy: number): Facing8 {
 }
 
 /** One 45-degree step from cur toward target, the short way round (cur if already there). */
+/** The facing for a no-look pass toward `passDir`: he looks the other way and slings it behind him. */
+export function noLookFacing(passDir: Facing8): Facing8 {
+  return FACINGS[(FACINGS.indexOf(passDir) + 4) % 8];
+}
+
 export function stepToward(cur: Facing8, target: Facing8): Facing8 {
   const i = FACINGS.indexOf(cur);
   const j = FACINGS.indexOf(target);
@@ -41,7 +46,8 @@ export function hasFacings(anim: string): boolean {
 }
 
 /**
- * Signature variants share their classic version's facings: run styles use
+ * Every animation now has its own facings; this is only a fallback for
+ * sprite data built before that. Signature variants share their classic version's facings: run styles use
  * run, dribble styles use the classic dribble, crossover variants the classic
  * crossover, idle variants idle. Returns null when there is no such version.
  */
@@ -68,5 +74,10 @@ export function spriteAnim(anim: AnimName, dir: Facing8, sideFlip = false): { an
   const base = hasFacings(anim) ? anim : classicFor(anim);
   if (!base || !hasFacings(base)) return side();
   const drawn = MIRRORED[dir] ?? dir;
-  return { anim: (drawn === 'E' ? base : `${base}@${drawn}`) as AnimName, flip: dir in MIRRORED };
+  const name = drawn === 'E' ? base : `${base}@${drawn}`;
+  if (!(name in ANIMS)) {
+    // celebrations and moods are drawn E and S only: S toward the camera, side-on otherwise
+    return dir === 'S' || dir === 'SE' || dir === 'SW' ? { anim: `${base}@S` as AnimName, flip: false } : side();
+  }
+  return { anim: name as AnimName, flip: dir in MIRRORED };
 }

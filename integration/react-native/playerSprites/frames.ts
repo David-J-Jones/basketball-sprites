@@ -28,10 +28,13 @@ export function expandFrame(body: BodyData, r: CompactFrame): FrameData {
     shorts: p(r[10]), sock: p(r[11]), shoe: p(r[12]), sole: p(r[13]),
     wear: r[14] ? r[14].map(p) : null,
     prints: r[15] ? r[15].map(p) : null,
-    legPrints: r[16] ? r[16].map(p) : null,
-    uniforms: r[18] ? r[18].map(p) : null,
-    fx: r[19] ? [p(r[19][0]), p(r[19][1])] : null,
-    boots: r[17] ? [p(r[17][0]), p(r[17][1]), p(r[17][2]), p(r[17][3])] : null,
+    shirtHem: p(r[16]),
+    shortsPrints: r[17] ? r[17].map(p) : null,
+    shoePrints: r[18] ? r[18].map(p) : null,
+    legPrints: r[19] ? r[19].map(p) : null,
+    boots: r[20] ? [p(r[20][0]), p(r[20][1]), p(r[20][2]), p(r[20][3])] : null,
+    uniforms: r[21] ? r[21].map(p) : null,
+    fx: r[22] ? [p(r[22][0]), p(r[22][1])] : null,
   };
 }
 
@@ -45,6 +48,11 @@ export function loadBody(body: BodyKey): BodyData {
     loaded.set(body, b);
   }
   return b.data;
+}
+
+/** Drop a body's parsed data and expanded frames (e.g. when no player on screen has it any more). */
+export function unloadBody(body: BodyKey): void {
+  loaded.delete(body);
 }
 
 /** Every frame of an animation for a body. */

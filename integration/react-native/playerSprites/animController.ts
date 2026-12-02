@@ -139,6 +139,94 @@ export const FLASHY_POST_MOVES: { id: AnimName; label: string; color: string }[]
   { id: 'post_spin_reverse_dunk', label: 'Spin reverse dunk', color: 'yellow' },
 ];
 
+/** A flashy move with a name and its effect color, for a move list or a button. */
+export type FlashyMove = { id: AnimName; label: string; color: string };
+
+/**
+ * Flashy jumpers: colored slash, after-images and a starburst on `release`.
+ * The fades drift back 5-7 art px and the step-back about 5 (move him there
+ * in the sim); the side-step hops toward the camera, so move him down the
+ * screen. `shot_turnaround_fade` starts with his back to the basket.
+ */
+export const FLASHY_SHOTS: FlashyMove[] = [
+  { id: 'shot_mid_fade', label: 'Mid-range fadeaway', color: 'purple' },
+  { id: 'shot_kick_fade', label: 'Leg-kick fade', color: 'pink' },
+  { id: 'shot_turnaround_fade', label: 'Turnaround fade', color: 'cyan' },
+  { id: 'shot_stepback_three', label: 'Step-back three', color: 'yellow' },
+  { id: 'shot_sidestep_three', label: 'Side-step three', color: 'orange' },
+];
+
+/**
+ * The flashy layup package. Launch on `release`. `layup_reverse_flash` ends
+ * facing the other way: the animator flips him at its `flipAt`.
+ */
+export const FLASHY_LAYUPS: FlashyMove[] = [
+  { id: 'layup_euro_flash', label: 'Euro step', color: 'green' },
+  { id: 'layup_spin', label: 'Spin layup', color: 'purple' },
+  { id: 'layup_double_clutch', label: 'Double clutch', color: 'blue' },
+  { id: 'layup_reverse_flash', label: 'Reverse layup', color: 'red' },
+  { id: 'layup_teardrop', label: 'Teardrop floater', color: 'cyan' },
+];
+
+/**
+ * Fancy passes, with the 3D facings so they work at any angle. Launch the
+ * ball on `release`. `pass_no_look` throws it the opposite way to his
+ * facing (`noLookFacing(passDir)` in directions.ts): he looks one way and slings it behind him.
+ */
+export const FANCY_PASSES: FlashyMove[] = [
+  { id: 'pass_behind_back', label: 'Behind the back', color: 'purple' },
+  { id: 'pass_no_look', label: 'No-look', color: 'blue' },
+  { id: 'pass_alley_oop', label: 'Alley-oop lob', color: 'yellow' },
+  { id: 'pass_whip', label: 'One-hand whip', color: 'red' },
+  { id: 'pass_oop_flip', label: 'One-hand oop flip', color: 'orange' },
+  { id: 'pass_oop_glass', label: 'Oop off the glass', color: 'cyan' },
+];
+
+/** The lob passes that set up an alley-oop. */
+export const ALLEY_OOP_PASSES: AnimName[] = ['pass_alley_oop', 'pass_oop_flip', 'pass_oop_glass'];
+
+/**
+ * Alley-oop finishes. The finisher runs in without the ball, takes off at
+ * `takeoff`, catches it at `catch` (a flash on the ball) and throws it down
+ * at `dunk` (the dunk splash fires by itself). Start the finish so `catch`
+ * lands when the lob arrives: `catchDelay(anim)` seconds after play().
+ */
+export const ALLEY_OOP_DUNKS: FlashyMove[] = [
+  { id: 'oop_dunk_one_hand', label: 'One-hand oop', color: 'yellow' },
+  { id: 'oop_dunk_two_hand', label: 'Two-hand oop', color: 'red' },
+  { id: 'oop_dunk_windmill', label: 'Windmill oop', color: 'purple' },
+  { id: 'oop_dunk_360', label: '360 oop', color: 'green' },
+];
+
+/** Seconds from the start of an animation to its `catch` frame (0 if it has none). */
+export function catchDelay(anim: AnimName): number {
+  const a = ANIMS[anim];
+  return a && a.events.catch !== undefined ? a.events.catch / a.fps : 0;
+}
+
+/**
+ * Inbounding after the ball goes out of bounds. Loop `inbound_hold` (ball
+ * overhead, scanning, a fake) until a receiver is open, optionally play
+ * `inbound_slap` to start the play, then one of the passes. Launch the ball
+ * on the pass's `release` event. These have the 3D facings, so the passer
+ * can face into the court from the baseline (N/NE) or the sideline.
+ */
+export const INBOUND_PASSES: { id: AnimName; label: string }[] = [
+  { id: 'inbound_pass_chest', label: 'Chest pass' },
+  { id: 'inbound_pass_bounce', label: 'Bounce pass' },
+  { id: 'inbound_pass_overhead', label: 'Overhead pass' },
+  { id: 'inbound_lob', label: 'Lob' },
+];
+
+/**
+ * A free-throw routine for the shooter: `ft_set` (loop) at the line, then
+ * `ft_dribble` and/or `ft_toss` as a pre-shot ritual, then `ft_shot` (or
+ * `ft_underhand` for a granny shot). Launch on `release`; the follow-through
+ * holds between `holdStart` and `holdEnd`. Players lined up on the lane loop
+ * `ft_lane_wait` and play `ft_lane_crash` when the ball is released.
+ */
+export const FREE_THROW_ROUTINE: AnimName[] = ['ft_set', 'ft_dribble', 'ft_toss', 'ft_shot'];
+
 export function opposite(face: Facing): Facing {
   return face === 'right' ? 'left' : 'right';
 }

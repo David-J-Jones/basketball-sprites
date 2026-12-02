@@ -1,0 +1,118 @@
+# The game's classic side-on pack (2k-league PS/spriteData.json at b81e8700):
+# anim | group | fps | loop | frameCount | events. The 3D set must match these
+# one-to-one (tools/coverage_3d.py checks it).
+air_guitar | celebrations | 10 | True | 8 | {}
+dance_robot | celebrations | 8 | True | 8 | {}
+dance_shimmy | celebrations | 10 | True | 8 | {}
+dance_two_step | celebrations | 8 | True | 8 | {}
+victory_arms_up | celebrations | 8 | False | 5 | {"hold": 4}
+victory_bow | celebrations | 6 | False | 5 | {"hold": 4}
+victory_cool | celebrations | 7 | False | 4 | {"hold": 3}
+victory_flex | celebrations | 8 | False | 5 | {"hold": 4}
+victory_roar | celebrations | 8 | False | 5 | {"hold": 4}
+backpedal | core | 10 | True | 8 | {}
+defense_hands_up | core | 6 | True | 4 | {}
+defense_slide | core | 12 | True | 8 | {}
+defense_stance | core | 6 | True | 4 | {}
+dribble | core | 17.14 | True | 6 | {"bounce": 3}
+dribble_far | core | 17.14 | True | 6 | {"bounce": 3}
+dribble_run | core | 17.14 | True | 12 | {"bounce": 3, "bounce2": 9}
+dribble_run_far | core | 17.14 | True | 12 | {"bounce": 3, "bounce2": 9}
+guard_on_ball | core | 10 | True | 6 | {}
+idle | core | 6 | True | 4 | {}
+idle_hips | core | 4 | True | 4 | {}
+idle_knees | core | 4 | True | 4 | {}
+run | core | 18 | True | 12 | {}
+run_start | core | 14 | False | 3 | {}
+run_stop | core | 14 | False | 5 | {}
+turn | core | 16 | False | 6 | {"flipAt": 3}
+turn_dribble | core | 16 | False | 6 | {"flipAt": 3, "bounce": 2}
+turn_run | core | 16 | False | 6 | {"flipAt": 3}
+walk | core | 12 | True | 12 | {}
+walk_dribble | core | 11.43 | True | 12 | {"bounce": 2, "bounce2": 6, "bounce3": 10}
+walk_dribble_far | core | 11.43 | True | 12 | {"bounce": 2, "bounce2": 6, "bounce3": 10}
+dribble_high | dribble_high | 13.33 | True | 6 | {"bounce": 3}
+dribble_high_far | dribble_high | 13.33 | True | 6 | {"bounce": 3}
+dribble_run_high | dribble_high | 17.14 | True | 12 | {"bounce": 3, "bounce2": 9}
+dribble_run_high_far | dribble_high | 17.14 | True | 12 | {"bounce": 3, "bounce2": 9}
+dribble_low | dribble_low | 24 | True | 6 | {"bounce": 3}
+dribble_low_far | dribble_low | 24 | True | 6 | {"bounce": 3}
+dribble_run_low | dribble_low | 17.14 | True | 12 | {"bounce": 3, "bounce2": 9}
+dribble_run_low_far | dribble_low | 17.14 | True | 12 | {"bounce": 3, "bounce2": 9}
+dribble_protect | dribble_protect | 17.14 | True | 6 | {"bounce": 3}
+dribble_protect_far | dribble_protect | 17.14 | True | 6 | {"bounce": 3}
+dribble_run_protect | dribble_protect | 17.14 | True | 12 | {"bounce": 3, "bounce2": 9}
+dribble_run_protect_far | dribble_protect | 17.14 | True | 12 | {"bounce": 3, "bounce2": 9}
+dribble_rhythm | dribble_rhythm | 17.14 | True | 6 | {"bounce": 3}
+dribble_rhythm_far | dribble_rhythm | 17.14 | True | 6 | {"bounce": 3}
+dribble_run_rhythm | dribble_rhythm | 17.14 | True | 12 | {"bounce": 3, "bounce2": 9}
+dribble_run_rhythm_far | dribble_rhythm | 17.14 | True | 12 | {"bounce": 3, "bounce2": 9}
+dunk_athletic | dunks | 11 | False | 8 | {"gather": 0, "takeoff": 2, "dunk": 5}
+dunk_basic | dunks | 12 | False | 8 | {"gather": 0, "takeoff": 2, "dunk": 4}
+dunk_cradle | dunks | 11 | False | 8 | {"gather": 0, "takeoff": 2, "dunk": 6}
+dunk_hang | dunks | 10 | False | 8 | {"gather": 0, "takeoff": 2, "dunk": 4, "hangStart": 5, "hangEnd": 6}
+dunk_reverse | dunks | 11 | False | 8 | {"gather": 0, "takeoff": 2, "dunk": 5}
+dunk_tomahawk | dunks | 11 | False | 7 | {"gather": 0, "takeoff": 2, "dunk": 5}
+dunk_two_hand | dunks | 12 | False | 8 | {"gather": 0, "takeoff": 2, "dunk": 4}
+dunk_windmill | dunks | 12 | False | 8 | {"gather": 0, "takeoff": 2, "dunk": 6}
+celebrate | extras | 12 | False | 8 | {}
+frustrated | extras | 6 | False | 6 | {}
+point_up | extras | 8 | False | 6 | {"hold": 3}
+block | finish | 10 | False | 6 | {"takeoff": 1, "activeStart": 2, "activeEnd": 4}
+rebound | finish | 10 | False | 6 | {"takeoff": 1, "catch": 3}
+shoot | finish | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_fade | finish | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_pullup | finish | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+layup | layups | 12 | False | 8 | {"gather": 0, "takeoff": 2, "release": 4}
+layup_euro | layups | 12 | False | 8 | {"gather": 0, "takeoff": 3, "release": 5}
+layup_finger_roll | layups | 12 | False | 8 | {"gather": 0, "takeoff": 2, "release": 4}
+layup_floater | layups | 12 | False | 8 | {"gather": 0, "takeoff": 2, "release": 3}
+layup_reverse | layups | 12 | False | 8 | {"gather": 0, "takeoff": 2, "release": 4}
+layup_scoop | layups | 12 | False | 8 | {"gather": 0, "takeoff": 2, "release": 4}
+behind_back_down | moves | 14 | False | 6 | {"cross": 3, "catch": 4, "cutStart": 4}
+behind_back_up | moves | 14 | False | 6 | {"cross": 3, "catch": 4, "cutStart": 4}
+between_legs_down | moves | 14 | False | 6 | {"cross": 2, "catch": 3, "cutStart": 3}
+between_legs_up | moves | 14 | False | 6 | {"cross": 2, "catch": 3, "cutStart": 3}
+crossover_down | moves | 14 | False | 6 | {"cross": 2, "catch": 3, "cutStart": 3}
+crossover_up | moves | 14 | False | 6 | {"cross": 2, "catch": 3, "cutStart": 3}
+hesitation | moves | 12 | False | 6 | {"burst": 3}
+hesitation_far | moves | 12 | False | 6 | {"burst": 3}
+pass | moves | 14 | False | 6 | {"release": 3}
+screen_contact | moves | 14 | False | 4 | {"contact": 1}
+screen_hold | moves | 5 | True | 4 | {}
+screen_set | moves | 12 | False | 4 | {"set": 3}
+steal | moves | 14 | False | 6 | {"activeStart": 2, "activeEnd": 4}
+crossover_double_down | moves_double | 17 | False | 11 | {"cross": 2, "cross2": 5, "cross3": 7, "catch": 8, "cutStart": 8}
+crossover_double_up | moves_double | 17 | False | 11 | {"cross": 2, "cross2": 5, "cross3": 7, "catch": 8, "cutStart": 8}
+crossover_hesi_down | moves_hesi | 14 | False | 8 | {"hesi": 2, "cross": 4, "catch": 5, "cutStart": 5}
+crossover_hesi_up | moves_hesi | 14 | False | 8 | {"hesi": 2, "cross": 4, "catch": 5, "cutStart": 5}
+inside_out | moves_inout | 14 | False | 6 | {"fake": 2, "burst": 4}
+inside_out_far | moves_inout | 14 | False | 6 | {"fake": 2, "burst": 4}
+crossover_quick_down | moves_quick | 18 | False | 5 | {"cross": 2, "catch": 3, "cutStart": 3}
+crossover_quick_up | moves_quick | 18 | False | 5 | {"cross": 2, "catch": 3, "cutStart": 3}
+steal_success | moves_steal | 14 | False | 11 | {"activeStart": 2, "poke": 3, "loose": 4, "catch": 6, "secure": 8, "burst": 9}
+stripped | moves_steal | 12 | False | 7 | {"lose": 1}
+crossover_wide_down | moves_wide | 14 | False | 7 | {"jab": 1, "cross": 3, "catch": 4, "cutStart": 4}
+crossover_wide_up | moves_wide | 14 | False | 7 | {"jab": 1, "cross": 3, "catch": 4, "cutStart": 4}
+post_fade_one_leg | post | 12 | False | 9 | {"gather": 0, "rise": 2, "release": 4}
+post_fadeaway | post | 12 | False | 11 | {"flipAt": 3, "rise": 5, "release": 7}
+post_hook | post | 12 | False | 8 | {"gather": 0, "takeoff": 2, "release": 4}
+post_up | post | 9 | True | 8 | {"bounce": 2, "bounce2": 6}
+spin_move | post | 14 | False | 8 | {"flipAt": 4, "bounce": 5}
+run_bounce | run_bounce | 18 | True | 12 | {}
+run_glide | run_glide | 17 | True | 12 | {}
+run_loose | run_loose | 17 | True | 12 | {}
+run_power | run_power | 19 | True | 12 | {}
+run_upright | run_upright | 17 | True | 12 | {}
+shoot_high | shot_high | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_high_fade | shot_high | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_high_pullup | shot_high | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_kick | shot_kick | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_kick_fade | shot_kick | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_kick_pullup | shot_kick | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_push | shot_push | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_push_fade | shot_push | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_push_pullup | shot_push | 12 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_quick | shot_quick | 15 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_quick_fade | shot_quick | 15 | False | 8 | {"gather": 0, "rise": 2, "release": 4}
+shoot_quick_pullup | shot_quick | 15 | False | 8 | {"gather": 0, "rise": 2, "release": 4}

@@ -14,7 +14,8 @@ import {
 } from './moves';
 import { BODY_KEYS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from './features';
 import { BODY_LOADERS } from './bodyData';
-import { framesOf, headOverlay, SPRITE_DATA as SPRITES } from './frames';
+import { ALLEY_OOP_DUNKS, ALLEY_OOP_PASSES, catchDelay, FANCY_PASSES, FLASHY_LAYUPS, FLASHY_SHOTS } from './animController';
+import { framesOf, headOverlay, loadBody, unloadBody, SPRITE_DATA as SPRITES } from './frames';
 import type { AnimName } from './types';
 
 describe('sprite look', () => {
@@ -52,6 +53,12 @@ describe('sprite look', () => {
 
 describe('sprite data', () => {
   const anims = Object.keys(SPRITES.anims) as AnimName[];
+  // the full set is large: every body is checked for frame counts, and the
+  // per-frame checks run on the smallest, middle and largest builds (the
+  // coverage script, tools/coverage_3d.py, checks every body in full).
+  // <anim>@E is the same frames as <anim>, so it's checked through it.
+  const drawn = anims.filter((a) => !a.endsWith('@E'));
+  const SAMPLE = ['h1-slim', 'h4-average', 'h7-heavy'] as const;
 
   it('has every body, animation, hair style and facial hair', () => {
     expect(Object.keys(BODY_LOADERS).sort()).toEqual([...BODY_KEYS].sort());
@@ -61,29 +68,36 @@ describe('sprite data', () => {
     expect(SPRITES.facialHair).toEqual(FACIAL_HAIR.filter((h) => h !== 'none'));
     expect(anims).toEqual(expect.arrayContaining(['dunk_basic', 'run_power', 'guard_on_ball', 'celebrate']));
     const styles = SPRITES.hairStyles.length + SPRITES.facialHair.length + SPRITES.headwear.length;
+    const badCounts: string[] = [];
     for (const body of BODY_KEYS) {
+      const raw = loadBody(body).frames;
       for (const anim of anims) {
-        const frames = framesOf(body, anim);
-        expect(frames).toHaveLength(SPRITES.anims[anim].frameCount);
-        for (const f of frames) {
-          expect(f.skin).not.toBeNull();
-          expect(f.detail).not.toBeNull();
-          expect(f.shorts).not.toBeNull();
-          if (f.wear) expect(f.wear).toHaveLength(SPRITES.wearRegions.length);
-          expect(SPRITES.overlays[f.head[0]]).toHaveLength(styles);
+        if (raw[anim]?.length !== SPRITES.anims[anim].frameCount) badCounts.push(`${body} ${anim}`);
+      }
+      unloadBody(body);
+    }
+    expect(badCounts).toEqual([]);
+    const bad: string[] = [];
+    for (const body of SAMPLE) {
+      for (const anim of drawn) {
+        for (const f of framesOf(body, anim)) {
+          if (!f.skin || !f.detail || !f.shorts || (f.wear && f.wear.length !== SPRITES.wearRegions.length)
+              || SPRITES.overlays[f.head[0]].length !== styles) bad.push(`${body} ${anim}`);
         }
       }
+      unloadBody(body);
     }
+    expect(bad).toEqual([]);
   });
 
   it('draws hair on every frame for full styles', () => {
-    for (const anim of anims) {
+    const bad: string[] = [];
+    for (const anim of drawn) {
       for (const f of framesOf('h4-average', anim)) {
-        expect(headOverlay(f, 'afro')[0]).not.toBeNull();
-        expect(headOverlay(f, 'crew')[1]).not.toBeNull();
-        expect(headOverlay(f, 'headband')[0]).not.toBeNull();
+        if (!headOverlay(f, 'afro')[0] || !headOverlay(f, 'crew')[1] || !headOverlay(f, 'headband')[0]) bad.push(anim);
       }
     }
+    expect(bad).toEqual([]);
   });
 
   it('only references pieces and pages that exist', () => {
@@ -91,29 +105,46 @@ describe('sprite data', () => {
     for (const [page] of SPRITES.pieces) expect(page).toBeLessThan(SPRITES.pages.length);
     for (const pair of SPRITES.overlayPairs) for (const r of pair) if (r) expect(r[0]).toBeLessThan(n);
     for (const set of SPRITES.overlays) for (const i of set) expect(i).toBeLessThan(SPRITES.overlayPairs.length);
-    for (const body of BODY_KEYS) {
-      for (const anim of anims) {
+    const bad: string[] = [];
+    for (const body of SAMPLE) {
+      for (const anim of drawn) {
         for (const f of framesOf(body, anim)) {
-          for (const r of [f.skin, f.jersey, f.trim, f.detail, f.shorts, f.sock, f.shoe, f.sole, ...(f.wear ?? [])]) {
+          for (const r of [f.skin, f.jersey, f.trim, f.detail, f.shorts, f.sock, f.shoe, f.sole, f.shirtHem,
+            ...(f.wear ?? []), ...(f.prints ?? []), ...(f.shortsPrints ?? []), ...(f.shoePrints ?? []),
+            ...(f.legPrints ?? []), ...(f.uniforms ?? [])]) {
             if (!r) continue;
             const [page, , , w, h] = r;
-            expect(page).toBeLessThan(SPRITES.pages.length);
-            expect(SPRITES.pageGroups[page].startsWith(body + '/')).toBe(true);
-            expect(w * h).toBeGreaterThan(0);
+            if (!(page < SPRITES.pages.length) || !SPRITES.pageGroups[page].startsWith(body + '/') || !(w * h > 0)) {
+              bad.push(`${body} ${anim}`);
+            }
           }
         }
       }
+      unloadBody(body);
     }
+    expect(bad).toEqual([]);
   });
 
   it('keeps each animation group on its own pages', () => {
     const groups = new Set(SPRITES.pageGroups);
-    expect(groups.has('h4-average/core')).toBe(true);
-    expect(groups.has('h4-average/run_power')).toBe(true);
-    expect(groups.has('hair/afro')).toBe(true);
-    expect(SPRITES.anims.dunk_windmill.group).toBe('dunks');
-    expect(SPRITES.anims.shoot_kick_fade.group).toBe('shot_kick');
-    expect(SPRITES.anims.walk.group).toBe('core');
+    // a load unit is one family of animations at one facing
+    expect(groups.has('h4-average/walk_run@E')).toBe(true);
+    expect(groups.has('h4-average/run_power@S')).toBe(true);
+    expect(groups.has('h4-average/print_camo@NE')).toBe(true);
+    expect(groups.has('h4-average/uniform_classic@N')).toBe(true);
+    expect(groups.has('hair/afro@SE')).toBe(true);
+    expect(SPRITES.anims.dunk_windmill.group).toBe('dunks_2@E');
+    expect(SPRITES.anims['dunk_windmill@N' as AnimName].group).toBe('dunks_2@N');
+    expect(SPRITES.anims.shoot_kick_fade.group).toBe('shot_kick@E');
+    expect(SPRITES.anims.walk.group).toBe('walk_run@E');
+    expect(SPRITES.anims.shoot.group).toBe('shots@E');
+    expect(SPRITES.anims.pass.group).toBe('pass@E');
+    // and the classic pack's group for the same animation
+    expect(SPRITES.anims.walk.classicGroup).toBe('core');
+    expect(SPRITES.anims.dunk_windmill.classicGroup).toBe('dunks');
+    expect(SPRITES.anims.shoot.classicGroup).toBe('finish');
+    expect(SPRITES.anims.steal.classicGroup).toBe('moves');
+    expect(SPRITES.anims.stripped.classicGroup).toBe('moves_steal');
   });
 
   it('crossovers move the ball across the body', () => {
@@ -168,10 +199,66 @@ describe('sprite data', () => {
     expect(ev('post_spin_reverse_dunk').spin).toBeLessThan(ev('post_spin_reverse_dunk').dunk);
     for (const n of ['post_shimmy_fade', 'post_jump_hook', 'post_standing_dunk', 'post_reverse_layup',
       'post_spin_reverse_dunk']) {
-      expect(SPRITES.anims[n as AnimName].group).toBe('dribble_moves');   // loaded with the other flashy moves
+      expect(SPRITES.anims[n as AnimName].group).toBe('post_moves@E');    // their own load unit
       const frames = framesOf('h4-average', n as AnimName);
       expect(frames.some((f) => f.fx && (f.fx[0] || f.fx[1]))).toBe(true);     // the slash / trails are drawn
     }
+  });
+
+  it('has flashy shots, layups and passes with effects and a release flash', () => {
+    const all = [...FLASHY_SHOTS, ...FLASHY_LAYUPS, ...FANCY_PASSES];
+    expect(all.length).toBe(16);
+    for (const { id } of all) {
+      const a = SPRITES.anims[id];
+      expect(a.events.release).toBeGreaterThan(0);
+      expect(a.group).toMatch(/^(flash_shots|flash_layups|flash_passes)@E$/);
+      const frames = framesOf('h4-average', id);
+      expect(frames[a.events.release].ball).not.toBeNull();                 // the flash is on the ball
+      const fx = frames[a.events.release].fx;
+      expect(fx && fx[1]).toBeTruthy();                                       // the starburst, in front
+      expect(frames.some((f) => f.fx && (f.fx[0] || f.fx[1]))).toBe(true);
+      expect(frames[frames.length - 1].ball).toBeNull();                    // it's gone
+    }
+    for (const p of FANCY_PASSES) expect(SPRITES.anims[`${p.id}@N` as AnimName]).toBeDefined();   // passes at any angle
+    expect(SPRITES.anims['shot_mid_fade@S' as AnimName]).toBeDefined();                          // every facing now
+    expect(SPRITES.anims.layup_reverse_flash.events.flipAt).toBe(5);
+  });
+
+  it('has alley-oop lobs and finishes caught in the air', () => {
+    for (const p of ALLEY_OOP_PASSES) expect(SPRITES.anims[p].events.release).toBeGreaterThan(0);
+    for (const { id } of ALLEY_OOP_DUNKS) {
+      const ev = SPRITES.anims[id].events;
+      expect(ev.takeoff).toBeLessThan(ev.catch!);
+      expect(ev.catch).toBeLessThan(ev.dunk!);
+      const frames = framesOf('h4-average', id);
+      expect(frames.slice(0, ev.catch).every((f) => f.ball === null)).toBe(true);   // no ball till the lob gets there
+      expect(frames[ev.catch!].ball).not.toBeNull();
+      expect(frames[ev.catch!].fx?.[1]).toBeTruthy();                                // the catch flash
+      expect(catchDelay(id)).toBeCloseTo(ev.catch! / SPRITES.anims[id].fps);
+      expect(SPRITES.anims[id].group).toBe('oops@E');
+    }
+  });
+
+  it('has inbound passes and a free-throw routine with their moments', () => {
+    const anim = (n: string) => SPRITES.anims[n as AnimName];
+    expect(anim('inbound_hold').loop).toBe(true);
+    expect(anim('inbound_slap').events.slap).toBeDefined();
+    for (const n of ['inbound_pass_chest', 'inbound_pass_bounce', 'inbound_pass_overhead', 'inbound_lob']) {
+      expect(anim(n).events.release).toBeGreaterThan(0);
+      expect(anim(n).group).toBe('inbounds@E');
+      expect(anim(n + '@N')).toBeDefined();                 // faces into the court from the baseline
+      const frames = framesOf('h4-average', n as AnimName);
+      expect(frames[0].ball).not.toBeNull();
+      expect(frames[frames.length - 1].ball).toBeNull();   // the ball has been passed
+    }
+    expect(anim('ft_set').loop).toBe(true);
+    expect(anim('ft_dribble').events.bounce).toBeLessThan(anim('ft_dribble').events.bounce3);
+    expect(anim('ft_toss').events.toss).toBeLessThan(anim('ft_toss').events.catch);
+    for (const n of ['ft_shot', 'ft_underhand']) {
+      expect(anim(n).events.release).toBeLessThan(anim(n).events.holdStart);
+      expect(anim(n).group).toBe('free_throws@E');
+    }
+    expect(anim('ft_lane_crash').events.go).toBeDefined();
   });
 
   it('marks the dunk moments', () => {

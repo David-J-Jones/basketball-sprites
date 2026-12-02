@@ -27,7 +27,9 @@ Run:  python3 tools/generate_sprites.py
 """
 import hashlib
 import re
+import collections
 import json
+import pickle
 import multiprocessing
 import zlib
 import math
@@ -67,7 +69,7 @@ FIXED = {
     "smear": (255, 255, 255, 150),
     # hats (park mode)
     "hat_band": (176, 30, 44, 255), "fed_band": (40, 34, 30, 255),
-    "gold": (255, 206, 64, 255), "gold_hi": (255, 244, 170, 255), "gold_dk": (204, 146, 30, 255),
+    "gold": (255, 206, 64, 255), "gold_hi": (255, 244, 170, 255), "gold_dk": (204, 146, 30, 255), "gold_deep": (150, 104, 22, 255),
     "pink_in": (245, 140, 170, 255),
     "goat_w": (238, 234, 222, 255), "goat_s": (196, 190, 176, 255), "goat_horn": (156, 134, 104, 255),
     "goat_horn_d": (110, 92, 70, 255), "goat_iris": (240, 196, 70, 255), "goat_eye": (24, 20, 18, 255),
@@ -113,6 +115,7 @@ TINTED = {  # tag -> (slot, shading overlay drawn over the flat tint, mask alpha
     "fh1": ("facial", (0, 0, 0, 95), 255),
     "fh2": ("facial", (255, 255, 255, 64), 255),        # strand highlight, so dark beards show on dark skin
     "stub": ("facial", None, 105),       # stubble: see-through hair color
+    "hairF1": ("hair", (0, 0, 0, 95), 140),           # faded and in shade (360 hair, see render3d.HAIR_CAL)
     # outfit: always tinted, so park-mode cosmetics can recolor them. The
     # league defaults (DEFAULT_OUTFIT) reproduce black shorts, white socks
     # and grey shoes.
@@ -124,6 +127,10 @@ TINTED = {  # tag -> (slot, shading overlay drawn over the flat tint, mask alpha
     "shoe0": ("shoe", None, 255),
     "shoe1": ("shoe", (0, 0, 0, 64), 255),
     "sole": ("sole", None, 255),
+    # 360 hair outlines: hair darkened by a per-style alpha, tinted so they
+    # add no light (render3d.HAIR_CAL); "hairO230" and so on
+    **{"%sO%d" % (t, a_): (slot_, (0, 0, 0, a_), 255) for t, slot_ in (("hair", "hair"), ("fh", "facial"))
+       for a_ in range(0, 256, 5)},
     "hw0": ("headwear", None, 255),
     "hw1": ("headwear", (0, 0, 0, 80), 255),
     "hw2": ("headwear", (255, 255, 255, 80), 255),     # hat highlight
@@ -152,6 +159,9 @@ DEFAULT_OUTFIT = {"shorts": "#3E3E46", "sock": "#F2F2F6", "shoe": "#AAACB4", "so
 WEAR_REGIONS = ["sa", "sb", "sn", "sf", "wr", "tl", "sh", "pl"]
 WEAR_NAMES = {"sa": "sleeveShort", "sb": "sleeveLong", "sn": "armSleeveNear", "sf": "armSleeveFar",
               "wr": "wristband", "tl": "shortsLong", "sh": "sockTall", "pl": "pantsLong"}
+# the game's wear slots end with two legacy cowboy-boot regions nothing draws
+# any more (the boots are their own layer): exported as empty slots
+WEAR_LEGACY = ["bootShaft", "bootTop"]
 _SPLIT = {}
 
 
@@ -190,11 +200,13 @@ def _make_body(h, w):
 BODIES = {"h%d-%s" % (h, w): _make_body(h, w) for h in HEIGHT_CLASSES for w in WEIGHT_CLASSES}
 MID_BODY = "h4-average"
 B = BODIES[MID_BODY]
+BODY_NAME = MID_BODY
 
 
 def use_body(name):
-    global B
+    global B, BODY_NAME
     B = BODIES[name]
+    BODY_NAME = name
 
 
 def vec(deg, length=1.0):
@@ -1248,6 +1260,32 @@ def legprint_hot_dog(u, v):
 
 # pants layers drawn over the outline/shading layer (they bring their own edges)
 LEG_PRINTS_OVER = {"rocket_car", "hot_dog"}
+
+# Court-collection designs, painted on the shorts and the sneakers (the game's
+# own store items, 2k-league tools/sprites/generate_store.py): (base, accent,
+# light). Shorts: the accent band down the outer 23% of each leg, light to
+# 36%, base after (Sunset adds an accent stripe every 6 rows). Sneakers: light
+# at the toe end past 74%, the accent band 30-60%, base elsewhere.
+COURT_COLLECTIONS = {
+    "sunset": ((0x27, 0x21, 0x3E), (0xF2, 0x77, 0x62), (0xFF, 0xC8, 0x75)),
+    "glacier": ((0x16, 0x3F, 0x51), (0x47, 0xC7, 0xD4), (0xDD, 0xFA, 0xF4)),
+    "after_hours": ((0x18, 0x1C, 0x32), (0xB3, 0xF4, 0x5B), (0x93, 0x81, 0xE8)),
+}
+
+
+def court_shorts_colour(design, f, row):
+    """f: 0 at the outer side of the leg .. 1 at the inner side; row: art px row."""
+    base, accent, light = COURT_COLLECTIONS[design]
+    if f < 0.23 or (design == "sunset" and row % 6 == 0):
+        return accent
+    return light if f < 0.36 else base
+
+
+def court_shoe_colour(design, t):
+    """t: 0 at the heel .. 1 at the toe."""
+    base, accent, light = COURT_COLLECTIONS[design]
+    return light if t > 0.74 else accent if 0.3 <= t <= 0.6 else base
+
 
 LEG_PRINTS = {
     "parachute": ("Parachute pants", legprint_parachute),
@@ -3237,6 +3275,182 @@ def spin_move_frames():
     ]
 
 
+# ---------------------------------------------------------------- inbounds
+# Inbounding after the ball goes out: these turn with the player (8 facings),
+# so from the near sideline you see his back as he faces the court, from the
+# far sideline his front, and from the baseline his side.
+IB_FEET = dict(near_leg=(16, -6, 0), far_leg=(-10, -6, 0))          # staggered, standing on the line
+IB_UP = dict(near_arm=(174, 180), far_arm=(170, 178))              # ball held overhead with both hands, arms straight
+
+
+def inbound_hold_frames():
+    """Ball overhead, scanning the court, with a pass fake each way (loops)."""
+    up = ("between", 0.0, -6.0, 0)
+    return [
+        P(**IB_FEET, **IB_UP, lean=0, ball=up),
+        P(**IB_FEET, **IB_UP, lean=-2, head_dx=-1, ball=up),                                   # look one way
+        P(**IB_FEET, near_arm=(140, 160), far_arm=(136, 156), lean=8, bob=1, ball=("between", 1.5, -5.0, 0)),  # fake
+        P(**IB_FEET, **IB_UP, lean=2, ball=up),
+        P(**IB_FEET, **IB_UP, lean=0, head_dx=1, ball=up),                                     # look the other way
+        P(**IB_FEET, near_arm=(176, 186), far_arm=(172, 182), lean=-4, ball=("between", -1.0, -6.5, 0)),  # pump high
+        P(**IB_FEET, **IB_UP, lean=-1, ball=up),
+        P(**IB_FEET, **IB_UP, lean=0, bob=1, ball=up),
+    ]
+
+
+def inbound_slap_frames():
+    """Slap the ball to start the play, then up into the overhead hold."""
+    return [
+        P(**IB_FEET, near_arm=(40, 140), far_arm=(48, 140), lean=4, ball=("between", 1.0, -0.5, 0)),   # ball at the chest
+        P(**IB_FEET, near_arm=(150, 200), far_arm=(40, 120), lean=0, ball=("far", 1.5, -1.0, -0.2)),    # hand up to slap
+        P(**IB_FEET, near_arm=(70, 80), far_arm=(40, 120), lean=8, bob=1, ball=("far", 1.5, -1.0, -0.2),
+          smear=[(150, 200), (110, 140)]),                                                              # SLAP
+        P(**IB_FEET, near_arm=(50, 110), far_arm=(42, 124), lean=6, ball=("between", 1.0, -0.5, 0)),
+        P(**IB_FEET, near_arm=(120, 165), far_arm=(116, 160), lean=2, ball=("between", 0.5, -1.5, 0)),
+        P(**IB_FEET, **IB_UP, lean=0, ball=("between", 0.0, -6.0, 0)),                                  # = inbound_hold 0
+    ]
+
+
+def inbound_pass_chest_frames():
+    """Step in and snap a two-hand chest pass."""
+    return [
+        P(**IB_FEET, near_arm=(40, 140), far_arm=(48, 140), lean=4, ball=("between", 1.0, -0.5, 0)),
+        P((40, -6, 0), (-16, -20, 6), (30, 150), (36, 150), lean=8, bob=1, ball=("between", 0.5, -0.5, 0)),  # step, ball in
+        P((46, -4, 0), (-20, -24, 8), (84, 96), (80, 92), lean=14, ball=("between", 3.0, 0.0, 0)),  # push: release
+        P((46, -4, 0), (-20, -24, 8), (92, 84), (88, 80), lean=16),                                 # thumbs down, follow-through
+        P((34, -8, 0), (-14, -18, 6), (60, 70), (56, 66), lean=10),
+        P(**IB_FEET, near_arm=(22, 50), far_arm=(-14, 20), lean=4),
+    ]
+
+
+def inbound_pass_bounce_frames():
+    """Step in low and bounce it in past the defender's feet."""
+    return [
+        P(**IB_FEET, near_arm=(40, 140), far_arm=(48, 140), lean=4, ball=("between", 1.0, -0.5, 0)),
+        P((48, -14, 0), (-20, -30, 10), (30, 120), (36, 120), lean=18, bob=2, ball=("between", 1.0, 0.5, 0)),  # crouch
+        P((52, -10, 0), (-24, -34, 12), (60, 55), (56, 50), lean=26, bob=2, ball=("between", 3.0, 2.0, 0)),  # push down: release
+        P((52, -10, 0), (-24, -34, 12), (56, 40), (52, 36), lean=28, bob=2),
+        P((36, -10, 0), (-16, -24, 8), (40, 50), (36, 46), lean=16, bob=1),
+        P(**IB_FEET, near_arm=(22, 50), far_arm=(-14, 20), lean=4),
+    ]
+
+
+def inbound_pass_overhead_frames():
+    """From the overhead hold: cock it behind the head, step and fire it in."""
+    return [
+        P(**IB_FEET, **IB_UP, lean=0, ball=("between", 0.0, -6.0, 0)),                        # = inbound_hold 0
+        P(**IB_FEET, near_arm=(196, 214), far_arm=(192, 210), lean=-8, ball=("between", -2.0, -2.0, 0)),   # cock it back
+        P((36, -6, 0), (-18, -22, 8), (186, 204), (182, 200), lean=-2, ball=("between", -1.0, -2.5, 0)),   # step
+        P((44, -4, 0), (-22, -26, 8), (136, 140), (132, 136), lean=12, ball=("between", 3.0, -2.5, 0)),    # fire: release
+        P((44, -4, 0), (-22, -26, 8), (104, 96), (100, 92), lean=18),                                      # follow-through
+        P((32, -8, 0), (-14, -18, 6), (60, 70), (56, 66), lean=10),
+        P(**IB_FEET, near_arm=(22, 50), far_arm=(-14, 20), lean=4),
+    ]
+
+
+def inbound_lob_frames():
+    """Dip and loft a high lob over the defense."""
+    return [
+        P(**IB_FEET, **IB_UP, lean=0, ball=("between", 0.0, -6.0, 0)),                        # = inbound_hold 0
+        P((26, -20, 0), (-10, -22, 8), (110, 150), (106, 146), lean=4, bob=2, ball=("between", 1.0, -0.5, 0)),  # dip
+        P((14, -6, 0), (-8, -8, 4), (150, 165), (146, 160), lean=-6, ball=("between", 1.5, -2.5, 0)),         # rise: release
+        P((12, -4, 0), (-6, -6, 4), (172, 178), (168, 174), lean=-8, head_dx=-1),                              # arms high, watching it
+        P((12, -4, 0), (-6, -6, 4), (176, 182), (172, 178), lean=-6, head_dx=-1),
+        P(**IB_FEET, near_arm=(60, 90), far_arm=(40, 70), lean=0),
+        P(**IB_FEET, near_arm=(22, 50), far_arm=(-14, 20), lean=4),
+    ]
+
+
+INBOUND_ANIMS = ("inbound_hold", "inbound_slap", "inbound_pass_chest", "inbound_pass_bounce", "inbound_pass_overhead",
+                 "inbound_lob")
+
+
+# ---------------------------------------------------------------- free throws
+# At the line, facing the basket (side-on, like the jumpers).
+FT_FEET = dict(near_leg=(12, -8, 0), far_leg=(4, -10, 0))           # feet set, knees soft
+
+
+def ft_set_frames():
+    """At the line, ball at the waist, breathing before the shot (loops)."""
+    return [P(**FT_FEET, near_arm=(30 - b, 120 + b * 4), far_arm=(36 - b, 116 + b * 4), lean=2, shrug=b // 2,
+              bob=0 if b < 2 else -0, ball=("between", 1.5, 1.0 - b * 0.3, 0)) for b in (0, 1, 2, 2, 1, 0)]
+
+
+def ft_dribble_frames():
+    """The routine: three low bounces (bounce, bounce2, bounce3)."""
+    arm = [(28, 62), (30, 42), (32, 38), (30, 52)]
+    ball = [("near", 1.0, 4.0, 0.6), ("hip", 9, 9, 0.6), ("ground", 8, 0, 0.6), ("hip", 9, 9, 0.6)]
+    out = []
+    for k in range(12):
+        j = k % 4
+        out.append(P((20, -14, 0), (8, -18, 0), arm[j], (36, 70), lean=16, bob=1 if j in (1, 2) else 0, ball=ball[j]))
+    return out
+
+
+def ft_toss_frames():
+    """A little toss-and-catch in the hands, spinning it to find the seams."""
+    return [
+        P(**FT_FEET, near_arm=(36, 130), far_arm=(42, 126), lean=4, ball=("between", 1.5, -0.5, 0)),
+        P(**FT_FEET, near_arm=(50, 150), far_arm=(54, 146), lean=2, ball=("between", 1.5, -4.0, 0)),   # up it goes
+        P(**FT_FEET, near_arm=(40, 136), far_arm=(44, 132), lean=2, head_dy=-1, ball=("between", 1.5, -8.0, 0)),  # top of the toss
+        P(**FT_FEET, near_arm=(50, 150), far_arm=(54, 146), lean=2, ball=("between", 1.5, -2.0, 0)),   # caught
+        P(**FT_FEET, near_arm=(36, 130), far_arm=(42, 126), lean=4, ball=("between", 1.5, -0.5, 0)),
+        P(**FT_FEET, near_arm=(30, 120), far_arm=(36, 116), lean=2, ball=("between", 1.5, 1.0, 0)),    # = ft_set 0
+    ]
+
+
+def ft_shot_frames():
+    """The free throw: set, dip, rise onto the toes, release, and hold the
+    follow-through (hold frames) while it's in the air. Never leaves the floor."""
+    base = shoot_frames()
+    hold = P((10, -4, 30), (0, -10, 34), (124, 138), (100, 126), lean=0, head_dx=-1)       # gooseneck held
+    return [
+        P(**FT_FEET, near_arm=(20, 140), far_arm=(30, 120), lean=-6, ball=("near", 3.0, -1.5)),    # 0 set at the chest
+        P((40, -14, 0), (32, -18, 0), (14, 134), (24, 116), lean=-12, bob=2, ball=("near", 3.2, -1.5)),  # 1 dip
+        P((20, -8, 20), (10, -12, 24), (70, 160), (58, 148), lean=-4, head_dx=-2, ball=("near", 1.0, -4.5)),  # 2 rise
+        P((10, -4, 30), (0, -10, 34), (88, 178), (80, 168), lean=0, head_dx=-2, ball=("near", 0.5, -4.5)),  # 3 set point
+        P((10, -4, 30), (0, -10, 34), base[4]["near_arm"], (96, 150), lean=0, head_dx=-1, ball=("near", 2.0, -4.0)),  # 4 release
+        dict(hold), dict(hold), dict(hold),                                                       # 5-7 hold it
+        P((14, -6, 10), (4, -10, 12), (90, 100), (60, 80), lean=0),                              # 8 arm comes down
+        P(**FT_FEET, near_arm=(30, 60), far_arm=(20, 50), lean=2),                               # 9 back on the heels
+    ]
+
+
+def ft_underhand_frames():
+    """The underhand (granny) free throw: swing it up from between the knees."""
+    low = dict(near_leg=(36, -24, 0), far_leg=(30, -26, 0))
+    return [
+        P(**FT_FEET, near_arm=(30, 120), far_arm=(36, 116), lean=2, ball=("between", 1.5, 1.0, 0)),
+        P(**low, near_arm=(4, 10), far_arm=(0, 6), lean=26, bob=3, ball=("between", 0.0, 2.0, 0)),     # ball between the knees
+        P(**low, near_arm=(-10, -4), far_arm=(-14, -8), lean=28, bob=3, ball=("between", -1.0, 2.0, 0)),  # swing back
+        P((20, -10, 10), (14, -12, 12), (60, 70), (56, 66), lean=10, bob=1, ball=("between", 2.0, 0.5, 0)),  # swing through
+        P((10, -4, 26), (2, -8, 30), (130, 140), (126, 136), lean=-4, ball=("between", 2.5, -2.5, 0)),  # release
+        P((10, -4, 26), (2, -8, 30), (150, 156), (146, 152), lean=-6, head_dx=-1),                    # follow-through
+        P((10, -4, 26), (2, -8, 30), (150, 156), (146, 152), lean=-6, head_dx=-1),
+        P(**FT_FEET, near_arm=(30, 60), far_arm=(20, 50), lean=2),
+    ]
+
+
+def ft_lane_wait_frames():
+    """Lined up on the lane: crouched, hands on the knees, ready (loops)."""
+    return [P((40, -24, 0), (-6, -40, 14), (30 + b, 10 + b), (26 + b, 6 + b), lean=30, bob=2 + b % 2)
+            for b in (0, 1, 2, 1)]
+
+
+def ft_lane_crash_frames():
+    """On the release: step into the lane, arm bar out, box out (go: 1)."""
+    return [
+        P((40, -24, 0), (-6, -40, 14), (30, 10), (26, 6), lean=30, bob=2),
+        P((52, -8, 0), (-30, -50, 22), (50, 80), (-40, -10), lean=26, bob=2, dx=2),               # go: first step
+        P((-20, -40, 20), (50, -12, 0), (80, 110), (-60, -40), lean=20, bob=2, dx=4),              # cross over, arm bar
+        P((30, -10, 0), (-20, -30, 10), (90, 120), (100, 130), lean=16, bob=3, dx=5),              # wide, arms up for the board
+        P((28, -12, 0), (-22, -32, 10), (100, 140), (104, 146), lean=12, bob=3, dx=5),
+    ]
+
+
+FREE_THROW_ANIMS = ("ft_set", "ft_dribble", "ft_toss", "ft_shot", "ft_underhand", "ft_lane_wait", "ft_lane_crash")
+
+
 # ---------------------------------------------------------------- flashy post moves
 # Five post moves with the dribble-button moves' effects (move_fx: the ball's
 # colored slash, after-images and speed lines on take-off, the swirl round a
@@ -3984,12 +4198,383 @@ def move_spin_far_frames():
     return [swap_sides(p) for p in move_spin_frames()]
 
 
+# ---------------------------------------------------------------- flashy shots, layups and passes
+# More moves with the dribble-button effects (a colored ball slash, after-
+# images, speed lines), each in its own color (SHOT_FLASH), plus a starburst
+# where the ball leaves his hand (fx_flash). fx_dir turns the take-off trail
+# (degrees off the facing) for steps toward or away from the camera.
+
+def _shot_tail(base, leans, dxs, flash_at=2, burst=(0, 1), kick=None):
+    """The jumper from rise to landing (shoot_frames 2..7) with new leans and drift."""
+    out = []
+    for i, (lean, dx) in enumerate(zip(leans, dxs)):
+        p = dict(base[2 + i], lean=lean, dx=dx)
+        if i in burst:
+            p["fx_burst"] = -1 if dx < 0 else 1
+        if i == flash_at:
+            p["fx_flash"] = 1
+        if kick and i in kick:
+            p["near_leg"] = kick[i]
+        out.append(p)
+    return out
+
+
+def shot_mid_fade_frames():
+    """Mid-range fadeaway: hard jab, gather, and rise leaning way back,
+    drifting away from the basket with the trail streaming out in front."""
+    base = shoot_frames()
+    return [
+        dict(DRIBBLE_POSE),
+        P((58, -12, 0), (-20, -40, 14), (40, 50), (40, 80), lean=28, bob=2, ball=("hip", 13, 9, 1)),   # 1 jab
+        dict(base[0], dx=-1),                                                                     # 2 gather
+        dict(base[1], dx=-1),                                                                     # 3 dip
+    ] + _shot_tail(base, (-10, -18, -24, -20, -12, -4), (-2, -3, -5, -6, -7, -7),
+                   kick={4: (26, 10, 10)})                                                        # rise 4, release 6
+
+
+def shot_kick_fade_frames():
+    """Leg-kick fade: up off both feet, fading back, the near leg kicking
+    out at the defender as the ball goes."""
+    base = shoot_frames()
+    return [
+        dict(DRIBBLE_POSE),
+        dict(base[0]),                                                                            # 1 gather
+        dict(base[1]),                                                                            # 2 dip
+    ] + _shot_tail(base, (-8, -14, -20, -16, -10, -4), (-1, -2, -3, -4, -5, -5),
+                   kick={1: (70, -20, 10), 2: (88, -4, 5), 3: (84, -6, 5)})                       # rise 3, release 5
+
+
+def shot_turnaround_fade_frames():
+    """Back to the basket on the dribble, a 3D turnaround through the front
+    (spinning to face the rim) and a fadeaway out of it."""
+    base = shoot_frames()
+    return [
+        P((22, -14, 0), (-14, -34, 12), (30, 70), (40, 90), lean=12, turn=180,
+          ball=("near", 1.5, 4.5, 1)),                                                            # 0 backing in
+        dict(base[0], turn=230, lean=-4),                                                         # 1 gather, pivot
+        dict(base[0], turn=280, lean=-8, fx_swirl=2),                                             # 2 round through the front
+        dict(base[1], turn=330, dx=-1, fx_swirl=4),                                               # 3 squared up, dip
+    ] + _shot_tail(base, (-10, -16, -22, -18, -10, -4), (-2, -3, -4, -5, -6, -6))                # rise 4, release 6
+
+
+def shot_stepback_three_frames():
+    """Step-back three: jab, a big hop back behind the line, gather and a
+    deep jumper. Drifts about 5 art px back (move him there in the sim)."""
+    base = shoot_frames()
+    return [
+        dict(DRIBBLE_POSE),
+        P((58, -12, 0), (-20, -40, 14), (40, 50), (40, 80), lean=28, bob=2, ball=("hip", 13, 9, 1)),   # 1 jab
+        P((36, -30, 0), (-4, -22, 6), (20, 120), (30, 110), lean=-6, bob=-2, dx=-2,
+          ball=("near", 2.5, 0.0), fx_burst=-1),                                                  # 2 hop back
+        P((24, -24, 0), (6, -16, 4), (20, 135), (28, 120), lean=-4, bob=-3, dx=-4,
+          ball=("near", 3.0, -1.0), fx_burst=-1),                                                 # 3 flying back
+        dict(base[0], dx=-5),                                                                     # 4 land, gather
+        dict(base[1], dx=-5),                                                                     # 5 dip
+    ] + _shot_tail(base, (-4, 0, 0, 0, -2, -12), (-5, -5, -5, -5, -5, -5), burst=())             # rise 6, release 8
+
+
+def shot_sidestep_three_frames():
+    """Side-step three: jab, a big hop sideways (toward the camera, 3D) to
+    get off the defender, then the jumper."""
+    base = shoot_frames()
+    return [
+        dict(DRIBBLE_POSE),
+        P((58, -12, 0), (-20, -40, 14), (40, 50), (40, 80), lean=26, bob=2, turn=20,
+          ball=("hip", 13, 9, 1)),                                                                # 1 jab
+        P((30, -40, 10), (-30, -40, 10), (20, 120), (30, 110), lean=2, bob=-3, turn=-60,
+          ball=("near", 2.5, 0.0), fx_burst=1, fx_dir=-90),                                       # 2 hop sideways
+        P((20, -30, 6), (-22, -34, 8), (20, 135), (28, 120), lean=0, bob=-2, turn=-40,
+          ball=("near", 3.0, -1.0), fx_burst=1, fx_dir=-90),                                      # 3 landing wide
+        dict(base[0], turn=-15),                                                                  # 4 gather, square up
+        dict(base[1]),                                                                            # 5 dip
+    ] + _shot_tail(base, (-4, 0, 0, 0, -2, -12), (0, 0, 0, 0, 0, 0), burst=())                   # rise 6, release 8
+
+
+def layup_euro_flash_frames():
+    """Big euro step: one long step toward the camera, then back across
+    the other way (3D), and up for the layup."""
+    lay = layup_frames()
+    return [
+        dict(lay[0]),                                                                             # 0 gather
+        P((50, 20, -8), (-30, -56, 34), (15, 140), (25, 125), lean=12, turn=-45, dx=1,
+          ball=("near", 3.0, -1.5, 0.6), fx_burst=1, fx_dir=-90),                                 # 1 step one way
+        P((-26, -50, 30), (56, 24, -10), (40, 120), (10, 130), lean=20, bob=1, turn=40, dx=2,
+          ball=("far", 3.0, -1.0, -0.6), fx_burst=1, fx_dir=90),                                  # 2 back across
+        dict(lay[2], dx=3, fx_burst=1),                                                           # 3 take-off
+        dict(lay[3], dx=4),
+        dict(lay[4], dx=4, fx_flash=1),                                                           # 5 release
+        dict(lay[6], dx=4),
+        dict(lay[7], dx=4),
+    ]
+
+
+def layup_spin_frames():
+    """Spin layup: plants, a full 360 in 3D with the swirl, and up."""
+    lay = layup_frames()
+    tuck = dict(near_arm=(30, 120), far_arm=(40, 125))
+    return [
+        dict(lay[0]),                                                                             # 0 gather
+        P((40, -10, 0), (-20, -40, 14), **tuck, lean=10, bob=2, dx=1, ball=("near", 3.0, -1.0), fx_swirl=1),  # 1 plant
+        P((20, -14, 0), (-10, -22, 6), **tuck, lean=6, bob=2, dx=2, turn=-90, ball=("near", 3.0, -1.0), fx_swirl=2),
+        P((20, -16, 0), (-14, -26, 8), **tuck, lean=6, bob=2, dx=3, turn=-180, ball=("near", 3.0, -1.0), fx_swirl=3),
+        P((14, -12, 0), (-8, -18, 4), **tuck, lean=6, bob=2, dx=3, turn=-270, ball=("near", 3.0, -1.0), fx_swirl=4),
+        dict(lay[2], dx=4, fx_swirl=5),                                                           # 5 take-off
+        dict(lay[3], dx=5),
+        dict(lay[4], dx=5, fx_flash=1),                                                           # 7 release
+        dict(lay[6], dx=5),
+        dict(lay[7], dx=5),
+    ]
+
+
+def layup_double_clutch_frames():
+    """Double clutch: up with the ball high, pulls it down in the air as
+    the shot blocker flies by, switches to the far hand and lays it in."""
+    lay = layup_frames()
+    return [
+        dict(lay[0]), dict(lay[1]),                                                               # 0 gather, 1 step
+        dict(lay[2], fx_burst=1),                                                                 # 2 take-off
+        P((88, 5, 5), (-4, -24, 35), (150, 175), (100, 150), lean=-2, lift=9, dx=1,
+          ball=("near", 1.0, -5.0), fx_burst=1),                                                  # 3 ball up high (fake)
+        P((84, 0, 10), (-6, -26, 30), (30, 140), (40, 130), lean=8, lift=12, dx=2,
+          ball=("between", 1.5, -0.5, 0)),                                                        # 4 clutch: pulled down
+        P((80, 0, 10), (-4, -26, 30), (40, 110), (90, 150), lean=4, lift=12, dx=2,
+          ball=("far", 2.0, -2.0, -0.8)),                                                         # 5 switch hands
+        P((70, -6, 10), (-4, -24, 30), (60, 90), (130, 155), lean=0, lift=10, dx=3,
+          ball=("far", 2.0, -4.0, -0.8), fx_flash=1),                                             # 6 release, far hand
+        P((40, -8, 15), (4, -16, 20), (50, 80), (110, 120), lean=2, lift=5, dx=3),
+        dict(lay[7], dx=3),
+    ]
+
+
+def layup_reverse_flash_frames():
+    """Reverse layup: under the rim in 3D and flipped back up over the head
+    off the glass. Ends facing the other way (flipAt: the turn finishes
+    mirrored)."""
+    lay = layup_frames()
+    return [
+        dict(lay[0]), dict(lay[1]),                                                               # 0 gather, 1 step
+        dict(lay[2], dx=2, turn=-30, fx_burst=1),                                                 # 2 take-off
+        P((86, 0, 10), (-6, -24, 35), (172, 196), (-50, -30), lean=-8, dx=4, lift=9, turn=-70,
+          ball=("near", 0.0, -4.5), arms_behind_head=True, fx_burst=1),                           # 3 floating under
+        P((80, -4, 10), (-4, -24, 35), (206, 220), (-60, -40), lean=-12, dx=5, lift=11, turn=-110,
+          ball=("near", -2.5, -3.5)),                                                             # 4 up and back over the head
+        # 5 on: drawn facing the new way (flipAt)
+        P((60, -12, 10), (-4, -20, 30), (222, 240), (-50, -30), lean=-10, dx=-5, lift=10, turn=-30,
+          ball=("near", -3.0, -4.0), fx_flash=1, fx_reset=1),                                     # 5 release off the glass
+        P((30, -10, 15), (0, -14, 20), (170, 190), (-20, 0), lean=-4, dx=-5, lift=4, turn=-10),
+        P((34, -10, 0), (-20, -26, 8), (40, 80), (10, 40), lean=8, dx=-5),                        # 7 land
+    ]
+
+
+def layup_teardrop_frames():
+    """Teardrop floater: early one-foot take-off and a soft, sky-high
+    push off the fingertips."""
+    lay = layup_frames()
+    return [
+        dict(lay[0]), dict(lay[1]),                                                               # 0 gather, 1 step
+        P((60, -10, 10), (-12, -20, 30), (90, 150), (80, 140), lean=2, lift=3, ball=("near", 1.5, -3.5),
+          fx_burst=1),                                                                            # 2 take-off, early
+        P((70, -6, 10), (-8, -22, 30), (150, 172), (110, 150), lean=-2, lift=7, dx=1,
+          ball=("near", 0.5, -5.0)),                                                              # 3 ball up soft
+        P((70, -6, 10), (-8, -22, 30), (165, 178), (110, 150), lean=-4, lift=8, dx=1,
+          ball=("near", 0.5, -6.0), fx_flash=1),                                                  # 4 release, fingertips
+        P((50, -10, 10), (0, -20, 25), (160, 150), (90, 120), lean=-2, lift=6, dx=2),             # 5 wrist flicked
+        dict(lay[6], dx=2),
+        dict(lay[7], dx=2),
+    ]
+
+
+def pass_behind_back_frames():
+    """Behind-the-back pass: wraps the ball round his back and whips it out
+    the far side, ahead of him."""
+    return [
+        P((22, -6, 0), (-12, -26, 8), (20, 100), (30, 110), lean=12, ball=("near", 2.5, 0.5)),   # 0 ball at the hip
+        P((30, -10, 0), (-18, -36, 12), (-50, 10), (30, 80), lean=14, bob=1,
+          ball=("hip", -10, 5, 0.3)),                                                             # 1 swing it back
+        P((34, -10, 0), (-22, -40, 14), (-50, -20), (20, 60), lean=16, bob=1,
+          ball=("hip", -6, 9, -0.6), fx_behind=1),                                                # 2 round the back
+        P((36, -8, 0), (-22, -42, 16), (-30, -60), (30, 60), lean=18, bob=1,
+          ball=("hip", 10, 6, -1), fx_behind=1, fx_flash=1),                                      # 3 whipped out: release
+        P((30, -8, 0), (-18, -36, 12), (-20, -70), (40, 70), lean=16),                            # 4 hand wrapped round
+        P((22, -6, 0), (-12, -26, 8), (10, 60), (20, 60), lean=10),
+        dict(IDLE_POSE),
+    ]
+
+
+def pass_no_look_frames():
+    """No-look: he stares and turns one way, sells it with his head and
+    shoulders, and slings it back the other way across his body. The ball
+    goes opposite to his facing (behind him)."""
+    return [
+        P((20, -5, 0), (-10, -22, 8), (15, 140), (25, 125), lean=10, ball=("near", 3.0, -1.5)),  # 0 hold
+        P((34, 8, -4), (-16, -36, 16), (60, 120), (50, 110), lean=16, turn=25, head_dx=2,
+          ball=("near", 3.5, -1.5)),                                                              # 1 the look: all in one way
+        P((34, 8, -4), (-16, -36, 16), (30, 100), (40, 100), lean=14, turn=20, head_dx=2,
+          ball=("near", 1.0, 0.0)),                                                               # 2 ball dropping to the hip
+        P((30, 6, -4), (-14, -34, 14), (-50, -20), (40, 90), lean=12, turn=15, head_dx=2,
+          ball=("hip", -12, 3, 0.4), fx_flash=1),                                                 # 3 slung back: release
+        P((28, 4, -4), (-12, -30, 12), (-60, -40), (40, 90), lean=12, turn=10, head_dx=2),        # 4 follow-through, still looking away
+        P((22, -4, 0), (-10, -24, 8), (10, 50), (20, 60), lean=8, head_dx=1),
+        dict(IDLE_POSE),
+    ]
+
+
+def pass_alley_oop_frames():
+    """Alley-oop lob: dips with two hands and floats it high toward the rim."""
+    return [
+        P((20, -5, 0), (-10, -22, 8), (15, 140), (25, 125), lean=10, ball=("between", 1.5, -1.0, 0)),  # 0 hold
+        P((44, -16, 0), (36, -22, 0), (20, 60), (26, 60), lean=16, bob=2, ball=("between", 1.0, 1.5, 0)),  # 1 dip
+        P((14, -6, 0), (6, -10, 0), (110, 150), (104, 146), lean=0, ball=("between", 1.5, -4.0, 0)),  # 2 lift
+        P((8, -4, 0), (4, -6, 0), (150, 170), (146, 166), lean=-4, ball=("between", 2.5, -6.0, 0),
+          fx_flash=1),                                                                            # 3 release, high
+        P((8, -4, 0), (4, -6, 0), (150, 160), (146, 156), lean=-4),                               # 4 follow-through
+        P((14, -6, 0), (6, -10, 0), (60, 90), (56, 86), lean=0, head_dy=-1),                       # 5 watching it
+        dict(IDLE_POSE),
+    ]
+
+
+def pass_whip_frames():
+    """One-hand whip: winds it back by the hip and fires a bullet."""
+    return [
+        P((20, -5, 0), (-10, -22, 8), (15, 140), (25, 125), lean=10, ball=("near", 3.0, -1.5)),  # 0 hold
+        P((22, -8, 0), (-12, -26, 8), (-40, 30), (40, 110), lean=6, ball=("hip", -9, 2, 1)),     # 1 wind it back
+        P((46, -4, 0), (-20, -40, 16), (50, 80), (30, 60), lean=18, dx=1,
+          ball=("near", 4.0, -0.5), fx_burst=1),                                                  # 2 step and fire
+        P((48, -2, 0), (-22, -44, 18), (88, 92), (20, 40), lean=22, dx=1,
+          ball=("near", 6.0, -1.0), fx_flash=1, fx_burst=1),                                      # 3 release
+        P((48, -2, 0), (-22, -44, 18), (96, 80), (10, 30), lean=24, dx=1),                        # 4 follow-through
+        P((30, -6, 0), (-14, -30, 10), (40, 60), (20, 50), lean=12),
+        dict(IDLE_POSE),
+    ]
+
+
+SHOT_FLASH = {"shot_mid_fade": "purple", "shot_kick_fade": "pink", "shot_turnaround_fade": "cyan",
+              "shot_stepback_three": "yellow", "shot_sidestep_three": "orange",
+              "layup_euro_flash": "green", "layup_spin": "purple", "layup_double_clutch": "blue",
+              "layup_reverse_flash": "red", "layup_teardrop": "cyan",
+              "pass_behind_back": "purple", "pass_no_look": "blue", "pass_alley_oop": "yellow",
+              "pass_whip": "red"}
+FANCY_PASSES = ("pass_behind_back", "pass_no_look", "pass_alley_oop", "pass_whip")
+
+
+# ---- alley-oops: a lob pass and a finish caught in the air. The finisher
+# runs in without the ball, catches it at `catch` (a flash on the ball) and
+# throws it down at `dunk` (the app's dunk splash). Time the lob to land in
+# his hands on the catch frame.
+OOP_UP = dict(arms_behind_head=True, reach=1.3, shrug=3)
+
+
+def _oop_rise(burst_color_frames=True):
+    """Run in, plant on two feet and explode up with both arms reaching (no ball yet)."""
+    return [
+        P(RUN_LEG[0], RUN_LEG[4], RUN_ARM[0], RUN_ARM[4], lean=16),                               # 0 running in
+        P((64, -18, 0), (58, -22, 0), (-30, 10), (-36, 6), lean=26, bob=1, dx=1),                  # 1 plant, arms back
+        P((6, -2, 45), (-4, -8, 50), (140, 165), (136, 160), lean=6, lift=4, dx=2, fx_burst=1),   # 2 explode up, reaching
+    ]
+
+
+def oop_dunk_one_hand_frames():
+    """Catches it one-handed way above the rim, cocks it back and flushes it."""
+    return _oop_rise() + [
+        P((30, -20, 25), (18, -28, 30), (176, 182), (130, 150), lean=-2, lift=13, dx=3,
+          ball=("near", 0.5, -5.0), fx_flash=1, fx_burst=1, **OOP_UP),                            # 3 catch
+        P((50, -40, 20), (38, -50, 25), (215, 200), (120, 140), lean=-8, lift=16, dx=4,
+          ball=("near", -2.0, -2.5, 0.3), **OOP_UP),                                              # 4 cocked back
+        P((50, -40, 25), (38, -50, 30), (130, 110), (100, 110), lean=8, lift=15, dx=5, head_dx=-1,
+          ball=("near", 3.0, -1.0)),                                                              # 5 flush
+        P((50, -40, 25), (38, -50, 30), (160, 150), (100, 110), lean=6, lift=13, dx=5),            # 6 hanging
+        P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=20, dx=5),                          # 7 land
+    ]
+
+
+def oop_dunk_two_hand_frames():
+    """Two hands on the catch, brought back behind the head and hammered down."""
+    return _oop_rise() + [
+        P((30, -20, 25), (18, -28, 30), (172, 186), (178, 190), lean=-2, lift=13, dx=3,
+          ball=("between", 0.0, -4.5, 0), fx_flash=1, fx_burst=1, **OOP_UP),                      # 3 catch
+        P((60, -50, 20), (48, -60, 25), (215, 200), (222, 205), lean=-10, lift=16, dx=4,
+          ball=("between", -2.0, -2.5, 0), **OOP_UP),                                             # 4 cocked behind the head
+        P((50, -40, 25), (38, -50, 30), (132, 112), (126, 106), lean=10, lift=15, dx=5, head_dx=-1,
+          ball=("between", 2.0, -1.0)),                                                           # 5 hammer
+        P((50, -40, 25), (38, -50, 30), (160, 150), (156, 146), lean=8, lift=13, dx=5),            # 6 hanging on
+        P((62, -20, 0), (56, -26, 0), (40, 70), (30, 60), lean=22, dx=5),                          # 7 land
+    ]
+
+
+def oop_dunk_windmill_frames():
+    """Catches it high, brings it down and round in a full windmill, slams it."""
+    return _oop_rise() + [
+        P((30, -20, 25), (18, -28, 30), (176, 182), (130, 150), lean=-2, lift=13, dx=3,
+          ball=("near", 0.5, -5.0), fx_flash=1, fx_burst=1, **OOP_UP),                            # 3 catch
+        P((40, -30, 20), (28, -40, 25), (90, 95), (130, 150), lean=2, lift=15, dx=3,
+          ball=("near", 3.5, -0.5)),                                                              # 4 down in front
+        P((50, -30, 20), (36, -40, 25), (-50, -30), (130, 150), lean=2, lift=16, dx=4,
+          ball=("near", -1.0, 2.0)),                                                              # 5 round the bottom
+        P((50, -30, 20), (36, -40, 25), (235, 225), (150, 160), lean=0, lift=16, dx=4,
+          ball=("near", -1.5, -2.0, 0.2), **OOP_UP),                                              # 6 over the top
+        P((50, -40, 25), (38, -50, 30), (130, 110), (100, 110), lean=6, lift=15, dx=5, head_dx=-1,
+          ball=("near", 3.0, -1.0)),                                                              # 7 slam
+        P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=20, dx=5),                          # 8 land
+    ]
+
+
+def oop_dunk_360_frames():
+    """Catches it with two hands, spins a full 360 in the air (3D, the swirl)
+    and throws it down."""
+    spin = dict(near_arm=(150, 170), far_arm=(146, 166), lift=15, **OOP_UP)
+    return _oop_rise() + [
+        P((30, -20, 25), (18, -28, 30), (172, 186), (178, 190), lean=-2, lift=13, dx=3,
+          ball=("between", 0.0, -4.5, 0), fx_flash=1, fx_burst=1, **OOP_UP),                      # 3 catch
+        P((40, -30, 20), (28, -40, 25), lean=0, dx=3, turn=-90, ball=("between", 0.0, -4.0, 0), fx_swirl=1, **spin),
+        P((40, -30, 20), (28, -40, 25), lean=0, dx=4, turn=-180, ball=("between", 0.0, -4.0, 0), fx_swirl=3, **spin),
+        P((40, -30, 20), (28, -40, 25), lean=0, dx=4, turn=-270, ball=("between", 0.0, -4.0, 0), fx_swirl=5, **spin),
+        P((50, -40, 25), (38, -50, 30), (132, 112), (126, 106), lean=10, lift=15, dx=5, head_dx=-1,
+          ball=("between", 2.0, -1.0)),                                                           # 7 slam, all the way round
+        P((50, -40, 25), (38, -50, 30), (160, 150), (156, 146), lean=8, lift=13, dx=5),            # 8 hanging on
+        P((62, -20, 0), (56, -26, 0), (40, 70), (30, 60), lean=22, dx=5),                          # 9 land
+    ]
+
+
+def pass_oop_flip_frames():
+    """One-hand flip lob on the move: scooped up off the hip and floated."""
+    return [
+        P((20, -5, 0), (-10, -22, 8), (15, 140), (25, 125), lean=10, ball=("near", 3.0, -1.5)),  # 0 hold
+        P((40, -6, 0), (-20, -40, 14), (10, 40), (30, 90), lean=16, bob=1, ball=("near", 2.0, 3.0)),  # 1 down to the hip
+        P((36, -6, 0), (-18, -36, 12), (90, 130), (30, 80), lean=10, ball=("near", 2.5, -2.0)),  # 2 scoop up
+        P((30, -6, 0), (-16, -32, 10), (150, 168), (30, 70), lean=4, ball=("near", 1.5, -5.0),
+          fx_flash=1),                                                                            # 3 release, floated
+        P((26, -6, 0), (-14, -28, 8), (160, 176), (30, 60), lean=2),                              # 4 follow-through
+        P((22, -6, 0), (-12, -26, 8), (60, 80), (20, 60), lean=6, head_dy=-1),
+        dict(IDLE_POSE),
+    ]
+
+
+def pass_oop_glass_frames():
+    """Off the glass: a hard two-hand throw over the top, aimed at the backboard."""
+    return [
+        P((20, -5, 0), (-10, -22, 8), (15, 140), (25, 125), lean=10, ball=("between", 1.5, -1.0, 0)),  # 0 hold
+        P((20, -10, 0), (-6, -12, 4), (176, 200), (172, 196), lean=-8, ball=("between", -1.0, -5.0, 0)),  # 1 cocked overhead
+        P((44, -6, 0), (-22, -40, 16), (160, 170), (156, 166), lean=6, dx=1,
+          ball=("between", 1.5, -5.5, 0), fx_burst=1),                                            # 2 step into it
+        P((48, -4, 0), (-22, -44, 18), (130, 140), (126, 136), lean=16, dx=1,
+          ball=("between", 3.5, -4.5, 0), fx_flash=1, fx_burst=1),                                # 3 release, hard
+        P((48, -4, 0), (-22, -44, 18), (100, 100), (96, 96), lean=20, dx=1),                       # 4 follow-through
+        P((30, -6, 0), (-14, -30, 10), (40, 60), (30, 50), lean=10),
+        dict(IDLE_POSE),
+    ]
+
+
+OOP_FLASH = {"oop_dunk_one_hand": "yellow", "oop_dunk_two_hand": "red", "oop_dunk_windmill": "purple",
+             "oop_dunk_360": "green", "pass_oop_flip": "orange", "pass_oop_glass": "cyan"}
+SHOT_FLASH.update(OOP_FLASH)
+
+
 MOVE_ANIMS = ("move_cross_up", "move_cross_down", "move_double_cross", "move_double_cross_far",
               "move_hesi_burst", "move_hesi_burst_far", "move_stepback", "move_stepback_far",
               "move_hesi_cross_up", "move_hesi_cross_down", "move_legs_triple_up", "move_legs_triple_down",
               "move_behind_back_up", "move_behind_back_down", "move_spin", "move_spin_far",
               "post_shimmy_fade", "post_jump_hook", "post_standing_dunk", "post_reverse_layup",
-              "post_spin_reverse_dunk")
+              "post_spin_reverse_dunk") + tuple(SHOT_FLASH)
 FX_SPILL = 40                    # art px the take-off trail may reach past the frame edge
 SLASH = {"core": (255, 252, 214), "hot": (255, 226, 70), "mid": (255, 196, 30), "edge": (255, 132, 20)}
 # each move's effect color: slash ramp (core -> edge), after-images, speed lines
@@ -4003,11 +4588,17 @@ FX_PALETTES = {
                    ghost=((200, 110, 255), (130, 60, 220)), line=((250, 240, 255), (200, 130, 255))),
     "green": dict(core=(236, 255, 236), hot=(120, 255, 140), mid=(40, 210, 90), edge=(16, 130, 60),
                   ghost=((100, 240, 130), (40, 180, 80)), line=((236, 255, 236), (110, 240, 140))),
+    "pink": dict(core=(255, 236, 248), hot=(255, 140, 210), mid=(250, 70, 170), edge=(170, 20, 110),
+                 ghost=((255, 120, 200), (220, 60, 150)), line=((255, 240, 250), (255, 140, 210))),
+    "cyan": dict(core=(232, 255, 255), hot=(110, 250, 240), mid=(20, 210, 210), edge=(10, 120, 140),
+                 ghost=((90, 240, 230), (30, 180, 190)), line=((232, 255, 255), (110, 240, 235))),
+    "orange": dict(core=(255, 244, 228), hot=(255, 180, 80), mid=(255, 120, 20), edge=(190, 60, 10),
+                   ghost=((255, 160, 60), (230, 100, 20)), line=((255, 246, 232), (255, 170, 80))),
 }
 MOVE_COLORS = {"move_hesi_cross_up": "blue", "move_hesi_cross_down": "blue",
                "move_legs_triple_up": "red", "move_legs_triple_down": "red",
                "move_behind_back_up": "purple", "move_behind_back_down": "purple",
-               "move_spin": "green", "move_spin_far": "green", **POST_FLASH}
+               "move_spin": "green", "move_spin_far": "green", **POST_FLASH, **SHOT_FLASH}
 
 
 def _ball_screen(info):
@@ -4032,7 +4623,7 @@ def move_fx(history, palette="yellow", yaw=0):
     behind = (info["ball_depth"] or 0) < -0.2 and (pose.get("fx_behind") or False)
     slash = back if behind else front
     pts = [p_ for p_ in pts if p_]
-    if len(pts) >= 2 and math.dist(pts[-2], pts[-1]) > 3:
+    if info["ball"] and len(pts) >= 2 and math.dist(pts[-2], pts[-1]) > 3:
         # smooth the path (Catmull-Rom through the ball positions) and sample it
         ctrl = [pts[0]] + pts + [pts[-1]]
         path = []
@@ -4071,7 +4662,7 @@ def move_fx(history, palette="yellow", yaw=0):
     d = pose.get("fx_burst")
     if d:
         sil = {p_ for p_, t_ in grid.items() if split_tag(t_)[0] != "smear"}
-        yr = math.radians(yaw)
+        yr = math.radians(yaw + pose.get("fx_dir", 0))
         fwd = (math.cos(yr), -math.sin(yr) * 0.55)          # screen direction of travel (side view: +x)
         n_ = math.hypot(*fwd) or 1.0
         bk = (-d * fwd[0] / n_, -d * fwd[1] / n_)          # unit vector pointing behind him
@@ -4116,6 +4707,19 @@ def move_fx(history, palette="yellow", yaw=0):
                        (bx + math.cos(ang) * r1, by + math.sin(ang) * r1), 1.2, pal["hot"] if j % 2 else pal["mid"])
         for xx in range(int(bx) - 9, int(bx) + 10):            # a hot streak along the floor
             front[(xx, int(by) + 4)] = (pal["core"] if abs(xx - bx) < 4 else pal["mid"]) + (230,)
+    # ---- a starburst where the ball leaves his hand (shots, layups, passes)
+    if pose.get("fx_flash") and info["ball"]:
+        bx, by = _ball_screen(info)
+        for j in range(12):
+            ang = j * math.pi / 6 + 0.26
+            r0, r1 = 4.5, (12.0 if j % 2 == 0 else 8.5)
+            _glow_line(front, (bx + math.cos(ang) * r0, by + math.sin(ang) * r0),
+                       (bx + math.cos(ang) * r1, by + math.sin(ang) * r1), 1.1, pal["hot"] if j % 2 else pal["mid"])
+        for t in range(40):                                       # a ring round the ball
+            ang = t / 40 * 2 * math.pi
+            front[(int(bx + math.cos(ang) * 6.5), int(by + math.sin(ang) * 6.5))] = pal["core"] + (230,)
+        for (sx, sy) in ((-9, -8), (10, -6), (7, 9)):               # sparkles
+            _star(front, bx + sx, by + sy, 2.2, pal["hot"], pal["core"])
     # ---- swirl rings round the body while he spins
     if pose.get("fx_swirl"):
         hip = info["hip"]
@@ -4346,6 +4950,7 @@ ANIM_GROUP = {
     "celebrate": "extras", "point_up": "extras", "frustrated": "extras",
     "post_up": "post", "post_hook": "post", "post_fadeaway": "post", "post_fade_one_leg": "post",
     "spin_move": "post",
+    **{n: "inbounds" for n in INBOUND_ANIMS}, **{n: "free_throws" for n in FREE_THROW_ANIMS},
 }
 for _n in ("crossover_up", "crossover_down", "crossover_quick_up", "crossover_quick_down", "crossover_wide_up",
            "crossover_wide_down", "crossover_double_up", "crossover_double_down", "crossover_hesi_up",
@@ -4354,6 +4959,7 @@ for _n in ("crossover_up", "crossover_down", "crossover_quick_up", "crossover_qu
            "screen_contact", "pass", "steal", "steal_success", "stripped"):
     ANIM_GROUP[_n] = "moves"
 ANIM_GROUP.update({n: "dribble_moves" for n in MOVE_ANIMS})
+ANIM_GROUP.update({n: "flash_moves" for n in SHOT_FLASH})   # shots, layups and passes: their own pages
 ANIM_GROUP.update({n: "defense_reactions" for n in DEF_ANIMS})
 for _n in ("shoot", "shoot_pullup", "shoot_fade", "block", "rebound"):
     ANIM_GROUP[_n] = "finish"
@@ -4372,11 +4978,93 @@ for _s in SHOT_STYLES:
         ANIM_GROUP[_n % _s] = "shot_" + _s
 
 
+# Load units: one family of animations at one facing ("shots@SE"), each a
+# small set of pages (about 0.5-2 MB decoded per body), so the game decodes
+# only the families and facings on screen. CLASSIC_GROUP maps a family to the
+# classic pack's group of the same anims.
+FAMILY = {}
+for _fam, _names in {
+    "idle": ("idle", "idle_hips", "idle_knees"),
+    "walk_run": ("walk", "run", "run_start", "run_stop"),
+    "turns": ("turn", "turn_run", "turn_dribble"),
+    "dribble": ("dribble", "dribble_far"),
+    "dribble_run": ("dribble_run", "dribble_run_far"),
+    "walk_dribble": ("walk_dribble", "walk_dribble_far"),
+    "defense": ("defense_stance", "defense_slide", "defense_hands_up", "guard_on_ball", "backpedal"),
+    "shots": ("shoot", "shoot_fade", "shoot_pullup"),
+    "plays": ("block", "rebound", "steal"),
+    "pass": ("pass",),
+    "screens": ("screen_set", "screen_hold", "screen_contact"),
+    "layups": ("layup", "layup_finger_roll", "layup_floater"),
+    "layups_2": ("layup_euro", "layup_reverse", "layup_scoop"),
+    "dunks": ("dunk_basic", "dunk_two_hand", "dunk_athletic", "dunk_hang"),
+    "dunks_2": ("dunk_windmill", "dunk_tomahawk", "dunk_reverse", "dunk_cradle"),
+    "post": ("post_up", "post_hook", "post_fadeaway", "post_fade_one_leg", "spin_move"),
+    "post_moves": tuple(POST_FLASH),
+    "moves": ("crossover_up", "crossover_down", "behind_back_up", "behind_back_down", "between_legs_up",
+              "between_legs_down", "hesitation", "hesitation_far"),
+    "moves_double": ("crossover_double_up", "crossover_double_down"),
+    "moves_hesi": ("crossover_hesi_up", "crossover_hesi_down"),
+    "moves_inout": ("inside_out", "inside_out_far"),
+    "moves_quick": ("crossover_quick_up", "crossover_quick_down"),
+    "moves_wide": ("crossover_wide_up", "crossover_wide_down"),
+    "moves_steal": ("steal_success", "stripped"),
+    "defense_reactions": DEF_ANIMS,
+    "extras": ("celebrate", "point_up", "frustrated"),
+    "celebrations": tuple(CELEBRATIONS),
+    "inbounds": INBOUND_ANIMS,
+    "free_throws": FREE_THROW_ANIMS,
+    "flash_shots": tuple(n for n in SHOT_FLASH if n.startswith("shot_")),
+    "flash_layups": tuple(n for n in SHOT_FLASH if n.startswith("layup_")),
+    "flash_passes": tuple(n for n in SHOT_FLASH if n.startswith("pass_")),
+    "oops": tuple(n for n in SHOT_FLASH if n.startswith("oop_")),
+}.items():
+    for _n in _names:
+        FAMILY[_n] = _fam
+for _s in ("upright", "power", "bounce", "glide", "loose"):
+    FAMILY["run_" + _s] = "run_" + _s
+for _s in DRIBBLE_STYLES:
+    for _n in ("dribble_%s", "dribble_%s_far", "dribble_run_%s", "dribble_run_%s_far"):
+        FAMILY[_n % _s] = "dribble_" + _s
+for _s in SHOT_STYLES:
+    for _n in ("shoot_%s", "shoot_%s_pullup", "shoot_%s_fade"):
+        FAMILY[_n % _s] = "shot_" + _s
+for _n in MOVE_ANIMS:                                # the dribble-button moves: one family per move
+    if _n.startswith("move_"):
+        FAMILY[_n] = _n[:-4] if _n.endswith("_far") else _n.rsplit("_", 1)[0] if _n.endswith(("_up", "_down")) \
+            else _n
+CLASSIC_GROUP = {
+    "idle": "core", "walk_run": "core", "turns": "core", "dribble": "core", "dribble_run": "core",
+    "walk_dribble": "core", "defense": "core", "shots": "finish", "plays": "finish", "pass": "moves",
+    "screens": "moves", "layups": "layups", "layups_2": "layups", "dunks": "dunks", "dunks_2": "dunks",
+    "post": "post", "moves": "moves", "extras": "extras", "celebrations": "celebrations",
+    **{g: g for g in ("moves_double", "moves_hesi", "moves_inout", "moves_quick", "moves_wide", "moves_steal")},
+    **{"run_" + _s: "run_" + _s for _s in ("upright", "power", "bounce", "glide", "loose")},
+    **{"dribble_" + _s: "dribble_" + _s for _s in DRIBBLE_STYLES},
+    **{"shot_" + _s: "shot_" + _s for _s in SHOT_STYLES},
+}
+_CLASSIC_STEAL = {"steal": "moves"}                  # steal is in "moves" in the classic pack, "plays" here
+
+
+def anim_family(name):
+    base = name.partition("@")[0]
+    if base not in FAMILY:
+        raise KeyError("no load family for %s" % base)
+    return FAMILY[base]
+
+
+def anim_facing(name):
+    return name.partition("@")[2] or "E"
+
+
 def anim_group(name):
-    if "@" in name:                                   # a direction of a 360 animation: its own pages
-        base, d = name.split("@")
-        return ANIM_GROUP.get(base, "core") + "@" + d
-    return ANIM_GROUP.get(name, "core")
+    """The anim's load unit: "<family>@<facing>"."""
+    return "%s@%s" % (anim_family(name), anim_facing(name))
+
+
+def classic_group(name):
+    base = name.partition("@")[0]
+    return _CLASSIC_STEAL.get(base) or CLASSIC_GROUP.get(FAMILY.get(base))
 
 
 ANIMS = [
@@ -4449,6 +5137,45 @@ ANIMS = [
     ("post_fadeaway", post_fadeaway_frames, 12, False, {"flipAt": 3, "rise": 5, "release": 7}),
     ("post_fade_one_leg", post_fade_one_leg_frames, 12, False, {"gather": 0, "rise": 2, "release": 4}),
     ("spin_move", spin_move_frames, 14, False, {"flipAt": 4, "bounce": 5}),
+    ("inbound_hold", inbound_hold_frames, 6, True, {"fake": 2}),
+    ("inbound_slap", inbound_slap_frames, 12, False, {"slap": 2}),
+    ("inbound_pass_chest", inbound_pass_chest_frames, 14, False, {"step": 1, "release": 2}),
+    ("inbound_pass_bounce", inbound_pass_bounce_frames, 14, False, {"step": 1, "release": 2}),
+    ("inbound_pass_overhead", inbound_pass_overhead_frames, 13, False, {"step": 2, "release": 3}),
+    ("inbound_lob", inbound_lob_frames, 12, False, {"dip": 1, "release": 2}),
+    ("ft_set", ft_set_frames, 5, True, {}),
+    ("ft_dribble", ft_dribble_frames, round(4 / 0.35, 2), True, {"bounce": 2, "bounce2": 6, "bounce3": 10}),
+    ("ft_toss", ft_toss_frames, 10, False, {"toss": 1, "catch": 3}),
+    ("ft_shot", ft_shot_frames, 12, False, {"gather": 0, "rise": 2, "release": 4, "holdStart": 5, "holdEnd": 7}),
+    ("ft_underhand", ft_underhand_frames, 12, False, {"gather": 1, "release": 4, "holdStart": 5, "holdEnd": 6}),
+    ("ft_lane_wait", ft_lane_wait_frames, 5, True, {}),
+    ("ft_lane_crash", ft_lane_crash_frames, 12, False, {"go": 1}),
+    ("shot_mid_fade", shot_mid_fade_frames, 12, False, {"jab": 1, "gather": 2, "rise": 4, "release": 6}),
+    ("shot_kick_fade", shot_kick_fade_frames, 12, False, {"gather": 1, "rise": 3, "release": 5}),
+    ("shot_turnaround_fade", shot_turnaround_fade_frames, 12, False, {"gather": 1, "rise": 4, "release": 6}),
+    ("shot_stepback_three", shot_stepback_three_frames, 13, False,
+     {"jab": 1, "burst": 2, "gather": 4, "rise": 6, "release": 8}),
+    ("shot_sidestep_three", shot_sidestep_three_frames, 13, False,
+     {"jab": 1, "burst": 2, "gather": 4, "rise": 6, "release": 8}),
+    ("layup_euro_flash", layup_euro_flash_frames, 12, False, {"gather": 0, "step": 1, "step2": 2, "takeoff": 3, "release": 5}),
+    ("layup_spin", layup_spin_frames, 13, False, {"gather": 0, "spin": 1, "takeoff": 5, "release": 7}),
+    ("layup_double_clutch", layup_double_clutch_frames, 12, False,
+     {"gather": 0, "takeoff": 2, "clutch": 4, "release": 6}),
+    ("layup_reverse_flash", layup_reverse_flash_frames, 12, False, {"gather": 0, "takeoff": 2, "flipAt": 5, "release": 5}),
+    ("layup_teardrop", layup_teardrop_frames, 12, False, {"gather": 0, "takeoff": 2, "release": 4}),
+    ("pass_behind_back", pass_behind_back_frames, 14, False, {"release": 3}),
+    ("pass_no_look", pass_no_look_frames, 13, False, {"look": 1, "release": 3}),
+    ("pass_alley_oop", pass_alley_oop_frames, 12, False, {"dip": 1, "release": 3}),
+    ("pass_whip", pass_whip_frames, 14, False, {"release": 3}),
+    ("pass_oop_flip", pass_oop_flip_frames, 13, False, {"release": 3}),
+    ("pass_oop_glass", pass_oop_glass_frames, 14, False, {"step": 2, "release": 3}),
+    ("oop_dunk_one_hand", oop_dunk_one_hand_frames, 12, False,
+     {"plant": 1, "takeoff": 2, "catch": 3, "dunk": 5, "hangStart": 6, "hangEnd": 6}),
+    ("oop_dunk_two_hand", oop_dunk_two_hand_frames, 12, False,
+     {"plant": 1, "takeoff": 2, "catch": 3, "dunk": 5, "hangStart": 6, "hangEnd": 6}),
+    ("oop_dunk_windmill", oop_dunk_windmill_frames, 13, False, {"plant": 1, "takeoff": 2, "catch": 3, "dunk": 7}),
+    ("oop_dunk_360", oop_dunk_360_frames, 13, False,
+     {"plant": 1, "takeoff": 2, "catch": 3, "spin": 4, "dunk": 7, "hangStart": 8, "hangEnd": 8}),
     ("post_shimmy_fade", post_shimmy_fade_frames, 12, False, {"fake": 1, "flipAt": 5, "rise": 7, "release": 9}),
     ("post_jump_hook", post_jump_hook_frames, 12, False, {"gather": 0, "takeoff": 3, "release": 5}),
     ("post_standing_dunk", post_standing_dunk_frames, 12, False,
@@ -4636,6 +5363,47 @@ def cut_piece(pixels, kind):
     return key, img.size, x0, y0, zlib.compress(raw, 1)
 
 
+def _skyline_spot(sky, w, h, limit):
+    """Bottom-left skyline packing: the (x, y) where a w x h box sits lowest
+    (then leftmost) on the skyline [(x, width, y)...], or None if it won't fit."""
+    best = None
+    for i, (sx, _, _) in enumerate(sky):
+        if sx + w > limit:
+            break
+        top, cov, j = 0, 0, i
+        while cov < w and j < len(sky):
+            top = max(top, sky[j][2])
+            cov = sky[j][0] + sky[j][1] - sx
+            j += 1
+        if cov < w or top + h > limit:
+            continue
+        if best is None or top < best[1] or (top == best[1] and sx < best[0]):
+            best = (sx, top)
+    return best
+
+
+def _skyline_add(sky, x, w, top):
+    """Raise the skyline over [x, x + w) to top (in place)."""
+    out = []
+    for (a, b, c) in sky:
+        e = a + b
+        if e <= x or a >= x + w:
+            out.append((a, b, c))
+            continue
+        if a < x:
+            out.append((a, x - a, c))
+        if e > x + w:
+            out.append((x + w, e - x - w, c))
+    out.append((x, w, top))
+    out.sort()
+    sky[:] = []
+    for seg in out:
+        if sky and sky[-1][2] == seg[2] and sky[-1][0] + sky[-1][1] == seg[0]:
+            sky[-1] = (sky[-1][0], sky[-1][1] + seg[1], seg[2])
+        else:
+            sky.append(seg)
+
+
 class Atlas:
     """Detail pieces are stored at 1x and upscaled to SCALE (nearest) when
     packed; mask pieces are stored at MASK_RES and drawn scaled up by the
@@ -4662,34 +5430,35 @@ class Atlas:
         return self.index[k]
 
     def pack(self):
-        """Shelf-pack pieces into pages. Returns (pages, page groups, page
+        """Skyline-pack pieces into pages (bottom-left; tighter than shelves). Returns (pages, page groups, page
         scales, rects): pages is a PackedPages that draws one page at a time
         (all of them at once no longer fit in memory); a page scale says how
         many frame pixels one page pixel covers."""
         rects = [None] * len(self.sizes)
         pages, page_groups, page_scales = [], [], []
+        members = collections.defaultdict(list)
+        for i, g in enumerate(self.keys):
+            members[g].append(i)
         for group, kind in dict.fromkeys(self.keys):
             limit = PAGE_PX // self.UPSCALE[kind]
-            order = sorted((i for i, g in enumerate(self.keys) if g == (group, kind)),
-                           key=lambda i: -self.sizes[i][1])
-            page = None
-            x = y = shelf_h = 0
+            order = sorted(members[(group, kind)], key=lambda i: (-self.sizes[i][1], -self.sizes[i][0]))
+            sky = None
             for i in order:
                 w, h = self.sizes[i]
-                if page is not None and x + w + PAD > limit:
-                    x, y, shelf_h = PAD, y + shelf_h + PAD, 0
-                if page is None or y + h + PAD > limit:
+                spot = None if sky is None else _skyline_spot(sky, w + PAD, h + PAD, limit)
+                if spot is None:
                     page = len(pages)
                     pages.append([0, 0, kind, []])
                     page_groups.append(group)
                     page_scales.append(SCALE / (self.PER_UNIT[kind] * self.UPSCALE[kind]))
-                    x, y, shelf_h = PAD, PAD, 0
+                    sky = [(PAD, limit - PAD, PAD)]
+                    spot = _skyline_spot(sky, w + PAD, h + PAD, limit)
+                x, y = spot
+                _skyline_add(sky, x, w + PAD, y + h + PAD)
                 rects[i] = (page, x, y, w, h)
                 pages[page][3].append(i)
                 pages[page][0] = max(pages[page][0], x + w + PAD)
                 pages[page][1] = max(pages[page][1], y + h + PAD)
-                x += w + PAD
-                shelf_h = max(shelf_h, h)
         ups = [self.UPSCALE[kind] for _, _, kind, _ in pages]
         out_rects = [[p, px * ups[p], py * ups[p], w * ups[p], h * ups[p]] for p, px, py, w, h in rects]
         return PackedPages(self, pages, rects, ups), page_groups, page_scales, out_rects
@@ -4882,8 +5651,8 @@ def _pt(p):
 
 STAND_POSE = P((0, 0, 0), (0, 0, 0), (0, 0), (0, 0), lean=0)
 FRAME_FIELDS = ["skin", "jersey", "trim", "detail", "head", "nearHand", "farHand", "ball", "ballDepth", "lift",
-                "shorts", "sock", "shoe", "sole", "wear", "prints", "legPrints", "boots",
-                "uniforms", "fx"]
+                "shorts", "sock", "shoe", "sole", "wear", "prints", "shirtHem", "shortsPrints", "shoePrints",
+                "legPrints", "boots", "uniforms", "fx"]
 
 
 def frame_obj(bodies, body, anim, i):
@@ -4899,17 +5668,19 @@ UNIT = {"detail": 1, "mask": MASK_RES}
 # reactions and celebrations stay side-on: players face the basket for those.
 DIR_DRAWN = ("SE", "S", "NE", "N")
 DIR_YAW = {"E": 0, "SE": -45, "S": -90, "NE": 45, "N": 90}
-# Only the classic version of each movement gets the extra facings; signature
-# variants (run styles, dribble styles, crossover variants, idle variants) use
-# their classic version at an angle (DIR_FALLBACK in frames.ts), to keep the
-# atlas about twice today's size instead of four times.
-_DIRECTIONAL = re.compile(r"^(idle|walk(_dribble(_far)?)?|run(_(start|stop))?|backpedal|guard_on_ball"
-                          r"|defense_(stance|slide|hands_up)|dribble(_run)?(_far)?"
-                          r"|crossover_(up|down)|behind_back_(up|down)|between_legs_(up|down)"
-                          r"|hesitation(_far)?|inside_out(_far)?|move_\w+)$")
-DIRECTIONAL = [n for n, *_ in ANIMS if _DIRECTIONAL.match(n)]
-ANIMS += [("%s@%s" % (n, d), fn, fps, loop, ev) for (n, fn, fps, loop, ev) in list(ANIMS) if n in DIRECTIONAL
-          for d in DIR_DRAWN]
+# Every animation is drawn at all 5 facings (W, SW, NW are mirrors): E is the
+# plain name (also exported as "<anim>@E"), the rest "<anim>@<dir>".
+# Celebrations and moods only need E and S (the camera side).
+MOODS = set(CELEBRATIONS) | {"celebrate", "frustrated"}
+
+
+def dirs_for(name):
+    return ("S",) if name in MOODS else DIR_DRAWN
+
+
+DIRECTIONAL = [n for n, *_ in ANIMS]
+ANIMS += [("%s@%s" % (n, d), fn, fps, loop, ev) for (n, fn, fps, loop, ev) in list(ANIMS)
+          for d in dirs_for(n)]
 
 
 def build_body(body):
@@ -4937,6 +5708,7 @@ def build_body(body):
         group = "%s/%s" % (body, anim_group(name))
         base_name, _, d = name.partition("@")
         yaw = DIR_YAW[d or "E"]
+        fac = d or "E"
         out = []
         history = []
         for i, pose in enumerate(fn()):
@@ -4956,7 +5728,7 @@ def build_body(body):
             rec["prints"] = []
             for pname, (_, pfn) in PRINTS.items():
                 pix = {p_: pfn(u_, v_) + (255,) for p_, (u_, v_) in info["print_uv"].items()}
-                rec["prints"].append(ref(to_mask_res(pix, opaque), "mask", "%s/print_%s" % (body, pname)))
+                rec["prints"].append(ref(to_mask_res(pix, opaque), "mask", "%s/print_%s@%s" % (body, pname, fac)))
             rec["legPrints"] = []
             for pname, (_, pfn) in LEG_PRINTS.items():
                 pix = {}
@@ -4971,29 +5743,40 @@ def build_body(body):
                 if pname == "hot_dog":
                     pix.update(info["dog_extras"])                   # bun and sausage
                 rec["legPrints"].append(ref(to_mask_res(pix, set() if pname in LEG_PRINTS_OVER else opaque), "mask",
-                                            "%s/legprint_%s" % (body, pname)))
+                                            "%s/legprint_%s@%s" % (body, pname, fac)))
+            rec["shirtHem"] = ref(to_mask_res({p_: WHITE for p_ in info["hem_px"]}, opaque), "mask", group)
+            rec["shortsPrints"] = [ref(to_mask_res({p_: court_shorts_colour(cn, f_, p_[1]) + (255,)
+                                                    for p_, f_ in info["shorts_design"].items()}, opaque),
+                                       "mask", "%s/court_%s@%s" % (body, cn, fac)) for cn in COURT_COLLECTIONS]
+            rec["shoePrints"] = [ref(to_mask_res({p_: court_shoe_colour(cn, t_) + (255,)
+                                                  for p_, t_ in info["shoe_design"].items()}, opaque),
+                                     "mask", "%s/court_%s@%s" % (body, cn, fac)) for cn in COURT_COLLECTIONS]
             rec["detail"] = ref(detail, "detail", group)
             rec["fx"] = [ref(fx[0], "detail", group), ref(fx[1], "detail", group)] if fx else [None, None]
             rec["uniforms"] = []
             for pname, (a_, b_) in zip(UNIFORM_PATTERNS, uniform_layers(info, bald)):
                 for m_ in (a_, b_):
-                    rec["uniforms"].append(ref(to_mask_res(m_, opaque), "mask", "%s/uniform_%s" % (body, pname)))
+                    rec["uniforms"].append(ref(to_mask_res(m_, opaque), "mask", "%s/uniform_%s@%s" % (body, pname, fac)))
             bm, bd = boot_layers(bald, info["booted"](), where)
-            rec["boots"] = [ref(m_, "mask", "%s/boots" % body) for m_ in bm] + [ref(bd, "detail", "%s/boots" % body)]
+            rec["boots"] = [ref(m_, "mask", "%s/boots@%s" % (body, fac)) for m_ in bm] + \
+                [ref(bd, "detail", "%s/boots@%s" % (body, fac))]
             head = info["head_origin"]
             overlays = []
             for style in HAIR_STYLES:
                 m, d = overlay_layers(bald, info["restyle"](style, None), "hair", where + "/" + style)
-                overlays.append((ref(m, "mask", "hair/" + style, head), ref(d, "detail", "hair/" + style, head)))
+                overlays.append((ref(m, "mask", "hair/%s@%s" % (style, fac), head),
+                                 ref(d, "detail", "hair/%s@%s" % (style, fac), head)))
             for kind in FACIAL_HAIR:
                 m, d = overlay_layers(bald, info["restyle"](None, kind), "facial", where + "/" + kind)
-                overlays.append((ref(m, "mask", "facial/" + kind, head), ref(d, "detail", "facial/" + kind, head)))
+                overlays.append((ref(m, "mask", "facial/%s@%s" % (kind, fac), head),
+                                 ref(d, "detail", "facial/%s@%s" % (kind, fac), head)))
             for kind in HEADWEAR:
                 if kind in STATIC_HEADWEAR and not pose.get("mirror"):
                     m, d = static_overlay(kind, head)
                 else:
                     m, d = overlay_layers(bald, info["restyle"](None, None, kind), "headwear", where + "/" + kind)
-                overlays.append((ref(m, "mask", "headwear/" + kind, head), ref(d, "detail", "headwear/" + kind, head)))
+                overlays.append((ref(m, "mask", "headwear/%s@%s" % (kind, fac), head),
+                                 ref(d, "detail", "headwear/%s@%s" % (kind, fac), head)))
             rec["overlays"] = overlays
             rec["headOrigin"] = head
             rec["nearHand"] = _pt(info["near_hand"])
@@ -5006,90 +5789,199 @@ def build_body(body):
     return body, standing, pieces, frames
 
 
+SHARED_KINDS = ("hair", "facial", "headwear")      # overlay pieces: shared by every body
+
+
+def _is_shared(group):
+    return group.split("/")[0] in SHARED_KINDS
+
+
+def _build_body_to_disk(job):
+    """Worker: build one body and park the result on disk (the main process
+    finishes one body at a time, so the whole set never sits in memory)."""
+    body, tmp = job
+    result = build_body(body)
+    path = os.path.join(tmp, body + ".pickle")
+    with open(path, "wb") as fh:
+        pickle.dump(result, fh, protocol=pickle.HIGHEST_PROTOCOL)
+    return body, path
+
+
+def _draw_page(job):
+    """Worker: draw one atlas page from its compressed pieces and save it."""
+    path, pw, ph, u, members = job
+    img = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    for px, py, w, h, z in members:
+        img.paste(Image.frombytes("RGBA", (w, h), zlib.decompress(z)), (px, py))
+    if u != 1:
+        img = img.resize((pw * u, ph * u), Image.NEAREST)
+    img.save(path, optimize=True)
+    return path
+
+
+class PageWriter:
+    """Hands out page numbers and writes pages as they are packed."""
+
+    def __init__(self, atlas_dir, pool):
+        self.dir, self.pool = atlas_dir, pool
+        self.sizes, self.groups, self.scales = [], [], []
+
+    def add(self, atlas):
+        """Pack an Atlas and write its pages. Returns piece rects in page pixels
+        (with game-wide page numbers), indexed like the atlas's pieces."""
+        packed, groups, scales, rects = atlas.pack()
+        base = len(self.sizes)
+        jobs = []
+        for i, (pw, ph, _, members) in enumerate(packed.specs):
+            u = packed.ups[i]
+            jobs.append((os.path.join(self.dir, "page%d.png" % (base + i)), pw, ph, u,
+                         [(packed.rects[j][1], packed.rects[j][2], packed.rects[j][3], packed.rects[j][4],
+                           atlas.zdata[j]) for j in members]))
+            self.sizes.append([pw * u, ph * u])
+        self.groups += groups
+        self.scales += scales
+        for _ in self.pool.imap_unordered(_draw_page, jobs, chunksize=4):
+            pass
+        return [None if r is None else [r[0] + base] + list(r[1:]) for r in rects]
+
+
+class LazyBodies(dict):
+    """bodies/<body>.json read back on use (a few at a time), for the previews."""
+
+    def __init__(self, names, body_dir):
+        super().__init__((n, None) for n in names)
+        self._dir, self._cache = body_dir, {}
+
+    def __getitem__(self, k):
+        if k not in self:
+            raise KeyError(k)
+        if k not in self._cache:
+            if len(self._cache) > 2:
+                self._cache.clear()
+            with open(os.path.join(self._dir, k + ".json")) as fh:
+                self._cache[k] = json.load(fh)
+        return self._cache[k]
+
+    def values(self):
+        return (self[k] for k in self)
+
+    def items(self):
+        return ((k, self[k]) for k in self)
+
+
 def build_all():
+    """Build every body, pack and write the atlas pages and body files one
+    body at a time, then the shared head pieces. Returns (spriteData, bodies,
+    pages): bodies reads the written body files back on use; pages has the
+    written pages' count and sizes."""
+    import tempfile
+    atlas_dir = os.path.join(RN_DIR, "atlas")
+    body_dir = os.path.join(RN_DIR, "bodies")
+    for d_ in (atlas_dir, body_dir):
+        shutil.rmtree(d_, ignore_errors=True)
+        os.makedirs(d_)
+    tmp = tempfile.mkdtemp(prefix="sprites_build_")
+    order = list(BODIES)
+    paths = {}
     with multiprocessing.Pool() as pool:
-        results = []
-        for r in pool.imap(build_body, BODIES):
-            print("built", r[0], flush=True)
-            results.append(r)
-    atlas = Atlas()
-    idx = {}
-    for _, _, pieces, _ in results:
-        for (group, kind, key), (size, z) in pieces.items():
-            idx[(group, kind, key)] = atlas.put(group, kind, key, size, z)
+        for body, path in pool.imap(_build_body_to_disk, [(b_, tmp) for b_ in order]):
+            print("built", body, flush=True)
+            paths[body] = path
 
-    def conv(r):
-        if r is None:
-            return None
-        group, kind, key, x0, y0 = r
-        k = SCALE / UNIT[kind]
-        return [idx[(group, kind, key)], round(x0 * k, 2), round(y0 * k, 2)]
-
-    # hair / facial overlays: each unique [mask, detail] pair is stored once,
-    # and an overlay set lists one pair index per style (-1 = nothing drawn)
+    shared = Atlas()                                  # hair / facial hair / headwear, every body
     pairs, overlay_sets = {}, {}
-    frames, standing = {}, {}
+    standing, frame_counts = {}, {}
 
     def rnd(pt):
         return None if pt is None else [round(pt[0]), round(pt[1])]
 
-    for body, stand_h, _, fr in results:
-        standing[body] = stand_h
-        frames[body] = {}
-        for name, recs in fr.items():
-            out = []
-            for rec in recs:
-                ids = []
-                for pair in rec["overlays"]:
-                    pair = tuple(tuple(conv(r)) if r else None for r in pair)
-                    ids.append(-1 if pair == (None, None) else pairs.setdefault(pair, len(pairs)))
-                oi = overlay_sets.setdefault(tuple(ids), len(overlay_sets))
-                hx, hy = rec["headOrigin"]
-                # compact record; see FRAME_FIELDS for the order
-                wear_refs = [conv(r) for r in rec["wear"]]
-                out.append([conv(rec["skin"]), conv(rec["jersey"]), conv(rec["trim"]), conv(rec["detail"]),
-                            [oi, hx * SCALE, hy * SCALE], rnd(rec["nearHand"]), rnd(rec["farHand"]),
-                            rnd(rec["ball"]), rec["ballDepth"], rec["lift"],
-                            conv(rec["shorts"]), conv(rec["sock"]), conv(rec["shoe"]), conv(rec["sole"]),
-                            wear_refs if any(wear_refs) else None,
-                            [conv(r) for r in rec["prints"]] if any(rec["prints"]) else None,
-                            [conv(r) for r in rec["legPrints"]] if any(rec["legPrints"]) else None,
-                            [conv(r) for r in rec["boots"]] if any(rec["boots"]) else None,
-                            [conv(r) for r in rec["uniforms"]] if any(rec["uniforms"]) else None,
-                            [conv(r) for r in rec["fx"]] if any(rec["fx"]) else None])
-            frames[body][name] = out
-    pages, page_groups, page_scales, rects = atlas.pack()
+    with multiprocessing.Pool() as wpool:
+        writer = PageWriter(atlas_dir, wpool)
+        for body in order:
+            with open(paths[body], "rb") as fh:
+                _, stand_h, pieces, fr = pickle.load(fh)
+            os.remove(paths[body])
+            standing[body] = stand_h
+            atlas, idx = Atlas(), {}
+            for (group, kind, key), (size, z) in pieces.items():
+                if _is_shared(group):
+                    idx[(group, kind, key)] = ("S", shared.put(group, kind, key, size, z))
+                else:
+                    idx[(group, kind, key)] = ("B", atlas.put(group, kind, key, size, z))
+            del pieces
+            rects = writer.add(atlas)
+            del atlas
+            local = {}
 
-    # Piece tables: overlay pieces (hair, facial hair, headwear) are shared by
-    # every body; each body's own pieces go in its own file, loaded only when
-    # a player with that body is drawn. Refs are indices into those tables.
-    shared = {}
+            def conv(r):
+                """A body piece ref -> [local piece, x, y] in frame px."""
+                if r is None:
+                    return None
+                group, kind, key, x0, y0 = r
+                k = SCALE / UNIT[kind]
+                _, i = idx[(group, kind, key)]
+                return [local.setdefault(i, len(local)), round(x0 * k, 2), round(y0 * k, 2)]
+
+            def conv_shared(r):
+                if r is None:
+                    return None
+                group, kind, key, x0, y0 = r
+                k = SCALE / UNIT[kind]
+                _, i = idx[(group, kind, key)]
+                return (i, round(x0 * k, 2), round(y0 * k, 2))
+
+            out_frames = {}
+            for name, recs in fr.items():
+                out = []
+                for rec in recs:
+                    ids = []
+                    for pair in rec["overlays"]:
+                        pair = tuple(conv_shared(r_) for r_ in pair)
+                        ids.append(-1 if pair == (None, None) else pairs.setdefault(pair, len(pairs)))
+                    oi = overlay_sets.setdefault(tuple(ids), len(overlay_sets))
+                    hx, hy = rec["headOrigin"]
+                    wear_refs = [conv(r_) for r_ in rec["wear"]] + [None] * len(WEAR_LEGACY)
+                    lst = lambda key: [conv(r_) for r_ in rec[key]] if any(rec[key]) else None  # noqa: E731
+                    # compact record; see FRAME_FIELDS for the order
+                    out.append([conv(rec["skin"]), conv(rec["jersey"]), conv(rec["trim"]), conv(rec["detail"]),
+                                [oi, hx * SCALE, hy * SCALE], rnd(rec["nearHand"]), rnd(rec["farHand"]),
+                                rnd(rec["ball"]), rec["ballDepth"], rec["lift"],
+                                conv(rec["shorts"]), conv(rec["sock"]), conv(rec["shoe"]), conv(rec["sole"]),
+                                wear_refs if any(wear_refs) else None,
+                                lst("prints"), conv(rec["shirtHem"]), lst("shortsPrints"), lst("shoePrints"),
+                                lst("legPrints"), lst("boots"), lst("uniforms"), lst("fx")])
+                out_frames[name] = out
+            del fr
+            for name in list(out_frames):
+                if "@" not in name:                   # "<anim>@E": the plain (E) frames under the facing name
+                    out_frames[name + "@E"] = out_frames[name]
+            if body == MID_BODY:
+                frame_counts = {n: len(v) for n, v in out_frames.items()}
+            table = [None] * len(local)
+            for i, li in local.items():
+                table[li] = rects[i]
+            with open(os.path.join(body_dir, body + ".json"), "w") as fh:
+                json.dump({"pieces": table, "frames": out_frames}, fh, separators=(",", ":"))
+            del out_frames, table, rects, local, idx
+            print("wrote", body, "(%d pages so far)" % len(writer.sizes), flush=True)
+        srects = writer.add(shared)
+    shutil.rmtree(tmp, ignore_errors=True)
+
+    # shared piece table: in order of first use by an overlay pair
+    stable = {}
 
     def to_shared(r):
         if r is None:
             return None
-        return [shared.setdefault(r[0], len(shared)), r[1], r[2]]
-    pair_list = [[to_shared(list(r) if r else None) for r in pair] for pair in pairs]
-    bodies = {}
-    for body, fr in frames.items():
-        local = {}
+        return [stable.setdefault(r[0], len(stable)), r[1], r[2]]
+    pair_list = [[to_shared(r_) for r_ in pair] for pair in pairs]
+    shared_pieces = [None] * len(stable)
+    for i, si in stable.items():
+        shared_pieces[si] = srects[i]
 
-        def to_local(r):
-            if r is None:
-                return None
-            return [local.setdefault(r[0], len(local)), r[1], r[2]]
-        out = {}
-        for name, recs in fr.items():
-            out[name] = []
-            for rec in recs:
-                rec = list(rec)
-                for k in (0, 1, 2, 3, 10, 11, 12, 13):
-                    rec[k] = to_local(rec[k])
-                for k in (14, 15, 16, 17, 18, 19):
-                    if rec[k]:
-                        rec[k] = [to_local(r) for r in rec[k]]
-                out[name].append(rec)
-        bodies[body] = {"pieces": [rects[g] for g in sorted(local, key=local.get)], "frames": out}
+    class _Pages(list):
+        sizes = writer.sizes
+    pages = _Pages([None] * len(writer.sizes))
     data = {
         "_comment": "AUTO-GENERATED by tools/generate_sprites.py. All positions are frame pixels.",
         "scale": SCALE,
@@ -5097,10 +5989,10 @@ def build_all():
         "frameHeight": FRAME_H * SCALE,
         "anchorX": ANCHOR_X * SCALE,
         "anchorY": ANCHOR_Y * SCALE,
-        "pages": pages.sizes,
-        "pageGroups": page_groups,
-        "pageScale": page_scales,
-        "pieces": [rects[g] for g in sorted(shared, key=shared.get)],
+        "pages": writer.sizes,
+        "pageGroups": writer.groups,
+        "pageScale": writer.scales,
+        "pieces": shared_pieces,
         "hairStyles": list(HAIR_STYLES),
         "facialHair": list(FACIAL_HAIR),
         "headwear": list(HEADWEAR),
@@ -5109,34 +6001,28 @@ def build_all():
         "legPrintsOver": sorted(LEG_PRINTS_OVER),
         "uniformPatterns": [{"id": k, "label": v[0]} for k, v in UNIFORM_PATTERNS.items()],
         "headwearHides": HEADWEAR_HIDES,
-        "wearRegions": [WEAR_NAMES[r] for r in WEAR_REGIONS],
+        "wearRegions": [WEAR_NAMES[r] for r in WEAR_REGIONS] + WEAR_LEGACY,
+        "courtCollections": list(COURT_COLLECTIONS),
         "defaultOutfit": DEFAULT_OUTFIT,
         "frameFields": FRAME_FIELDS,
         "overlayPairs": pair_list,
         "overlays": [list(o) for o in overlay_sets],
         "standingHeight": standing,
-        "anims": {name: {"fps": fps, "loop": loop, "frameCount": len(frames[MID_BODY][name]),
-                         "group": anim_group(name), "events": ev}
-                  for name, _, fps, loop, ev in ANIMS},
+        "anims": {nm: {"fps": fps, "loop": loop, "frameCount": frame_counts[name],
+                       "group": anim_group(nm), "family": anim_family(nm), "facing": anim_facing(nm),
+                       "classicGroup": classic_group(nm), "events": ev}
+                  for name, _, fps, loop, ev in ANIMS
+                  for nm in ((name, name + "@E") if "@" not in name else (name,))},
     }
-    return data, bodies, pages
+    return data, LazyBodies(order, body_dir), pages
 
 
 def write_rn(data, bodies, pages):
+    """spriteData.json and spriteData.ts (the pages and body files are
+    written by build_all as it goes)."""
     os.makedirs(RN_DIR, exist_ok=True)
-    atlas_dir = os.path.join(RN_DIR, "atlas")
-    shutil.rmtree(atlas_dir, ignore_errors=True)
-    os.makedirs(atlas_dir)
-    for i, p in enumerate(pages):
-        p.save(os.path.join(atlas_dir, "page%d.png" % i), optimize=True)
     with open(os.path.join(RN_DIR, "spriteData.json"), "w") as f:
         json.dump(data, f, separators=(",", ":"))
-    body_dir = os.path.join(RN_DIR, "bodies")
-    shutil.rmtree(body_dir, ignore_errors=True)
-    os.makedirs(body_dir)
-    for body, bd in bodies.items():
-        with open(os.path.join(body_dir, body + ".json"), "w") as f:
-            json.dump(bd, f, separators=(",", ":"))
     lines = [
         "// AUTO-GENERATED by tools/generate_sprites.py - do not edit by hand.",
         "import type { ImageSourcePropType } from 'react-native';",

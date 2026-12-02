@@ -68,7 +68,9 @@ def styles(R3, L, light):
 
     def strand(a, b, r0, r1, tags=("hair0", "hair1"), tip=None):
         def mat(hit):
-            if tip and hit["t"] > (0.94 if tip == "gold" else 0.86):
+            if tip and hit["t"] > (0.955 if tip == "gold" else 0.86):
+                if tip == "gold":                             # beads: lit on the light side, deep gold in shade
+                    return "gold" if sum(x * y for x, y in zip(hit["n"], light)) > 0.5 else "gold_dk"
                 return tip
             return lit_tag(hit["n"], light, *tags)
         return Cap(L.w(*a), L.w(*b), r0, r1, mat, "hair")
