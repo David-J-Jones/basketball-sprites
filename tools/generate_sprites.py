@@ -2637,11 +2637,11 @@ def dunk_basic_frames():
         P((34, 12, -6), (-24, -48, 30), (20, 110), (25, 100), lean=16, ball=("near", 2.5, 0.0)),        # 0 gather
         P((-20, -60, 30), (36, 14, -6), (15, 140), (25, 125), lean=10, dx=1, ball=("near", 3.0, -1.5)),  # 1 plant
         P((88, -5, 10), (-16, -40, 40), (110, 165), (60, 100), lean=2, lift=4, dx=2, turn=-15,
-          ball=("near", 1.0, -4.5)),                                                                      # 2 knee drive
+          ball=("near", 1.0, -4.5), fx_burst=1),  # 2 knee drive
         P((96, 10, 5), (-10, -50, 35), (178, 188), (50, 80), lean=-4, lift=13, dx=3, turn=-30,
-          ball=("near", 0.0, -5.0), **up),                                                                # 3 cocked high
+          ball=("near", 0.0, -5.0), **up, fx_burst=1),  # 3 cocked high
         P((74, 0, 5), (-4, -40, 30), (138, 112), (45, 75), lean=8, lift=15, dx=4, turn=-25, head_dx=-1,
-          ball=("near", 3.0, -1.0)),                                                                      # 4 flush
+          ball=("near", 3.0, -1.0), fx_flash=1),  # 4 flush
         P((40, -10, 10), (0, -30, 25), (168, 160), (40, 70), lean=4, lift=11, dx=4, turn=-15),          # 5 hand on the rim
         P((20, -6, 15), (4, -14, 20), (60, 60), (45, 70), lean=4, lift=4, dx=4, turn=-5),
         P((48, -16, 0), (40, -22, 0), (40, 70), (30, 60), lean=16, dx=4),                               # 7 land
@@ -2656,13 +2656,13 @@ def dunk_athletic_frames():
         P((34, 12, -6), (-24, -48, 30), (15, 140), (25, 125), lean=14, ball=("near", 3.0, -1.5)),
         P((64, -18, 0), (58, -22, 0), (-10, 60), (-15, 55), lean=28, ball=("between", 1.5, 1.0)),
         P((10, -20, 45), (-6, -30, 50), (120, 150), (115, 145), lean=14, lift=4, dx=2,
-          ball=("between", 2.0, -3.0)),                                                                   # 2 explode forward
+          ball=("between", 2.0, -3.0), fx_burst=1),  # 2 explode forward
         P((10, -90, 30), (-6, -100, 35), (150, 160), (146, 156), lean=30, lift=12, dx=5,
-          ball=("between", 4.0, -3.5), **up),                                                             # 3 laid out, flying
+          ball=("between", 4.0, -3.5), **up, fx_burst=1),  # 3 laid out, flying
         P((0, -110, 30), (-14, -118, 35), (140, 150), (136, 146), lean=38, lift=15, dx=7,
-          ball=("between", 5.0, -3.0), **up),                                                             # 4 fully stretched
+          ball=("between", 5.0, -3.0), **up, fx_burst=1),  # 4 fully stretched
         P((30, -80, 25), (16, -90, 30), (120, 100), (116, 96), lean=26, lift=14, dx=8, head_dx=-1,
-          ball=("between", 4.0, -1.0)),                                                                   # 5 slam
+          ball=("between", 4.0, -1.0), fx_flash=1),  # 5 slam
         P((18, -6, 15), (4, -14, 20), (80, 70), (70, 60), lean=8, lift=6, dx=9),
         P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=22, dx=9),                                # 7 land
     ]
@@ -2675,11 +2675,11 @@ def dunk_hang_frames():
     return [
         P((30, 8, -4), (-18, -40, 20), (15, 140), (25, 125), lean=12, ball=("near", 3.0, -1.5)),
         P((60, -16, 0), (54, -20, 0), (10, 130), (20, 120), lean=22, ball=("near", 3.0, -1.5)),
-        P((8, -4, 40), (-2, -10, 45), (130, 160), (125, 155), lean=6, lift=3, ball=("between", 1.0, -3.0)),
+        P((8, -4, 40), (-2, -10, 45), (130, 160), (125, 155), lean=6, lift=3, ball=("between", 1.0, -3.0), fx_burst=1),
         P((24, -16, 25), (12, -24, 30), (164, 172), (180, 180), lean=2, lift=10,
-          ball=("between", 0.0, -3.5), **up),
+          ball=("between", 0.0, -3.5), **up, fx_burst=1),
         P((20, -10, 20), (8, -18, 25), (150, 160), (160, 165), lean=4, lift=12,
-          ball=("between", 1.5, -2.0), **up),                                                             # 4 slam
+          ball=("between", 1.5, -2.0), **up, fx_flash=1),  # 4 slam
         P((70, 40, 10), (60, 30, 15), (172, 180), (186, 184), lean=-10, lift=12, turn=-45, **up),        # 5 legs up, swinging round
         P((40, 10, 10), (-10, -30, 25), (172, 180), (186, 184), lean=-2, lift=12, turn=-80, **up),       # 6 facing the crowd
         P((58, -18, 0), (50, -24, 0), (60, 90), (40, 70), lean=22, turn=-30),                            # 7 drop and land
@@ -2828,7 +2828,7 @@ def dunk_windmill_frames():
         P((34, 12, -6), (-24, -48, 30), (15, 140), (25, 125), lean=14, ball=("near", 3.0, -1.5)),
         P((64, -18, 0), (58, -22, 0), (10, 60), (-15, 55), lean=26, ball=("near", 2.0, 2.0)),
         P((30, -2, 45), (-20, -40, 50), (60, 20), (120, 140), lean=6, lift=4, dx=1, turn=-20,
-          ball=("near", 3.0, 1.0)),                                                                       # 2 up, ball forward and down
+          ball=("near", 3.0, 1.0), fx_burst=1),  # 2 up, ball forward and down
         P((70, -10, 20), (-30, -70, 25), (-10, 10), (150, 160), lean=4, lift=11, dx=2, turn=-40,
           ball=("near", 1.0, 3.5)),                                                                       # 3 past the knees
         P((80, -20, 20), (-30, -80, 25), (-70, -50), (150, 160), lean=0, lift=15, dx=3, turn=-45,
@@ -2836,7 +2836,7 @@ def dunk_windmill_frames():
         P((70, -30, 20), (-20, -80, 25), (240, 225), (160, 170), lean=-4, lift=17, dx=4, turn=-40,
           ball=("near", -1.5, -2.5, 0.2), **up),                                                          # 5 over the top
         P((50, -40, 25), (10, -60, 30), (128, 106), (100, 110), lean=10, lift=15, dx=5, turn=-25, head_dx=-1,
-          ball=("near", 3.0, -1.0)),                                                                      # 6 slam
+          ball=("near", 3.0, -1.0), fx_flash=1),  # 6 slam
         P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=20, dx=5, turn=-10),                      # 7 land
     ]
 
@@ -2849,13 +2849,13 @@ def dunk_tomahawk_frames():
         P((34, 12, -6), (-24, -48, 30), (15, 140), (25, 125), lean=14, ball=("near", 3.0, -1.5)),
         P((64, -18, 0), (58, -22, 0), (10, 130), (20, 120), lean=26, ball=("near", 3.0, -1.5)),
         P((6, -2, 45), (-4, -8, 50), (150, 170), (145, 165), lean=6, lift=3, turn=15,
-          ball=("between", 0.0, -3.0), **up),
+          ball=("between", 0.0, -3.0), **up, fx_burst=1),
         P((30, -100, 20), (18, -110, 25), (225, 210), (232, 215), lean=-20, lift=13, dx=1, turn=25,
-          ball=("between", -3.0, -1.5, 0), **up),                                                         # 3 arched, cocked way back
+          ball=("between", -3.0, -1.5, 0), **up, fx_burst=1),  # 3 arched, cocked way back
         P((20, -120, 20), (8, -128, 25), (235, 220), (240, 225), lean=-26, lift=17, dx=2, turn=20,
           ball=("between", -3.5, -1.0, 0), **up),                                                         # 4 peak
         P((70, -30, 25), (60, -40, 30), (128, 106), (122, 100), lean=18, lift=15, dx=4, head_dx=-1,
-          ball=("between", 2.5, -1.0)),                                                                   # 5 the chop
+          ball=("between", 2.5, -1.0), fx_flash=1),  # 5 the chop
         P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=22, dx=4),                                # 6 land
     ]
 
@@ -3775,13 +3775,13 @@ def dunk_reverse_frames():
         P((34, 12, -6), (-24, -48, 30), (15, 140), (25, 125), lean=14, ball=("near", 3.0, -1.5)),
         P((50, -10, 0), (-20, -50, 20), (10, 130), (20, 120), lean=18, turn=-50, ball=("near", 3.0, -1.5)),  # 1 turns down the baseline
         P((60, -10, 40), (-20, -40, 45), (130, 160), (125, 155), lean=4, lift=4, turn=-90,
-          ball=("between", 1.0, -3.0)),                                                                   # 2 take-off along the baseline
+          ball=("between", 1.0, -3.0), fx_burst=1, fx_dir=-90),  # 2 take-off along the baseline
         P((60, -20, 25), (10, -40, 30), (182, 190), (188, 194), lean=-6, lift=13, turn=-90,
-          ball=("between", 0.0, -3.5), **up),                                                             # 3 under the rim, ball up
+          ball=("between", 0.0, -3.5), **up, fx_burst=1, fx_dir=-90),  # 3 under the rim, ball up
         P((50, -30, 20), (20, -50, 25), (212, 222), (216, 226), lean=-16, lift=16, turn=-90,
           ball=("between", -2.0, -3.0, 0), **up),                                                         # 4 past it, arching back
         P((40, -20, 15), (28, -40, 20), (230, 252), (234, 256), lean=-20, lift=15, turn=-90,
-          ball=("between", -3.5, -1.0, 0), **up),                                                         # 5 thrown down behind him
+          ball=("between", -3.5, -1.0, 0), **up, fx_flash=1),  # 5 thrown down behind him
         P((20, -6, 15), (4, -14, 20), (170, 190), (175, 195), lean=-6, lift=6, turn=-80, **up),
         P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=14, turn=-45),                            # 7 land, turning back
     ]
@@ -3794,11 +3794,11 @@ def dunk_two_hand_frames():
     return [
         P((34, 12, -6), (-24, -48, 30), (15, 140), (25, 125), lean=14, ball=("near", 3.0, -1.5)),
         P((76, -26, 0), (70, -30, 0), (10, 110), (20, 100), lean=34, bob=2, ball=("between", 2.0, 0.0)),  # 1 deep load
-        P((6, -2, 45), (-4, -8, 50), (140, 170), (135, 165), lean=4, lift=3, ball=("between", 0.5, -3.0), **up),
+        P((6, -2, 45), (-4, -8, 50), (140, 170), (135, 165), lean=4, lift=3, ball=("between", 0.5, -3.0), **up, fx_burst=1),
         P((84, -40, 10), (78, -46, 15), (192, 210), (198, 214), lean=-6, lift=15,
-          ball=("between", -1.0, -3.5, 0), **up),                                                         # 3 knees tucked, cocked back
+          ball=("between", -1.0, -3.5, 0), **up, fx_burst=1),  # 3 knees tucked, cocked back
         P((60, -50, 20), (54, -56, 25), (132, 108), (126, 104), lean=12, lift=16, head_dx=-1,
-          ball=("between", 2.0, -1.0)),                                                                   # 4 hammer
+          ball=("between", 2.0, -1.0), fx_flash=1),  # 4 hammer
         P((30, -20, 20), (22, -28, 25), (160, 150), (156, 146), lean=6, lift=12),                        # 5 hanging on
         P((18, -6, 15), (4, -14, 20), (70, 60), (60, 55), lean=6, lift=5),
         P((66, -22, 0), (60, -28, 0), (40, 70), (30, 60), lean=26, bob=2),                               # 7 land, deep
@@ -3812,7 +3812,7 @@ def dunk_cradle_frames():
     return [
         P((34, 12, -6), (-24, -48, 30), (15, 140), (25, 125), lean=14, ball=("near", 3.0, -1.5)),
         P((64, -18, 0), (58, -22, 0), (20, 70), (-15, 55), lean=26, ball=("near", 2.0, 2.0)),
-        P((40, -2, 45), (-4, -8, 50), (-10, 10), (100, 130), lean=6, lift=4, turn=-15, ball=("near", 1.0, 3.0)),
+        P((40, -2, 45), (-4, -8, 50), (-10, 10), (100, 130), lean=6, lift=4, turn=-15, ball=("near", 1.0, 3.0), fx_burst=1),
         P((90, -20, 20), (80, -30, 25), (-30, -10), (120, 140), lean=12, lift=11, turn=-35,
           ball=("near", 0.5, 4.0)),                                                                       # 3 knees up, ball rocked down
         P((80, -30, 20), (60, -40, 25), (40, 90), (150, 160), lean=4, lift=15, turn=-25,
@@ -3820,7 +3820,7 @@ def dunk_cradle_frames():
         P((50, -40, 20), (30, -50, 25), (180, 190), (150, 160), lean=-4, lift=17, turn=-10,
           ball=("near", 0.0, -4.5), **up),                                                                # 5 over the top
         P((50, -40, 25), (38, -50, 30), (132, 112), (100, 110), lean=8, lift=15, head_dx=-1,
-          ball=("near", 3.0, -1.0)),                                                                      # 6 slam
+          ball=("near", 3.0, -1.0), fx_flash=1),  # 6 slam
         P((58, -18, 0), (50, -24, 0), (40, 70), (30, 60), lean=20),
     ]
 
@@ -4585,9 +4585,12 @@ def pass_oop_glass_frames():
     ]
 
 
-OOP_FLASH = {"dunk_360_windmill": "orange", "oop_dunk_one_hand": "yellow", "oop_dunk_two_hand": "red", "oop_dunk_windmill": "purple",
+DUNK_FLASH = {"dunk_basic": "white", "dunk_two_hand": "red", "dunk_athletic": "blue", "dunk_hang": "green",
+              "dunk_windmill": "purple", "dunk_tomahawk": "orange", "dunk_reverse": "pink", "dunk_cradle": "yellow"}
+OOP_FLASH = {"dunk_360_windmill": "cyan", "oop_dunk_one_hand": "yellow", "oop_dunk_two_hand": "red", "oop_dunk_windmill": "purple",
              "oop_dunk_360": "green", "pass_oop_flip": "orange", "pass_oop_glass": "cyan"}
 SHOT_FLASH.update(OOP_FLASH)
+SHOT_FLASH.update(DUNK_FLASH)
 
 
 MOVE_ANIMS = ("move_cross_up", "move_cross_down", "move_double_cross", "move_double_cross_far",
@@ -4609,6 +4612,8 @@ FX_PALETTES = {
                    ghost=((200, 110, 255), (130, 60, 220)), line=((250, 240, 255), (200, 130, 255))),
     "green": dict(core=(236, 255, 236), hot=(120, 255, 140), mid=(40, 210, 90), edge=(16, 130, 60),
                   ghost=((100, 240, 130), (40, 180, 80)), line=((236, 255, 236), (110, 240, 140))),
+    "white": dict(core=(255, 255, 255), hot=(236, 244, 255), mid=(196, 214, 240), edge=(120, 140, 180),
+                  ghost=((236, 242, 255), (180, 196, 230)), line=((255, 255, 255), (220, 232, 255))),
     "pink": dict(core=(255, 236, 248), hot=(255, 140, 210), mid=(250, 70, 170), edge=(170, 20, 110),
                  ghost=((255, 120, 200), (220, 60, 150)), line=((255, 240, 250), (255, 140, 210))),
     "cyan": dict(core=(232, 255, 255), hot=(110, 250, 240), mid=(20, 210, 210), edge=(10, 120, 140),

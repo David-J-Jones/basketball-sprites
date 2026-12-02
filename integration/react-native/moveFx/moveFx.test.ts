@@ -1,6 +1,7 @@
 import { PlayerAnimator } from '../playerSprites/animController';
 import type { AnimName } from '../playerSprites/types';
 import {
+  dunkSplashFor,
   BallSwish, burstFrame, paletteAt, SWISH_PALETTES, teamSwish, crossFrames, fxDuration, fxFrame, GhostTrail, isDribbleMove, isStride, landFrame, MOVE_FX,
   MOVE_FX_IDS, MoveFxEmitter,
   type FxInstance, type MoveFxId,
@@ -22,7 +23,9 @@ function drive(seconds: number, vx: number, hasBall = false, fx = new MoveFxEmit
 describe('move fx data', () => {
   it('has every effect with a size, frames, fps and an anchor inside the frame', () => {
     expect(MOVE_FX_IDS).toEqual([
-      'dust_step', 'dust_skid', 'cut_burst', 'land_puff', 'speed_lines', 'cross_swoosh', 'dunk_splash', 'impact_star', 'swat_burst', 'text_steal',
+      'dust_step', 'dust_skid', 'cut_burst', 'land_puff', 'speed_lines', 'cross_swoosh', 'dunk_splash',
+      'dunk_splash_white', 'dunk_splash_red', 'dunk_splash_blue', 'dunk_splash_green', 'dunk_splash_purple',
+      'dunk_splash_orange', 'dunk_splash_pink', 'dunk_splash_yellow', 'dunk_splash_cyan', 'impact_star', 'swat_burst', 'text_steal',
       'text_block', 'text_contested', 'text_open', 'text_smothered',
     ]);
     for (const id of MOVE_FX_IDS) {
@@ -167,7 +170,8 @@ describe('dunk splash', () => {
         const o = a.update(DT, { vx: 0 });
         for (const e of fx.update(DT, { x: 0, y: 0, anim: o.anim, frame: o.frame, flip: o.flip, speed: 0, scale: 2,
           rim: [40, -120] })) {
-          if (e.fx === 'dunk_splash') {
+          if (e.fx.startsWith('dunk_splash')) {
+            expect(e.fx).toBe(dunkSplashFor(dunk));               // in the dunk's own colour
             keys.add(e.key);
             expect([e.x, e.y]).toEqual([40, -120]);
           }
@@ -186,10 +190,19 @@ describe('dunk splash', () => {
       for (let t = 0; t < 1.5; t += DT) {
         const o = a.update(DT, { vx: 0 });
         splashed = fx.update(DT, { x: 0, y: 0, anim: o.anim, frame: o.frame, flip: o.flip, speed: 0, scale: 2 })
-          .some((e) => e.fx === 'dunk_splash') || splashed;
+          .some((e) => e.fx.startsWith('dunk_splash')) || splashed;
       }
       expect(splashed).toBe(true);
     }
+  });
+
+  it('gives every dunk its own colour', () => {
+    expect(dunkSplashFor('dunk_reverse' as AnimName)).toBe('dunk_splash_pink');
+    expect(dunkSplashFor('dunk_windmill@SE' as AnimName)).toBe('dunk_splash_purple');
+    expect(dunkSplashFor('dunk_360_windmill' as AnimName)).toBe('dunk_splash_cyan');
+    const colours = new Set(['dunk_basic', 'dunk_two_hand', 'dunk_athletic', 'dunk_hang', 'dunk_windmill', 'dunk_tomahawk',
+      'dunk_reverse', 'dunk_cradle'].map((d) => dunkSplashFor(d as AnimName)));
+    expect(colours.size).toBe(8);
   });
 
   it('never splashes on a layup', () => {
@@ -199,7 +212,7 @@ describe('dunk splash', () => {
     for (let t = 0; t < 1; t += DT) {
       const o = a.update(DT, { vx: 0 });
       expect(fx.update(DT, { x: 0, y: 0, anim: o.anim, frame: o.frame, flip: o.flip, speed: 0, scale: 2 })
-        .some((e) => e.fx === 'dunk_splash')).toBe(false);
+        .some((e) => e.fx.startsWith('dunk_splash'))).toBe(false);
     }
   });
 });

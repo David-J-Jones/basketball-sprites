@@ -86,6 +86,114 @@
     20
    ]
   },
+  "dunk_splash_white": {
+   "label": "Dunk splash (white)",
+   "width": 46,
+   "height": 44,
+   "frames": 9,
+   "fps": 18,
+   "loop": false,
+   "anchor": [
+    23,
+    20
+   ]
+  },
+  "dunk_splash_red": {
+   "label": "Dunk splash (red)",
+   "width": 46,
+   "height": 44,
+   "frames": 9,
+   "fps": 18,
+   "loop": false,
+   "anchor": [
+    23,
+    20
+   ]
+  },
+  "dunk_splash_blue": {
+   "label": "Dunk splash (blue)",
+   "width": 46,
+   "height": 44,
+   "frames": 9,
+   "fps": 18,
+   "loop": false,
+   "anchor": [
+    23,
+    20
+   ]
+  },
+  "dunk_splash_green": {
+   "label": "Dunk splash (green)",
+   "width": 46,
+   "height": 44,
+   "frames": 9,
+   "fps": 18,
+   "loop": false,
+   "anchor": [
+    23,
+    20
+   ]
+  },
+  "dunk_splash_purple": {
+   "label": "Dunk splash (purple)",
+   "width": 46,
+   "height": 44,
+   "frames": 9,
+   "fps": 18,
+   "loop": false,
+   "anchor": [
+    23,
+    20
+   ]
+  },
+  "dunk_splash_orange": {
+   "label": "Dunk splash (orange)",
+   "width": 46,
+   "height": 44,
+   "frames": 9,
+   "fps": 18,
+   "loop": false,
+   "anchor": [
+    23,
+    20
+   ]
+  },
+  "dunk_splash_pink": {
+   "label": "Dunk splash (pink)",
+   "width": 46,
+   "height": 44,
+   "frames": 9,
+   "fps": 18,
+   "loop": false,
+   "anchor": [
+    23,
+    20
+   ]
+  },
+  "dunk_splash_yellow": {
+   "label": "Dunk splash (yellow)",
+   "width": 46,
+   "height": 44,
+   "frames": 9,
+   "fps": 18,
+   "loop": false,
+   "anchor": [
+    23,
+    20
+   ]
+  },
+  "dunk_splash_cyan": {
+   "label": "Dunk splash (cyan)",
+   "width": 46,
+   "height": 44,
+   "frames": 9,
+   "fps": 18,
+   "loop": false,
+   "anchor": [
+    23,
+    20
+   ]
+  },
   "impact_star": {
    "label": "Steal flash",
    "width": 32,

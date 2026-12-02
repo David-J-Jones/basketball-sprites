@@ -307,6 +307,7 @@ animator.play(insideOutFor(animator.hand));
 | `speed_lines` | Rides behind a sprinter above `speedLinesOn` (17 ft/s), fading out below `speedLinesOff` (14) |
 | `cross_swoosh` | **The cross:** colored air lines (magenta, cyan, gold with a white leading edge) whipping around the ball on each `cross` event: three on the double cross, the fake on the inside-out. Placed on the ball when you pass `ball` |
 | `dunk_splash` | **A dunk:** a white flash at the rim, then a spiky comic splat in yellow with an orange core, and yellow drops flying out and falling. Fires by itself on the `dunk` frame of every dunk. Pass `rim` (its screen position) to burst right on it; otherwise it goes at the ball or the dunking hand. Draw `<MoveFx>` before the player so the splash sits behind him |
+| `dunk_splash_<colour>` | **The same splash in a dunk's own colour** (white, red, blue, green, purple, orange, pink, yellow, cyan). The emitter picks it by itself from `DUNK_COLORS` (`dunkSplashFor(anim)`); anything not listed gets the yellow `dunk_splash`. |
 | `impact_star` + `text_steal` | **A steal that worked:** a white-hot poke flash with a gold star burst at the ball, and a "STEAL!" pop-up over his head. Fires by itself on `steal_success`'s `poke` frame (a plain `steal` is a miss, so nothing) |
 | `swat_burst` + `text_block` | **A block:** a shockwave ring, heavy rays and debris at the ball, and a "BLOCKED!" pop-up. `block` plays the same whether it connects, so call `fx.success('block', x, y, flip, scale, ballAt)` when the sim says it did |
 
@@ -702,19 +703,19 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   | `oop_dunk_windmill` | purple | Catches it high, a full windmill, slam | `takeoff: 2`, `catch: 3`, `dunk: 7` |
   | `oop_dunk_360` | green | Catches it, spins a full 360 in the air in 3D with the swirl, throws it down | `takeoff: 2`, `catch: 3`, `spin: 4`, `dunk: 7`, `hangStart/End: 8` |
 
-- **Dunks in 3D:** each dunk has its own shape in the air, so they read apart at every facing (frame counts and events unchanged):
+- **Dunks in 3D:** each dunk has its own shape in the air, so they read apart at every facing (frame counts and events unchanged), and its own colour: the slash along the ball, after-images and speed lines off the floor and a starburst on the slam are in the frames, and `MoveFxEmitter` splashes the rim in the same colour on the `dunk` frame:
 
-  | Dunk | What it does |
-  |---|---|
-  | `dunk_basic` | Off one foot, knee driven up, a quarter turn to the camera as he flushes it one-handed |
-  | `dunk_two_hand` | Deep two-foot load, straight up with the knees tucked and elbows wide, hammered down |
-  | `dunk_athletic` | Superman: flies in from further out laid out flat, heels up, the ball stretched out in front (drifts about 9 art px forward) |
-  | `dunk_hang` | Powers it down, then hangs on the rim and swings round to face the crowd |
-  | `dunk_windmill` | Opens up to the camera, legs split, the ball swung down past the knees, round the back and over the top |
-  | `dunk_tomahawk` | Rises arched like a bow with the knees folded behind, the ball cocked way back, then lunges into the chop |
-  | `dunk_reverse` | Baseline reverse: turns to run along the baseline (facing the bottom of the screen), carries past the rim and throws it down backward over his head. Move him along the baseline, past the rim, as it plays |
-  | `dunk_cradle` | Knees up and a twist as the ball is rocked down by the knees, swung back up and slammed |
-  | `dunk_360_windmill` | New: a full 360 in the air (3D, the swirl) while the arm windmills, slammed facing the rim |
+  | Dunk | Colour | What it does |
+  |---|---|---|
+  | `dunk_basic` | white | Off one foot, knee driven up, a quarter turn to the camera as he flushes it one-handed |
+  | `dunk_two_hand` | red | Deep two-foot load, straight up with the knees tucked and elbows wide, hammered down |
+  | `dunk_athletic` | blue | Superman: flies in from further out laid out flat, heels up, the ball stretched out in front (drifts about 9 art px forward) |
+  | `dunk_hang` | green | Powers it down, then hangs on the rim and swings round to face the crowd |
+  | `dunk_windmill` | purple | Opens up to the camera, legs split, the ball swung down past the knees, round the back and over the top |
+  | `dunk_tomahawk` | orange | Rises arched like a bow with the knees folded behind, the ball cocked way back, then lunges into the chop |
+  | `dunk_reverse` | pink | Baseline reverse: turns to run along the baseline (facing the bottom of the screen), carries past the rim and throws it down backward over his head. Move him along the baseline, past the rim, as it plays |
+  | `dunk_cradle` | yellow | Knees up and a twist as the ball is rocked down by the knees, swung back up and slammed |
+  | `dunk_360_windmill` | cyan | New: a full 360 in the air (3D, the swirl) while the arm windmills, slammed facing the rim |
 - **Guarding:** pass `onBall: true` in the animator input for the defender on the ball handler. When he is defending and not moving he plays `guard_on_ball` (a low, active stance with hand jabs) instead of `defense_stance`.
 - **Faces changed:** new hair and beard options were added to the seeded face generator, so an existing player id may now get a different headshot (and matching sprite) than before this update.
 - **Dunks and the rim:** position the jump so `nearHand`/`farHand` at the `dunk` frame land on the rim. For `dunk_hang`, loop frames `hangStart`–`hangEnd` while he hangs, then play the rest.

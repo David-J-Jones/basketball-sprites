@@ -14,7 +14,8 @@ import raw from '../playerSprites/spriteData.json';
 import type { AnimName, SpriteData } from '../playerSprites/types';
 
 export type MoveFxId = 'dust_step' | 'dust_skid' | 'cut_burst' | 'land_puff' | 'speed_lines' | 'cross_swoosh' | 'dunk_splash'
-  | 'impact_star' | 'swat_burst' | 'text_steal' | 'text_block' | 'text_contested' | 'text_open' | 'text_smothered';
+  | 'impact_star' | 'swat_burst' | 'text_steal' | 'text_block' | 'text_contested' | 'text_open' | 'text_smothered'
+  | `dunk_splash_${DunkSplashColor}`;
 
 /** Shot-quality callouts that pop over the shooter (see MoveFxEmitter.callout). */
 export type ShotCallout = 'open' | 'contested' | 'smothered';
@@ -57,6 +58,25 @@ export type FxInstance = {
   t: number;
 };
 
+/** The dunk splash colours (one strip each, plus the classic yellow `dunk_splash`). */
+export type DunkSplashColor = 'white' | 'red' | 'blue' | 'green' | 'purple' | 'orange' | 'pink' | 'yellow' | 'cyan';
+export const DUNK_SPLASH_COLORS: DunkSplashColor[] = ['white', 'red', 'blue', 'green', 'purple', 'orange', 'pink', 'yellow',
+  'cyan'];
+
+/** Each dunk's own colour: its slash, after-images and starburst in the sprite, and its splash at the rim. */
+export const DUNK_COLORS: Partial<Record<AnimName, DunkSplashColor>> = {
+  dunk_basic: 'white', dunk_two_hand: 'red', dunk_athletic: 'blue', dunk_hang: 'green', dunk_windmill: 'purple',
+  dunk_tomahawk: 'orange', dunk_reverse: 'pink', dunk_cradle: 'yellow', dunk_360_windmill: 'cyan',
+  post_standing_dunk: 'red', post_spin_reverse_dunk: 'yellow', oop_dunk_one_hand: 'yellow', oop_dunk_two_hand: 'red',
+  oop_dunk_windmill: 'purple', oop_dunk_360: 'green',
+};
+
+/** The splash for a dunk: its own colour, else the classic yellow. Facing suffixes (@SE...) are ignored. */
+export function dunkSplashFor(anim: AnimName): MoveFxId {
+  const c = DUNK_COLORS[anim.split('@')[0] as AnimName];
+  return c ? (`dunk_splash_${c}` as MoveFxId) : 'dunk_splash';
+}
+
 export type MoveFxInput = {
   /** screen position of the player's feet (same as <PlayerSprite x y>) */
   x: number;
@@ -93,6 +113,7 @@ export const DEFAULT_MOVE_FX_OPTIONS: MoveFxOptions = {
   speedLinesOff: 14,
   enabled: {
     dust_step: true, dust_skid: true, cut_burst: true, land_puff: true, speed_lines: true, cross_swoosh: true, dunk_splash: true,
+    ...(Object.fromEntries(DUNK_SPLASH_COLORS.map((c) => [`dunk_splash_${c}`, true])) as Record<`dunk_splash_${DunkSplashColor}`, boolean>),
     impact_star: true, swat_burst: true, text_steal: true, text_block: true,
     text_contested: true, text_open: true, text_smothered: true,
   },
@@ -268,7 +289,7 @@ export class MoveFxEmitter {
       if (ANIMS[s.anim]?.events.dunk !== undefined && f === ANIMS[s.anim]?.events.dunk) {
         // the splash: on the rim if we know where it is, else at the dunking hand
         const [rx, ry] = s.rim ?? s.ball ?? [s.x + dir * 8 * s.scale, s.y - 58 * s.scale];
-        this.spawn('dunk_splash', rx, ry, s.flip, s.scale);
+        this.spawn(dunkSplashFor(s.anim), rx, ry, s.flip, s.scale);
       }
       if (s.anim === 'steal_success' && f === ANIMS.steal_success?.events.poke) {
         this.success('steal', s.x, s.y, s.flip, s.scale, s.ball);

@@ -286,9 +286,31 @@ def fx_cross_swoosh(c, f, n):
                 c.put(x, y + 1, col, 200 * fade * (1 - t ** 2))
 
 
-def fx_dunk_splash(c, f, n):
-    """Dunk: a white flash at the rim, then a spiky comic splat in yellow with an
-    orange core, and drops of yellow flying out and falling."""
+# splash colours per dunk: (core, body, rim of the splat); the flash is white
+SPLASH_COLORS = {
+    "white": ((255, 255, 255), (214, 228, 255), (120, 140, 190)),
+    "red": ((255, 120, 90), (236, 40, 40), (140, 14, 26)),
+    "blue": ((120, 214, 255), (40, 140, 255), (24, 60, 180)),
+    "green": ((150, 255, 150), (40, 210, 90), (14, 120, 50)),
+    "purple": ((214, 140, 255), (150, 70, 240), (80, 26, 160)),
+    "orange": ((255, 190, 90), (255, 120, 20), (170, 60, 10)),
+    "pink": ((255, 170, 220), (250, 70, 170), (160, 20, 100)),
+    "yellow": ((255, 140, 40), (255, 214, 64), (200, 120, 10)),
+    "cyan": ((150, 255, 245), (20, 210, 210), (10, 110, 130)),
+}
+
+
+def dunk_splash(color):
+    def fn(c, f, n):
+        return fx_dunk_splash(c, f, n, SPLASH_COLORS[color])
+    return fn
+
+
+def fx_dunk_splash(c, f, n, colors=None):
+    """Dunk: a white flash at the rim, then a spiky comic splat (yellow with an
+    orange core by default, or a dunk's own colours) and drops flying out and
+    falling."""
+    hot, gold, rim = colors or (HOT, GOLD, (200, 120, 10))
     t = f / (n - 1)
     cx, cy = c.w / 2, c.h / 2 - 2
     rng = random.Random(21)
@@ -319,13 +341,13 @@ def fx_dunk_splash(c, f, n):
             r = splat_r(math.atan2(dy, dx), size)
             if d <= r and d >= hole:
                 if d > r - 1.2:
-                    col = (200, 120, 10)                     # dark rim of the splat
+                    col = rim                                # dark rim of the splat
                 elif d < r * 0.45:
-                    col = FLASH if t < 0.3 else HOT
+                    col = FLASH if t < 0.3 else hot
                 elif d < r * 0.7:
-                    col = HOT if t < 0.5 else GOLD
+                    col = hot if t < 0.5 else gold
                 else:
-                    col = GOLD
+                    col = gold
                 c.put(x, y, col, fade)
     # droplets: thrown out along the spikes, then falling
     for k, (a, ln) in enumerate(spikes):
@@ -336,7 +358,7 @@ def fx_dunk_splash(c, f, n):
         for yy in range(int(y - 2), int(y + 3)):
             for xx in range(int(x - 2), int(x + 3)):
                 if math.hypot(xx + 0.5 - x, yy + 0.5 - y) <= r:
-                    c.put(xx, yy, GOLD if (xx + yy) % 3 else FLASH, 255 * (1 - t ** 2))
+                    c.put(xx, yy, gold if (xx + yy) % 3 else FLASH, 255 * (1 - t ** 2))
 
 
 EFFECTS = {
@@ -348,6 +370,8 @@ EFFECTS = {
     "speed_lines": ("Speed lines", 26, 30, 6, 14, True, (25, 15), fx_speed_lines),
     "cross_swoosh": ("Cross whoosh", 44, 18, 6, 20, False, (22, 16), fx_cross_swoosh),
     "dunk_splash": ("Dunk splash", 46, 44, 9, 18, False, (23, 20), fx_dunk_splash),
+    **{"dunk_splash_" + c_: ("Dunk splash (%s)" % c_, 46, 44, 9, 18, False, (23, 20), dunk_splash(c_))
+       for c_ in SPLASH_COLORS},
     "impact_star": ("Steal flash", 32, 32, 7, 20, False, (16, 16), fx_impact_star),
     "swat_burst": ("Block burst", 36, 36, 8, 20, False, (18, 18), fx_swat_burst),
     "text_steal": ("STEAL! pop-up", 76, 28, 12, 12, False, (38, 27), fx_text_steal),
