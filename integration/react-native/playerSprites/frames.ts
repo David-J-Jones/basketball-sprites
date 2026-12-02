@@ -50,6 +50,11 @@ export function loadBody(body: BodyKey): BodyData {
   return b.data;
 }
 
+/** Drop a body's parsed data and expanded frames (e.g. when no player on screen has it any more). */
+export function unloadBody(body: BodyKey): void {
+  loaded.delete(body);
+}
+
 /** Every frame of an animation for a body. */
 export function framesOf(body: BodyKey, anim: AnimName): FrameData[] {
   loadBody(body);

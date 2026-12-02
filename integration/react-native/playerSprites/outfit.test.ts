@@ -49,9 +49,9 @@ describe('outfits', () => {
 
   it('has 3 dances and 5 victory poses, each victory pose ending on its hold frame', () => {
     const names = Object.keys(SPRITES.anims);
-    expect(names.filter((n) => n.startsWith('dance_'))).toHaveLength(3);
+    expect(names.filter((n) => n.startsWith('dance_') && !n.includes('@'))).toHaveLength(3);
     expect(names).toContain('air_guitar');
-    const victory = names.filter((n) => n.startsWith('victory_')) as AnimName[];
+    const victory = names.filter((n) => n.startsWith('victory_') && !n.includes('@')) as AnimName[];
     expect(victory).toHaveLength(5);
     for (const v of victory) {
       const a = SPRITES.anims[v];
@@ -163,7 +163,7 @@ describe('hats, parachute pants, cowboy boots, air guitar', () => {
     for (const f of framesOf('h4-average', 'walk')) {
       expect(f.boots).not.toBeNull();
       for (const p of f.boots!) expect(p).not.toBeNull();
-      expect(SPRITES.pageGroups[f.boots![0]![0]]).toBe('h4-average/boots');
+      expect(SPRITES.pageGroups[f.boots![0]![0]]).toBe('h4-average/boots@E');
     }
   });
 

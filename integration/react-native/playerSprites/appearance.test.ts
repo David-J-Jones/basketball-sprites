@@ -15,7 +15,7 @@ import {
 import { BODY_KEYS, FACIAL_HAIR, HAIR_COLORS, HAIR_STYLES, SKIN_TONES } from './features';
 import { BODY_LOADERS } from './bodyData';
 import { ALLEY_OOP_DUNKS, ALLEY_OOP_PASSES, catchDelay, FANCY_PASSES, FLASHY_LAYUPS, FLASHY_SHOTS } from './animController';
-import { framesOf, headOverlay, SPRITE_DATA as SPRITES } from './frames';
+import { framesOf, headOverlay, loadBody, unloadBody, SPRITE_DATA as SPRITES } from './frames';
 import type { AnimName } from './types';
 
 describe('sprite look', () => {
@@ -53,6 +53,12 @@ describe('sprite look', () => {
 
 describe('sprite data', () => {
   const anims = Object.keys(SPRITES.anims) as AnimName[];
+  // the full set is large: every body is checked for frame counts, and the
+  // per-frame checks run on the smallest, middle and largest builds (the
+  // coverage script, tools/coverage_3d.py, checks every body in full).
+  // <anim>@E is the same frames as <anim>, so it's checked through it.
+  const drawn = anims.filter((a) => !a.endsWith('@E'));
+  const SAMPLE = ['h1-slim', 'h4-average', 'h7-heavy'] as const;
 
   it('has every body, animation, hair style and facial hair', () => {
     expect(Object.keys(BODY_LOADERS).sort()).toEqual([...BODY_KEYS].sort());
@@ -62,29 +68,36 @@ describe('sprite data', () => {
     expect(SPRITES.facialHair).toEqual(FACIAL_HAIR.filter((h) => h !== 'none'));
     expect(anims).toEqual(expect.arrayContaining(['dunk_basic', 'run_power', 'guard_on_ball', 'celebrate']));
     const styles = SPRITES.hairStyles.length + SPRITES.facialHair.length + SPRITES.headwear.length;
+    const badCounts: string[] = [];
     for (const body of BODY_KEYS) {
+      const raw = loadBody(body).frames;
       for (const anim of anims) {
-        const frames = framesOf(body, anim);
-        expect(frames).toHaveLength(SPRITES.anims[anim].frameCount);
-        for (const f of frames) {
-          expect(f.skin).not.toBeNull();
-          expect(f.detail).not.toBeNull();
-          expect(f.shorts).not.toBeNull();
-          if (f.wear) expect(f.wear).toHaveLength(SPRITES.wearRegions.length);
-          expect(SPRITES.overlays[f.head[0]]).toHaveLength(styles);
+        if (raw[anim]?.length !== SPRITES.anims[anim].frameCount) badCounts.push(`${body} ${anim}`);
+      }
+      unloadBody(body);
+    }
+    expect(badCounts).toEqual([]);
+    const bad: string[] = [];
+    for (const body of SAMPLE) {
+      for (const anim of drawn) {
+        for (const f of framesOf(body, anim)) {
+          if (!f.skin || !f.detail || !f.shorts || (f.wear && f.wear.length !== SPRITES.wearRegions.length)
+              || SPRITES.overlays[f.head[0]].length !== styles) bad.push(`${body} ${anim}`);
         }
       }
+      unloadBody(body);
     }
+    expect(bad).toEqual([]);
   });
 
   it('draws hair on every frame for full styles', () => {
-    for (const anim of anims) {
+    const bad: string[] = [];
+    for (const anim of drawn) {
       for (const f of framesOf('h4-average', anim)) {
-        expect(headOverlay(f, 'afro')[0]).not.toBeNull();
-        expect(headOverlay(f, 'crew')[1]).not.toBeNull();
-        expect(headOverlay(f, 'headband')[0]).not.toBeNull();
+        if (!headOverlay(f, 'afro')[0] || !headOverlay(f, 'crew')[1] || !headOverlay(f, 'headband')[0]) bad.push(anim);
       }
     }
+    expect(bad).toEqual([]);
   });
 
   it('only references pieces and pages that exist', () => {
@@ -92,19 +105,24 @@ describe('sprite data', () => {
     for (const [page] of SPRITES.pieces) expect(page).toBeLessThan(SPRITES.pages.length);
     for (const pair of SPRITES.overlayPairs) for (const r of pair) if (r) expect(r[0]).toBeLessThan(n);
     for (const set of SPRITES.overlays) for (const i of set) expect(i).toBeLessThan(SPRITES.overlayPairs.length);
-    for (const body of BODY_KEYS) {
-      for (const anim of anims) {
+    const bad: string[] = [];
+    for (const body of SAMPLE) {
+      for (const anim of drawn) {
         for (const f of framesOf(body, anim)) {
-          for (const r of [f.skin, f.jersey, f.trim, f.detail, f.shorts, f.sock, f.shoe, f.sole, ...(f.wear ?? [])]) {
+          for (const r of [f.skin, f.jersey, f.trim, f.detail, f.shorts, f.sock, f.shoe, f.sole, f.shirtHem,
+            ...(f.wear ?? []), ...(f.prints ?? []), ...(f.shortsPrints ?? []), ...(f.shoePrints ?? []),
+            ...(f.legPrints ?? []), ...(f.uniforms ?? [])]) {
             if (!r) continue;
             const [page, , , w, h] = r;
-            expect(page).toBeLessThan(SPRITES.pages.length);
-            expect(SPRITES.pageGroups[page].startsWith(body + '/')).toBe(true);
-            expect(w * h).toBeGreaterThan(0);
+            if (!(page < SPRITES.pages.length) || !SPRITES.pageGroups[page].startsWith(body + '/') || !(w * h > 0)) {
+              bad.push(`${body} ${anim}`);
+            }
           }
         }
       }
+      unloadBody(body);
     }
+    expect(bad).toEqual([]);
   });
 
   it('keeps each animation group on its own pages', () => {

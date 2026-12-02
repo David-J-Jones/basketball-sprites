@@ -90,11 +90,13 @@ describe('PlayerAnimator facings', () => {
     expect(o.dir).toBe('S');
   });
 
-  it('drives at an angle with the ball, and stays side-on for shots', () => {
+  it('drives at an angle with the ball, and shoots at that angle', () => {
     const a = new PlayerAnimator('right');
     expect(drive(a, 1, 10, -10, true)).toMatchObject({ dir: 'NE', anim: 'dribble_run' });
     a.play('shoot');
-    expect(a.update(DT, { vx: 0 }).dir).toBe('E');
+    const o = a.update(DT, { vx: 0 });
+    expect(o.dir).toBe('NE');                                              // shots are drawn at every facing now
+    expect(spriteAnim(o.anim, o.dir, o.flip).anim).toBe('shoot@NE');
   });
 
   it('keeps every facing it reports drawable', () => {
