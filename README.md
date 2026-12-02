@@ -100,7 +100,7 @@ Every league team has three uniforms plus three unlockable throwbacks, in **`int
 
 No two city editions are alike, and each team's six uniforms all differ.
 
-**On court** a uniform is a jersey and trim color, shorts color, and one of 16 **uniform patterns** drawn in two accent colors over the jersey and shorts: classic side panels, retro hem stripes, chest band, pinstripes, chevron, contrast yoke, dithered fade, two-tone, spots, city skyline, flames, waves, plaid, lightning bolt, stars and honeycomb. Each pattern is a pair of tint masks per frame, in its own page group per body, so it only loads when a team wearing it is on court. Patterns are skipped under printed park-mode shirts.
+**On court** a uniform is a jersey and trim color, shorts color, and one of 16 **uniform patterns** drawn in two accent colors over the jersey and shorts: classic side panels, retro hem stripes, chest band, pinstripes, chevron, contrast yoke, dithered fade, two-tone, spots, city skyline, flames, waves, plaid, lightning bolt, stars and honeycomb. Each pattern is a pair of tint masks per frame, in its own page group per body and facing (`<body>/uniform_<id>@<facing>`), so it only loads when a team wearing it is on court. Patterns are skipped under printed park-mode shirts.
 
 ![uniforms on court](previews/uniform_sprites.png)
 
@@ -390,7 +390,7 @@ outfit={{
 - **Banana suit** (`OUTFIT_PRESETS` → `banana_suit`): a peeled banana. The shirt is the pale fruit with the ragged top edge of the peel at the waist (`print: 'banana_top'`). The pants are the peel: flaps hang from the waist and curl out past the legs front and back (pale inside edge, brown tips, drawn behind the arms), and strips run down the legs, splitting apart near the top, with ridges, brown speckles and the dark peel end at the ankles where the feet come out (`shorts: { style: 'banana_peel' }`).
 - **Hot dog suit** (`OUTFIT_PRESETS` → `hot_dog`): a hot dog costume. The hat is a soft bun hood (`hat: { style: 'hot_dog_top' }`) with a big opening for the face, a pale edge round it and a mustard zigzag over the crown; it hides the hair but keeps facial hair. The shirt and pants are the body: toasted bun halves front and back, cut open on the inside, with the sausage and a mustard squiggle between them from the shoulders to mid-thigh (`shirt: { print: 'hot_dog' }`, `shorts: { style: 'hot_dog' }`). It's drawn over the outlines like the car, with the near arm in front. Below the bun the legs take the pants color (mustard-yellow tights in the preset). `previews/hot_dog_suit.png` shows it.
 - **Rocket car** (`rocket_car`, a gift-only preset): wear all four pieces and you're a rocket-powered car standing on its tail. The hat is the nose (bumper on top, headlight, windshield). The shirt and pants are the body: a wide slab with side windows, a decal stripe, the underside skirt and a boost flame out of the tail. The front wheels are on the hands, so they dribble the ball, and the rear wheels are on the feet. The spokes turn as the legs move. It's a generic design, not a copy of any real game's car. Only players you grant it to get it: `presetsFor(isDeveloper, giftedPresetIds)`.
-- **Cowboy boots** are their own layer over the legs (`FrameData.boots`, in a `<body>/boots` page group that loads only when someone wears them). They have a long pointed toe with a shine, a stacked riding heel, and a shaft that flares out to mid-shin with a V-dipped dark collar, pull tabs and a stitched seam. They're tinted in three parts: `color` is the foot, `topColor` the shaft (defaults to `color`), and `sole` the heel and sole. They go over the socks and trouser cuffs; tall socks still show above them.
+- **Cowboy boots** are their own layer over the legs (`FrameData.boots`, in `<body>/boots@<facing>` page groups that load only when someone wears them). They have a long pointed toe with a shine, a stacked riding heel, and a shaft that flares out to mid-shin with a V-dipped dark collar, pull tabs and a stitched seam. They're tinted in three parts: `color` is the foot, `topColor` the shaft (defaults to `color`), and `sole` the heel and sole. They go over the socks and trouser cuffs; tall socks still show above them.
 
 ### Developer tee
 
@@ -413,7 +413,7 @@ const suit = OUTFIT_PRESETS.find((p) => p.id === 'brown_suit')!;
 Every color is a tint, so any hex works; `COSMETICS` has option lists and a starter palette for a locker screen. How it works:
 - **Shorts, socks, shoes and soles** are tint layers on every frame, like the jersey. The league defaults (`SPRITES.defaultOutfit`) reproduce the old fixed colors.
 - **Sleeves, long shorts, tall socks, wristbands and the shooting sleeve** are small masks over skin areas (`FrameData.wear`, in `SPRITES.wearRegions` order), drawn only when worn. So they cost nothing to draw for players who don't wear them.
-- **Printed shirts** are one full-color layer per print, drawn in the shirt's own coordinates (up the torso, across the chest). The pattern stays on the shirt through every animation and continues onto the short sleeves. A print always makes the shirt at least a tee. The collar and arm trim still use `colors.trim`. Each print has its own page group per body (`<body>/print_<id>`, ~1.2 MB for all of that body's animations), decoded only when someone with that body wears it. Add a print by writing a `print_<name>(u, v)` function in `tools/generate_sprites.py` and listing it in `PRINTS`. `previews/shirt_prints.png` shows them all.
+- **Printed shirts** are one full-color layer per print, drawn in the shirt's own coordinates (up the torso, across the chest). The pattern stays on the shirt through every animation and continues onto the short sleeves. A print always makes the shirt at least a tee. The collar and arm trim still use `colors.trim`. Each print has its own page groups per body and facing (`<body>/print_<id>@<facing>`, ~1.6 MB each), decoded only when someone with that body wears it. Add a print by writing a `print_<name>(u, v)` function in `tools/generate_sprites.py` and listing it in `PRINTS`. `previews/shirt_prints.png` shows them all.
 - **Headbands** are head overlays like hair, drawn on top of the hair. They're shared by every body and cost almost no memory.
 - `outfitTints(outfit, shirtColor, flip)` resolves an outfit to the layer tints if you need them outside `PlayerSprite`.
 
@@ -431,7 +431,7 @@ Every color is a tint, so any hex works; `COSMETICS` has option lists and a star
 | `victory_cool` | 4 | 7 | no | Arms folded, leaning back; `hold: 3` |
 | `victory_roar` | 5 | 8 | no | Wide stance, fists down, roar; `hold: 4` |
 
-Victory poses end on their pose: play them with `animator.hold('victory_flex')` (or `hold('dance_robot')` for a dance) and `release()` when the celebration is over. They live in their own `celebrations` page group (~2 MB per body), loaded only when one plays.
+Victory poses end on their pose: play them with `animator.hold('victory_flex')` (or `hold('dance_robot')` for a dance) and `release()` when the celebration is over. They live in their own `celebrations@E` / `celebrations@S` load units, loaded only when one plays.
 
 ### The ball
 
@@ -594,7 +594,7 @@ defender.play(defenderReaction('cross', 'broken'));   // 'slight' | 'beaten' | '
 defender.play('def_get_up');
 ```
 
-The effects are baked into the frames like the dribble moves', in a `defense_reactions` page group.
+The effects are baked into the frames like the dribble moves', in `defense_reactions@<facing>` load units (the reactions turn with the defender now).
 
 ## Using it
 
@@ -648,7 +648,7 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   | `post_reverse_layup` | green | Up-and-under: pump fake, duck under, step through and flip a reverse layup back over the head | `fake: 1`, `takeoff: 4`, `release: 6` |
   | `post_spin_reverse_dunk` | yellow | A full 360 baseline spin in 3D with the swirl, then up with his back to the rim for a reverse dunk | `spin: 2`, `takeoff: 6`, `dunk: 8`, `hangStart/End: 9` |
 
-  The turnarounds pivot in 3D (`turn`) and flip the sprite at `flipAt`, so there's no pop. The dunks fire the dunk splash on their `dunk` frame, and every jump lands with a dust puff (`MoveFxEmitter` does both on its own). They share the `dribble_moves` page group with the other flashy moves, loaded only when one plays.
+  The turnarounds pivot in 3D (`turn`) and flip the sprite at `flipAt`, so there's no pop. The dunks fire the dunk splash on their `dunk` frame, and every jump lands with a dust puff (`MoveFxEmitter` does both on its own). They're drawn at all 5 facings, in their own load unit (`post_moves@<facing>`), loaded only when one plays.
 - **Inbounds:** for passing it in after the ball goes out of bounds. The passer stands at the line and loops `inbound_hold` (ball overhead, scanning, a quick fake and a pump), plays `inbound_slap` to start the set play if you want one, then one of `INBOUND_PASSES`. Launch the ball on `release`. They all have the 3D facings, so from the baseline the passer can face up the court (`N`/`NE`) and from the sideline face across it.
 
   | Animation | Frames | FPS | Loop | Events |
@@ -658,7 +658,7 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   | `inbound_pass_chest` / `inbound_pass_bounce` | 6 | 14 | no | `step: 1`, `release: 2` |
   | `inbound_pass_overhead` | 7 | 13 | no | `step: 2`, `release: 3`. Two-hand over the top |
   | `inbound_lob` | 7 | 12 | no | `dip: 1`, `release: 2`. Soft, high lob |
-- **Free throws:** the shooter loops `ft_set` at the line, does a ritual (`ft_dribble`: three bounces, `ft_toss`: spins it up to himself), then shoots `ft_shot` (or `ft_underhand` for a granny shot). `FREE_THROW_ROUTINE` is the usual order. Launch on `release`; hold the follow-through by looping `holdStart`–`holdEnd` until the ball reaches the rim. Players on the lane loop `ft_lane_wait` and play `ft_lane_crash` on the shooter's `release`. These are drawn side-on, the way a free throw is seen.
+- **Free throws:** the shooter loops `ft_set` at the line, does a ritual (`ft_dribble`: three bounces, `ft_toss`: spins it up to himself), then shoots `ft_shot` (or `ft_underhand` for a granny shot). `FREE_THROW_ROUTINE` is the usual order. Launch on `release`; hold the follow-through by looping `holdStart`–`holdEnd` until the ball reaches the rim. Players on the lane loop `ft_lane_wait` and play `ft_lane_crash` on the shooter's `release`. Like everything else they're drawn at all 5 facings, so a camera that looks at the line from an angle works too.
 
   | Animation | Frames | FPS | Loop | Events |
   |---|---|---|---|---|
@@ -669,7 +669,7 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   | `ft_underhand` | 8 | 12 | no | `gather: 1`, `release: 4`, `holdStart: 5`, `holdEnd: 6` |
   | `ft_lane_wait` / `ft_lane_crash` | 4 / 5 | 5 / 12 | yes / no | Crouched on the block; `go: 1` |
 
-  Both sets are in their own page groups (`inbounds`, `free_throws`), loaded only when a dead ball needs them.
+  Both sets are in their own load units (`inbounds@<facing>`, `free_throws@<facing>`), loaded only when a dead ball needs them.
 - **Flashy shots, layups and passes:** sixteen more moves with the dribble-button effects (a colored ball slash, after-images, speed lines and dust). They also get a starburst where the ball leaves his hand on `release`, each in its own color. `FLASHY_SHOTS`, `FLASHY_LAYUPS` and `FANCY_PASSES` have the labels and colors for a move list. Call `fx.made(rimX, rimY, scale)` when the sim scores one to splash the rim like a dunk; jumps land with a dust puff on their own.
 
   | Move | Color | What happens | Events |
@@ -691,7 +691,7 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   | `pass_oop_flip` | orange | One-hand flip lob on the move, scooped up off the hip | `release: 3` |
   | `pass_oop_glass` | cyan | A hard two-hand throw over the top, off the backboard | `step: 2`, `release: 3` |
 
-  The passes have the 3D facings, so play them at any angle. For the no-look, face him with `noLookFacing(passDir)` (the opposite way) and send the ball toward `passDir`. The shots and layups are drawn side-on, toward the basket, and they drift: the fades go 5-7 art px back, the step-back about 5 and the layups up to 5 forward, so move the player there in the sim as they play. They're in their own page group (`flash_moves`), loaded only when one plays.
+  The passes have the 3D facings, so play them at any angle. For the no-look, face him with `noLookFacing(passDir)` (the opposite way) and send the ball toward `passDir`. The shots, layups and alley-oops have all 5 facings too, so a player can shoot or finish at an angle. They drift: the fades go 5-7 art px back, the step-back about 5 and the layups up to 5 forward, so move the player there in the sim as they play. They're in their own load units (`flash_shots`, `flash_layups`, `flash_passes`, `oops`, each `@<facing>`), loaded only when one plays.
 
 - **Alley-oops:** a lob (`ALLEY_OOP_PASSES`: `pass_alley_oop`, `pass_oop_flip`, `pass_oop_glass`) and a finish caught in the air (`ALLEY_OOP_DUNKS`). The finisher runs in without the ball, explodes up at `takeoff` with the trail behind him, catches it at `catch` with a flash on the ball, and throws it down at `dunk`, where the dunk splash fires by itself. Start the finish `catchDelay(anim)` seconds before the lob arrives, so the catch lands on the ball.
 
