@@ -250,7 +250,7 @@ Players can have their own run, dribble and jumper, and their own bag of crossov
 | Jump shot | `classic`, `quick`, `high` (high release), `kick` (leg kick), `push` | `shoot_<style>`, `shoot_<style>_pullup`, `shoot_<style>_fade` (classic = `shoot`…) |
 | Crossovers | `crossover` Classic, `crossover_quick` Snap, `crossover_wide` Killer, `crossover_double` Double, `crossover_hesi` Hesi cross, `behind_back`, `between_legs` | `<id>_up`, `<id>_down` (see below) |
 | Layups | `layup`, `layup_finger_roll`, `layup_euro`, `layup_reverse`, `layup_scoop`, `layup_floater` | the id itself |
-| Dunks | `dunk_basic`, `dunk_athletic`, `dunk_hang`, `dunk_windmill`, `dunk_tomahawk`, `dunk_reverse`, `dunk_two_hand`, `dunk_cradle` | the id itself |
+| Dunks | `dunk_basic`, `dunk_athletic`, `dunk_hang`, `dunk_windmill`, `dunk_tomahawk`, `dunk_reverse`, `dunk_two_hand`, `dunk_cradle`, `dunk_360_windmill` | the id itself |
 
 ```ts
 // what the player picked, or body-suited defaults for everyone else (stable per id)
@@ -702,6 +702,19 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
   | `oop_dunk_windmill` | purple | Catches it high, a full windmill, slam | `takeoff: 2`, `catch: 3`, `dunk: 7` |
   | `oop_dunk_360` | green | Catches it, spins a full 360 in the air in 3D with the swirl, throws it down | `takeoff: 2`, `catch: 3`, `spin: 4`, `dunk: 7`, `hangStart/End: 8` |
 
+- **Dunks in 3D:** each dunk has its own shape in the air, so they read apart at every facing (frame counts and events unchanged):
+
+  | Dunk | What it does |
+  |---|---|
+  | `dunk_basic` | Off one foot, knee driven up, a quarter turn to the camera as he flushes it one-handed |
+  | `dunk_two_hand` | Deep two-foot load, straight up with the knees tucked and elbows wide, hammered down |
+  | `dunk_athletic` | Superman: flies in from further out laid out flat, heels up, the ball stretched out in front (drifts about 9 art px forward) |
+  | `dunk_hang` | Powers it down, then hangs on the rim and swings round to face the crowd |
+  | `dunk_windmill` | Opens up to the camera, legs split, the ball swung down past the knees, round the back and over the top |
+  | `dunk_tomahawk` | Rises arched like a bow with the knees folded behind, the ball cocked way back, then lunges into the chop |
+  | `dunk_reverse` | Baseline reverse: turns to run along the baseline (facing the bottom of the screen), carries past the rim and throws it down backward over his head. Move him along the baseline, past the rim, as it plays |
+  | `dunk_cradle` | Knees up and a twist as the ball is rocked down by the knees, swung back up and slammed |
+  | `dunk_360_windmill` | New: a full 360 in the air (3D, the swirl) while the arm windmills, slammed facing the rim |
 - **Guarding:** pass `onBall: true` in the animator input for the defender on the ball handler. When he is defending and not moving he plays `guard_on_ball` (a low, active stance with hand jabs) instead of `defense_stance`.
 - **Faces changed:** new hair and beard options were added to the seeded face generator, so an existing player id may now get a different headshot (and matching sprite) than before this update.
 - **Dunks and the rim:** position the jump so `nearHand`/`farHand` at the `dunk` frame land on the rim. For `dunk_hang`, loop frames `hangStart`–`hangEnd` while he hangs, then play the rest.
@@ -722,6 +735,7 @@ const jerseys = jerseysForGame(teamById(homeId), teamById(awayId));
 | `layup_reverse` / `layup_scoop` | 8 | 12 | no | `gather: 0`, `takeoff: 2`, `release: 4` |
 | `layup_floater` | 8 | 12 | no | `gather: 0`, `takeoff: 2`, `release: 3` |
 | `dunk_reverse` / `dunk_two_hand` / `dunk_cradle` | 8 | 11 / 12 / 11 | no | `takeoff: 2`; `dunk: 5` / `4` / `6` |
+| `dunk_360_windmill` | 10 | 13 | no | `takeoff: 2`, `spin: 3`, `dunk: 8`. A full spin in the air while windmilling, with the orange swirl and slash |
 | `guard_on_ball` | 6 | 10 | yes | Defending the ball handler (`onBall: true`) |
 | `celebrate` / `point_up` / `frustrated` | 8 / 6 / 6 | 12 / 8 / 6 | no | Reactions; `point_up` has `hold: 3` |
 | `run_start` / `run_stop` | 3 / 5 | 14 | no | Standing ↔ running |

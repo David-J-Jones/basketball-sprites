@@ -73,14 +73,15 @@ export const STYLE_OPTIONS: {
     { id: 'layup_floater', label: 'Floater', description: 'Early, soft teardrop off one foot' },
   ],
   dunk: [
-    { id: 'dunk_basic', label: 'One hand', description: 'One-hand dunk in stride' },
-    { id: 'dunk_athletic', label: 'Two-hand kick', description: 'Two hands, heels kicked up behind' },
-    { id: 'dunk_hang', label: 'Hang', description: 'Power it down and hang on the rim' },
-    { id: 'dunk_windmill', label: 'Windmill', description: 'Full arm windmill' },
-    { id: 'dunk_tomahawk', label: 'Tomahawk', description: 'Cocked behind the head' },
-    { id: 'dunk_reverse', label: 'Reverse', description: 'Back to the rim, hammered behind the head' },
-    { id: 'dunk_two_hand', label: 'Power two-hand', description: 'Straight up off two feet' },
+    { id: 'dunk_basic', label: 'One hand', description: 'Off one foot, knee up, a quarter turn and flushed' },
+    { id: 'dunk_athletic', label: 'Superman', description: 'Flies in laid out, heels up, ball stretched out' },
+    { id: 'dunk_hang', label: 'Hang', description: 'Power it down, hang and swing round to the crowd' },
+    { id: 'dunk_windmill', label: 'Windmill', description: 'Opens up, the ball windmilled past the knees' },
+    { id: 'dunk_tomahawk', label: 'Tomahawk', description: 'Arched back, cocked way back, then the chop' },
+    { id: 'dunk_reverse', label: 'Reverse', description: 'Along the baseline, past the rim, thrown down backward' },
+    { id: 'dunk_two_hand', label: 'Power two-hand', description: 'Straight up, knees tucked, hammered down' },
     { id: 'dunk_cradle', label: 'Cradle', description: 'Rock the cradle, then slam' },
+    { id: 'dunk_360_windmill', label: '360 windmill', description: 'A full spin in the air, windmilled down' },
   ],
 };
 

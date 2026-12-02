@@ -37,7 +37,7 @@ export type AnimName =
   | `dribble_run_${StyledDribble}` | `dribble_run_${StyledDribble}_far`
   | `shoot_${StyledShot}` | `shoot_${StyledShot}_pullup` | `shoot_${StyledShot}_fade`
   | 'layup_reverse' | 'layup_scoop' | 'layup_floater'
-  | 'dunk_reverse' | 'dunk_two_hand' | 'dunk_cradle'
+  | 'dunk_reverse' | 'dunk_two_hand' | 'dunk_cradle' | 'dunk_360_windmill'
   | 'dance_two_step' | 'dance_shimmy' | 'dance_robot' | 'air_guitar'
   | 'victory_flex' | 'victory_arms_up' | 'victory_bow' | 'victory_cool' | 'victory_roar';
 
@@ -63,7 +63,7 @@ export type ShotAnim = 'shoot' | 'shoot_pullup' | 'shoot_fade'
   | `shoot_${StyledShot}` | `shoot_${StyledShot}_pullup` | `shoot_${StyledShot}_fade`;
 export type LayupAnim = 'layup' | 'layup_finger_roll' | 'layup_euro' | 'layup_reverse' | 'layup_scoop' | 'layup_floater';
 export type DunkAnim = 'dunk_basic' | 'dunk_athletic' | 'dunk_hang' | 'dunk_windmill' | 'dunk_tomahawk'
-  | 'dunk_reverse' | 'dunk_two_hand' | 'dunk_cradle';
+  | 'dunk_reverse' | 'dunk_two_hand' | 'dunk_cradle' | 'dunk_360_windmill';
 
 /** Hair styles drawn on the sprite (bald = no hair overlay). */
 export type SpriteHairStyle =
