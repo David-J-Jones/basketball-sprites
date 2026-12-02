@@ -80,10 +80,14 @@ describe('sprite data', () => {
     const bad: string[] = [];
     for (const body of SAMPLE) {
       for (const anim of drawn) {
-        for (const f of framesOf(body, anim)) {
-          if (!f.skin || !f.detail || !f.shorts || (f.wear && f.wear.length !== SPRITES.wearRegions.length)
+        const frames = framesOf(body, anim);
+        for (const f of frames) {
+          if (!f.skin || !f.detail || (f.wear && f.wear.length !== SPRITES.wearRegions.length)
               || SPRITES.overlays[f.head[0]].length !== styles) bad.push(`${body} ${anim}`);
         }
+        // shorts can be fully hidden on a frame (a deep crouch facing the
+        // camera, the torso and ball over the hips), never for a whole anim
+        if (!frames.some((f) => f.shorts)) bad.push(`${body} ${anim} (no shorts)`);
       }
       unloadBody(body);
     }

@@ -9,7 +9,7 @@ export const REPORTER_IMAGES: Record<string, () => ImageSourcePropType> = {
   rico_vega: () => require('./rico_vega.png'),
   jess_tran: () => require('./jess_tran.png'),
   kev_okafor: () => require('./kev_okafor.png'),
-  aisha_rahman: () => require('./aisha_rahman.png'),
+  priya_shah: () => require('./priya_shah.png'),
   gary_feld: () => require('./gary_feld.png'),
   bill_thornton: () => require('./bill_thornton.png'),
   nia_carter: () => require('./nia_carter.png'),
@@ -17,5 +17,5 @@ export const REPORTER_IMAGES: Record<string, () => ImageSourcePropType> = {
   elena_petrova: () => require('./elena_petrova.png'),
   sam_whitaker: () => require('./sam_whitaker.png'),
   tony_russo: () => require('./tony_russo.png'),
-  maggie_lin: () => require('./maggie_lin.png'),
+  mia_lin: () => require('./mia_lin.png'),
 };

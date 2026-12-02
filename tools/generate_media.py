@@ -4,8 +4,8 @@ pixel-art portraits in the coach's headshot style (64 x 64 art px, a dark
 outline, light from the upper left), each with the coach's five mouth frames
 (closed, small, open, wide, blink) so they talk the same way.
 
-A mix of TV sideline reporters with station mics, radio hosts in headsets,
-podcasters in headphones, newspaper writers and columnists, a stats guy and
+A mix of TV sideline reporters and radio hosts with station mics, a
+podcaster, newspaper writers and columnists, a stats guy and
 a blogger: men and women, young and old, every skin tone, and a spread of
 hair, facial hair, glasses and clothes. Colors are baked in (no tinting).
 
@@ -85,7 +85,9 @@ def tone(pal, l, hi=0.45, lo=-0.3):
 
 # a 2 x 5 font for the call signs on the mic flags
 MINI_FONT = {"7": ["11", "01", "01", "10", "10"], "4": ["10", "10", "11", "01", "01"],
-             "C": ["11", "10", "10", "10", "11"], "N": ["11", "11", "11", "11", "11"]}
+             "C": ["11", "10", "10", "10", "11"], "N": ["11", "11", "11", "11", "11"],
+             "S": ["11", "10", "11", "01", "11"], "L": ["10", "10", "10", "10", "11"],
+             "F": ["11", "10", "11", "10", "10"]}
 
 HEAD = (CX, 28.5, 11.5, 13.0)                             # centre x, y and radii of the face
 
@@ -569,15 +571,16 @@ REPORTERS = [
          hat_color="#5A4A3A", gear=("pencil",)),
     dict(id="rico_vega", name="Rico Vega", outlet="1050 The Fan", role="Sports-talk radio host",
          skin="tan", hair="slick", hair_color="black", facial="goatee", thick_brows=True,
-         top="polo", color="#2E6B3A", gear=("headset",), gear_color="#26262E"),
+         top="polo", color="#2E6B3A", gear=("mic",), flag="#E8772E", call="F"),
     dict(id="jess_tran", name="Jess Tran", outlet="Full Court Pod", role="Podcaster",
          skin="medium", hair="ponytail", hair_color="black", lashes=True, glasses="square", frames="#C0304A",
-         top="hoodie", color="#6A4CC8", gear=("headphones",), gear_color="#F2F2F4", smile=True),
+         top="hoodie", color="#6A4CC8", gear=("earrings",), smile=True),
     dict(id="kev_okafor", name="Kev Okafor", outlet="Rim Report", role="Blogger",
          skin="deep", hair="short", hair_color="black", facial="stubble", hat="beanie", hat_color="#E8772E",
          top="hoodie", color="#2B2B33", smile=True),
-    dict(id="aisha_rahman", name="Aisha Rahman", outlet="Metro Sports Desk", role="Reporter",
-         skin="tan", hair="hijab", hijab="#2A6F8F", lashes=True, lipstick="#A0475A", smile=True,
+    dict(id="priya_shah", name="Priya Shah", outlet="Metro Sports Desk", role="Reporter",
+         skin="tan", hair="long_wavy", hair_color="black", lashes=True, lipstick="#A0475A", smile=True,
+         arched=True,
          top="blazer", color="#3A3A46", inner="#F2F2F4", gear=("lanyard",), lanyard="#1D9BD8"),
     dict(id="gary_feld", name="Gary Feld", outlet="Numbers Game", role="Stats analyst",
          skin="light", hair="combover", hair_color="brown", age=2, glasses="thick", frames="#2A2A30",
@@ -591,9 +594,10 @@ REPORTERS = [
          skin="brown", hair="afro_puff", hair_color="black", lashes=True, lipstick="#9A3050", blush=True,
          top="blazer", color="#E8B030", inner="#2A2A30", neckline="round", gear=("earrings", "lanyard"),
          hoops=True, lanyard="#2A2A30", smile=True),
-    dict(id="keisha_moore", name="Keisha Moore", outlet="Sports Talk Live", role="Radio co-host",
-         skin="deep", hair="braids", hair_color="black", lashes=True, lipstick="#B04060",
-         top="tee", color="#D2406A", gear=("headset", "earrings"), gear_color="#F2F2F4"),
+    dict(id="keisha_moore", name="Keisha Moore", outlet="SportsLine TV", role="TV sideline reporter",
+         skin="deep", hair="braids", hair_color="black", lashes=True, lipstick="#B04060", arched=True, smile=True,
+         top="blazer", color="#D2406A", inner="#F4F0EA", neckline="round", gear=("mic", "earrings"),
+         flag="#2A2A30", call="SL"),
     dict(id="elena_petrova", name="Elena Petrova", outlet="Euro Hoops", role="International correspondent",
          skin="light", hair="bun", hair_color="auburn", lashes=True, glasses="round", frames="#B08030",
          top="blazer", color="#2E3E5A", inner="#F2F0EA", gear=("scarf", "lanyard"), scarf="#B83A4B",
@@ -603,12 +607,11 @@ REPORTERS = [
          top="flannel", color="#9A2A2A", gear=("lanyard",), lanyard="#2B3A67"),
     dict(id="tony_russo", name="Tony \"T-Bone\" Russo", outlet="Russo's Corner (AM 660)", role="Call-in show host",
          skin="tan", hair="short", hair_color="dark", facial="mustache", thick_brows=True, age=2,
-         hat="cap_back", hat_color="#1D4FB8", top="tee", color="#ECECEC", gear=("headphones",),
-         gear_color="#C8303C"),
-    dict(id="maggie_lin", name="Maggie Lin", outlet="The Gazette", role="Senior columnist",
-         skin="light", hair="bob", hair_color="grey", brows="grey", bangs=True, age=2, glasses="round",
-         frames="#7A2A4A", lipstick="#A04A5A", top="cardigan", color="#7A9A8A", inner="#F2EEE4", neckline="round",
-         gear=("pearls",), smile=True),
+         hat="cap_back", hat_color="#1D4FB8", top="tee", color="#ECECEC", gear=("pencil",)),
+    dict(id="mia_lin", name="Mia Lin", outlet="The Gazette", role="Columnist",
+         skin="light", hair="bob", hair_color="black", bangs=True, lashes=True,
+         lipstick="#C04A6A", blush=True, top="blazer", color="#2E8A8A", inner="#F2EEE4", neckline="round",
+         gear=("earrings", "lanyard"), lanyard="#C8303C", smile=True),
 ]
 
 

@@ -46,8 +46,8 @@
    "role": "Blogger"
   },
   {
-   "id": "aisha_rahman",
-   "name": "Aisha Rahman",
+   "id": "priya_shah",
+   "name": "Priya Shah",
    "outlet": "Metro Sports Desk",
    "role": "Reporter"
   },
@@ -72,8 +72,8 @@
   {
    "id": "keisha_moore",
    "name": "Keisha Moore",
-   "outlet": "Sports Talk Live",
-   "role": "Radio co-host"
+   "outlet": "SportsLine TV",
+   "role": "TV sideline reporter"
   },
   {
    "id": "elena_petrova",
@@ -94,10 +94,10 @@
    "role": "Call-in show host"
   },
   {
-   "id": "maggie_lin",
-   "name": "Maggie Lin",
+   "id": "mia_lin",
+   "name": "Mia Lin",
    "outlet": "The Gazette",
-   "role": "Senior columnist"
+   "role": "Columnist"
   }
  ]
 }

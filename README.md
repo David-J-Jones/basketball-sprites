@@ -171,7 +171,7 @@ To change his look, edit `tools/generate_coach.py` and run it. It rewrites the i
 
 ![reporters](previews/media_reporters.png)
 
-15 reporters for the post-game press room, drawn like the coach: front-view headshots with the same five mouth frames (closed, small, open, wide, blink), so `coachFrame()` makes them talk while their question types out. There are TV sideline reporters with station mics, a TV anchor, radio hosts in headsets, a podcaster and a call-in host in headphones, beat writers and columnists, a stats analyst, a blogger, a magazine writer and an international correspondent. They're men and women, young and old, with every skin tone and a spread of hair, beards, glasses and clothes. Colours are baked in.
+15 reporters for the post-game press room, drawn like the coach: front-view headshots with the same five mouth frames (closed, small, open, wide, blink), so `coachFrame()` makes them talk while their question types out. There are TV sideline reporters with station mics, a TV anchor, a radio host, a podcaster, a call-in host, beat writers and columnists, a stats analyst, a blogger, a magazine writer and an international correspondent. They're men and women, young and old, with every skin tone and a spread of hair, beards, glasses and clothes. Colours are baked in.
 
 ```tsx
 import { ReporterPortrait, pickReporters, coachFrame } from '...';
